@@ -20,6 +20,12 @@ class UIController:
         self.codierer = None
         self.spiel = None
         self.ist_ki_gegen_ki = False
+        self.zuschauer = None
+
+
+    def rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
+        if self.zuschauer is not None:
+            self.zuschauer.verzoegerung_setzen(verzoegerung_sekunden)
 
 
     def ki_gegen_ki(self):
@@ -39,16 +45,16 @@ class UIController:
         self.spiel = Spiel(spielmodus=NormalesSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
         self.spiel.starten()
         if self.ist_ki_gegen_ki:
-            self.spiel.zuschauer_anmelden(Zuschauer())
+           self.zuschauer = self.spiel.zuschauer_anmelden(Zuschauer())
 
     def zeitlimit_spiel_starten(self):
         self.spiel = Spiel(spielmodus=ZeitlimitSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
         self.spiel.starten()
         if self.ist_ki_gegen_ki:
-            self.spiel.zuschauer_anmelden(Zuschauer())
+            self.zuschauer = self.spiel.zuschauer_anmelden(Zuschauer())
 
-    def verzoegertes_spiel_starten(self):
+    def verzoegertes_feedback_spiel_starten(self):
         self.spiel = Spiel(spielmodus=VerzoegertesFeedbackSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
         self.spiel.starten()
         if self.ist_ki_gegen_ki:
-            self.spiel.zuschauer_anmelden(Zuschauer())
+            self.zuschauer = self.spiel.zuschauer_anmelden(Zuschauer())

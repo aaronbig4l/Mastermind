@@ -38,8 +38,9 @@ class Spiel:
             raise Exception("Spielzug kann nicht ausgeführt werden, wenn sich Spiel nicht im Zustand 'IMSPIEL' befindet.")
 
 
-    def zuschauer_anmelden(self, zuschauer: Zuschauer):
+    def zuschauer_anmelden(self, zuschauer: Zuschauer) -> Zuschauer:
         self.zuschauer = zuschauer
+        return self.zuschauer
 
 
 

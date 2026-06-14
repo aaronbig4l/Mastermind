@@ -13,7 +13,3 @@ class Spielmodus(ABC):
 
     def get_zeitlimit(self) -> float:
         return 0
-
-    def ist_verzoegert(self) -> bool:
-        return False
-

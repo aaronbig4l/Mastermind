@@ -3,10 +3,12 @@ from domain.spielmodus.Spielmodus import Spielmodus
 from domain.spielbrett.Rateversuch import Rateversuch
 
 
-# TODO - Doc schreiben
+# Spielmodus - Normales Spiel → Ohne Zeitlimit und ohne Verzoegertes Feedback
 class NormalesSpiel(Spielmodus):
 
-    # TODO - Doc schreiben
+    # ueberprueft die Spielzuege auf Korrektheit, der Spieler hat maximal 10 Rateversuche, wenn er die 5 Farben korrekt
+    # erraet hat er gewonnen. Gewinnen bedeutet, dass der Spielzug mit 5 schwarzen Pins bewertet wurde. Wenn er innerhalb
+    # von 10 Spielzuegen den Farbcode nicht erraet hat er verloren.
     def spielzug(self, brett, codierer, rater) -> SpielZustand:
         if len(brett.rateversuch) < 10:
             ratecode = rater.raten()

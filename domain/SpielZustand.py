@@ -1,7 +1,7 @@
 from enum import Enum
 
 
-# TODO - Doc schreiben
+# Definiert alle moeglichen Spielzustaende in denen sich das Spiel befinden kann
 class SpielZustand(Enum):
     HAUPTMENU = 'HAUTPMENU'
     IMSPIEL = 'IMSPIEL'

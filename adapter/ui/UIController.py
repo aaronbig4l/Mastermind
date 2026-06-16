@@ -6,14 +6,29 @@ class UIController(SpielAusgabePort):
     def __init__(self):
         self.view = UIView()
 
+    # MODUS Screens
+
     def zeige_modus_auswahl_rater(self) -> None:
-        pass
+        self.view.render_modus_auswahl_rater(
+            on_back_click_callback=self.zeige_hauptmenue
+        )
 
     def zeige_modus_auswahl_codierer(self) -> None:
-        pass
+        self.view.render_modus_auswahl_codierer(
+            on_back_click_callback=self.zeige_hauptmenue
+        )
 
     def zeige_modus_auswahl_zuschauer(self) -> None:
+        self.view.render_modus_auswahl_zuschauer(
+            on_back_click_callback=self.zeige_hauptmenue
+        )
+
+    #SPIEL Forsetzen Screen
+
+    def zeige_spiel_forsetzen(self) -> None:
         pass
+
+    # SPIELFELD Screens
 
     def zeige_spielfeld_rater(self) -> None:
         pass
@@ -32,9 +47,9 @@ class UIController(SpielAusgabePort):
 
     def zeige_hauptmenue(self) -> None:
         self.view.render_hauptmenue(
-            on_rater_click_callback=self._on_rater_clicked
+            on_rater_click_callback=self.zeige_modus_auswahl_rater,
+            on_codierer_click_callback=self.zeige_modus_auswahl_codierer,
+            on_zuschauer_click_callback=self.zeige_modus_auswahl_zuschauer,
+            on_spiel_forsetzen_click_callback = self.zeige_spiel_forsetzen
         )
         self.view.root.mainloop()
-
-    def _on_rater_clicked(self):
-        pass

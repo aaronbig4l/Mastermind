@@ -22,6 +22,10 @@ class SpielAusgabePort(ABC):
     def zeige_modus_auswahl_zuschauer(self) -> None:
         pass
 
+    @abstractmethod
+    def zeige_spiel_forsetzen(self) -> None:
+        pass
+
     # --- Playing Screens depending on the Role ---
 
     @abstractmethod

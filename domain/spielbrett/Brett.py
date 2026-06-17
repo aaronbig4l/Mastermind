@@ -1,0 +1,2 @@
+class Brett:
+    pass

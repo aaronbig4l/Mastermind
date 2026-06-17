@@ -1,0 +1,2 @@
+class CodiererMensch:
+    pass

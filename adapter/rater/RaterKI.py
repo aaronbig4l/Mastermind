@@ -1,5 +1,6 @@
 from ports.RaterPort import RaterPort
 
+
 class RaterKI(RaterPort):
     def __init__(self, farben, code_laenge, ratecode_klasse, bewertung_klasse):
         self._farben = farben

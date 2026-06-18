@@ -6,6 +6,8 @@ from pathlib import Path
 
 class UIView:
 
+    # TODO ZEITLIMIT IN SEKUNDEN!
+
     def __init__(self):
         self.root = tk.Tk()
         self.root.title("Super Superhirn Game")
@@ -17,11 +19,16 @@ class UIView:
 
         font_name = "Courier New"
 
+        icon_path = current_file_path.parent / 'icons' / 'mastermind_app_icon.ico'
+
+        if icon_path.exists():
+            self.root.iconbitmap(icon_path)
+
         if font_path.exists():
             try:
                 font_path_str = os.fspath(font_path)
-                FR_PRIVATE = 0x10
-                ctypes.windll.gdi32.AddFontResourceExW(font_path_str, FR_PRIVATE, 0)
+                fr_private = 0x10
+                ctypes.windll.gdi32.AddFontResourceExW(font_path_str, fr_private, 0)
                 font_name = "Press Start 2P"
                 print("ERFOLG: Retro-Schriftart wurde erfolgreich in das System geladen!")
             except Exception as e:
@@ -103,7 +110,7 @@ class UIView:
                                   **self.btn_style)
         btn_zuschauer.pack(fill='x', padx=25, pady=8, ipady=10)
 
-    def render_modus_auswahl_rater(self, on_back_click_callback, on_zeitlimit_modus_click_callback):
+    def render_modus_auswahl_rater(self, on_back_click_callback, on_zeitlimit_modus_click_callback, on_standard_modus_click_callback):
         if self.main_frame:
             self.main_frame.destroy()
 
@@ -119,7 +126,7 @@ class UIView:
         )
         title_label.pack(pady=(25, 20))
 
-        btn_standard = tk.Button(self.main_frame, text="STANDARD", **self.btn_style)
+        btn_standard = tk.Button(self.main_frame, text="STANDARD", command=on_standard_modus_click_callback, **self.btn_style)
         btn_standard.pack(fill='x', padx=25, pady=6, ipady=10)
 
         btn_zeitlimit = tk.Button(self.main_frame, text="ZEITLIMIT", command=on_zeitlimit_modus_click_callback, **self.btn_style)
@@ -258,3 +265,8 @@ class UIView:
 
         btn_spielen = tk.Button(button_container, text="SPIELEN", **self.spielen_btn_style)
         btn_spielen.pack(side="right", fill="x", expand=True, padx=(10, 0), ipady=10)
+
+    def render_spielfeld_rater(self):
+        # Parametre olarak modus verilebilir, eger zeitlimit varsa saat render lanir. yoksa normal acilir. verz feedback icin de aynisi gecerli,
+        # bu sayede bir tane method da halledebilirim.
+        pass

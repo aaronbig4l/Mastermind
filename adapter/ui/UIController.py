@@ -20,7 +20,8 @@ class UIController(SpielAusgabePort):
     def zeige_modus_auswahl_rater(self) -> None:
         self.view.render_modus_auswahl_rater(
             on_back_click_callback=self.zeige_hauptmenue,
-            on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_rater
+            on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_rater,
+            on_standard_modus_click_callback=self.zeige_spielfeld_rater,
         )
 
     def zeige_modus_auswahl_codierer(self) -> None:
@@ -53,14 +54,12 @@ class UIController(SpielAusgabePort):
     def zeige_spiel_forsetzen(self) -> None:
         pass
 
-
-
-
-
     # SPIELFELD Screens
 
     def zeige_spielfeld_rater(self) -> None:
-        pass
+        self.view.render_spielfeld_rater(
+
+        )
 
     def zeige_spielfeld_codierer(self) -> None:
         pass

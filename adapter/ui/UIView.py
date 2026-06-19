@@ -6,8 +6,6 @@ from pathlib import Path
 
 class UIView:
 
-    # TODO ZEITLIMIT IN SEKUNDEN!
-
     def __init__(self):
         self.root = tk.Tk()
         self.root.title("Super Superhirn Game")
@@ -81,6 +79,8 @@ class UIView:
         if self.main_frame:
             self.main_frame.destroy()
 
+        #self.root.geometry("450x500")
+        #self.root.resizable(True, True)
         self.main_frame = tk.Frame(self.root, bg="#64748b", bd=2, relief="groove")
         self.main_frame.pack(padx=20, pady=20, fill="both", expand=True)
 
@@ -266,7 +266,248 @@ class UIView:
         btn_spielen = tk.Button(button_container, text="SPIELEN", **self.spielen_btn_style)
         btn_spielen.pack(side="right", fill="x", expand=True, padx=(10, 0), ipady=10)
 
-    def render_spielfeld_rater(self):
-        # Parametre olarak modus verilebilir, eger zeitlimit varsa saat render lanir. yoksa normal acilir. verz feedback icin de aynisi gecerli,
-        # bu sayede bir tane method da halledebilirim.
-        pass
+    def render_spielfeld_rater(self, on_back_zum_menu_click_callback):
+        if self.main_frame:
+            self.main_frame.destroy()
+
+        self.root.geometry("510x500")
+        #self.root.resizable(False, False)
+        self.main_frame = tk.Frame(self.root, bg="#cbd5e1", bd=0)
+        self.main_frame.pack(padx=10, pady=10, fill="both", expand=True)
+
+        board_frame = tk.Frame(self.main_frame, bg="#cbd5e1")
+        board_frame.pack(fill="both", expand=True, pady=(0, 10))
+
+        ROW_COUNT = 10
+        ROW_HEIGHT = 24
+        ROW_PADY = 3
+        RIGHT_PANEL_WIDTH = 170
+
+        left_board = tk.Frame(
+            board_frame,
+            bg="#64748b",
+            bd=2,
+            relief="groove",
+            padx=10,
+            pady=10
+        )
+        left_board.pack(side="left", fill="both", expand=True, padx=5)
+
+        for _ in range(ROW_COUNT):
+            row_frame = tk.Frame(
+                left_board,
+                bg="#94a3b8",
+                height=ROW_HEIGHT,
+                bd=1,
+                relief="sunken"
+            )
+            row_frame.pack(fill="x", pady=ROW_PADY)
+            row_frame.pack_propagate(False)
+
+        active_row = tk.Frame(
+            left_board,
+            bg="#94a3b8",
+            bd=1,
+            relief="raised",
+            padx=5,
+            pady=4
+        )
+        active_row.pack(fill="x", pady=(15, 0))
+
+        for _ in range(5):
+            peg_slot = tk.Label(
+                active_row,
+                text="•",
+                font=("Courier New", 18, "bold"),
+                fg="#64748b",
+                bg="#cbd5e1",
+                width=2,
+                bd=1,
+                relief="sunken"
+            )
+            peg_slot.pack(side="left", padx=6, pady=3)
+
+        btn_confirm = tk.Button(
+            active_row,
+            text="➔",
+            font=("Courier New", 12, "bold"),
+            bg="#1e293b",
+            fg="#ffffff",
+            activebackground="#0f172a",
+            activeforeground="#ffffff",
+            width=3,
+            height=1,
+            bd=1,
+            relief="raised"
+        )
+        btn_confirm.pack(side="right", padx=4, pady=4)
+
+        right_board = tk.Frame(
+            board_frame,
+            bg="#94a3b8",
+            bd=2,
+            relief="groove",
+            width=RIGHT_PANEL_WIDTH,
+            padx=8,
+            pady=10
+        )
+        right_board.pack(side="right", fill="both")
+        right_board.pack_propagate(False)
+
+        for _ in range(ROW_COUNT):
+            feedback_row = tk.Frame(
+                right_board,
+                bg="#94a3b8",
+                height=ROW_HEIGHT
+            )
+            feedback_row.pack(fill="x", pady=ROW_PADY)
+            feedback_row.pack_propagate(False)
+
+            center_dots_frame = tk.Frame(feedback_row, bg="#94a3b8")
+            center_dots_frame.pack(expand=True)
+
+            for _ in range(5):
+                hole = tk.Label(
+                    center_dots_frame,
+                    text="•",
+                    font=("Courier New", 12, "bold"),
+                    fg="#cbd5e1",
+                    bg="#94a3b8"
+                )
+                hole.pack(side="left", padx=3)
+
+        bottom_frame = tk.Frame(self.main_frame, bg="#cbd5e1")
+        bottom_frame.pack(fill="x", side="bottom")
+
+        color_palette_frame = tk.Frame(
+            bottom_frame,
+            bg="#64748b",
+            bd=2,
+            relief="groove",
+            padx=10,
+            pady=12
+        )
+        color_palette_frame.pack(
+            side="left",
+            fill="both",
+            expand=True,
+            padx=(0, 5)
+        )
+
+        colors = [
+            "#ef4444",
+            "#22c55e",
+            "#eab308",
+            "#3b82f6",
+            "#f97316",
+            "#78350f",
+            "#ffffff",
+            "#000000"
+        ]
+
+        for color in colors:
+            color_btn = tk.Button(
+                color_palette_frame,
+                bg=color,
+                width=2,
+                height=1,
+                bd=2,
+                relief="raised",
+                activebackground=color
+            )
+            color_btn.pack(side="left", padx=4, expand=True)
+
+        control_center_frame = tk.Frame(
+            bottom_frame,
+            bg="#64748b",
+            bd=2,
+            relief="groove",
+            width=RIGHT_PANEL_WIDTH,
+            padx=5,
+            pady=5
+        )
+        control_center_frame.pack(side="right", fill="both")
+        control_center_frame.pack_propagate(False)
+
+        btn_return = tk.Button(
+            control_center_frame,
+            text="ZUM HAUPTMENÜ\nZURÜCKKEHREN",
+            command=on_back_zum_menu_click_callback,
+            font=(self.pixel_font_btn[0], 6, "bold"),
+            bg="#b91c1c",
+            fg="#ffffff",
+            activebackground="#991b1b",
+            activeforeground="#ffffff",
+            bd=2,
+            relief="raised"
+        )
+        btn_return.pack(fill="both", expand=True, ipady=12)
+
+    def render_confirm_screen(self, on_nein_click_callback, on_ja_click_callback):
+        confirm_window = tk.Toplevel(self.root)
+        confirm_window.title("Bestätigung")
+        confirm_window.geometry("400x250")
+        confirm_window.resizable(False, False)
+        confirm_window.configure(bg="#b8bec9")
+
+        confirm_window.transient(self.root)
+        confirm_window.grab_set()
+
+        message_label = tk.Label(
+            confirm_window,
+            text=(
+                "Möchtest du wirklich zum Hauptmenü\n"
+                "zurückkehren? Das Spiel wird\n"
+                "gespeichert und kann später im\n"
+                "Hauptmenü fortgesetzt werden."
+            ),
+            font=(self.pixel_font_btn[0], 7, "bold"),
+            bg="#cbd5e1",
+            fg="#0f172a",
+            justify="center"
+        )
+        message_label.pack(pady=(25, 20))
+
+        button_frame = tk.Frame(confirm_window, bg="#b8bec9")
+        button_frame.pack(side="bottom", fill="x", padx=20, pady=20)
+
+        btn_nein = tk.Button(
+            button_frame,
+            text="NEIN!",
+            command=lambda: (
+                confirm_window.destroy(),
+                on_nein_click_callback()
+            ),
+            bg="#64748b",
+            fg="#ffffff",
+            font=(self.pixel_font_btn[0], 8, "bold"),
+            bd=2,
+            relief="raised",
+            width=10,
+            height=3
+        )
+        btn_nein.pack(side="left")
+
+        btn_ja = tk.Button(
+            button_frame,
+            text="JA!",
+            command=lambda: (
+                confirm_window.destroy(),
+                on_ja_click_callback()
+            ),
+            bg="#64748b",
+            fg="#ffffff",
+            font=(self.pixel_font_btn[0], 8, "bold"),
+            bd=2,
+            relief="raised",
+            width=10,
+            height=3
+        )
+        btn_ja.pack(side="right")
+
+        confirm_window.update_idletasks()
+
+        x = self.root.winfo_x() + (self.root.winfo_width() // 2) - (confirm_window.winfo_width() // 2)
+        y = self.root.winfo_y() + (self.root.winfo_height() // 2) - (confirm_window.winfo_height() // 2)
+
+        confirm_window.geometry(f"+{x}+{y}")

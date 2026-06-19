@@ -93,6 +93,9 @@ class UIController:
             raise Exception("Kein Spiel vorhanden.")
         self.spiel.spielzug_ausfuehren()
 
+
+    # UI CONTROLLER
+
     def zeige_hauptmenue(self) -> None:
         self.view.render_hauptmenue(
             on_rater_click_callback=self.zeige_modus_auswahl_rater,
@@ -109,6 +112,7 @@ class UIController:
             on_back_click_callback=self.zeige_hauptmenue,
             on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_rater,
             on_standard_modus_click_callback=self.zeige_spielfeld_rater,
+            # feedback!
         )
 
     def zeige_modus_auswahl_codierer(self) -> None:
@@ -145,7 +149,7 @@ class UIController:
 
     def zeige_spielfeld_rater(self) -> None:
         self.view.render_spielfeld_rater(
-
+            on_back_zum_menu_click_callback=self.zeige_confirm_screen,
         )
 
     def zeige_spielfeld_codierer(self) -> None:
@@ -153,6 +157,12 @@ class UIController:
 
     def zeige_spielfeld_zuschauer(self) -> None:
         pass
+
+    def zeige_confirm_screen(self) -> None:
+        self.view.render_confirm_screen(
+            on_nein_click_callback=lambda: None,
+            on_ja_click_callback=self.zeige_hauptmenue
+        )
 
     def zeige_winscreen(self) -> None:
         pass

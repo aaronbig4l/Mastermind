@@ -248,14 +248,14 @@ class UIView:
         btn_down = tk.Button(arrow_container, text="▼", command=_decrease_time, **self.arrow_btn_style)
         btn_down.pack(side="bottom", pady=(2, 0))
 
-        minuten_label = tk.Label(
+        sekunden_label = tk.Label(
             counter_container,
-            text="MIN.",
+            text="SEK.",
             font=self.pixel_font_btn,
             bg="#64748b",
             fg="#0f172a"
         )
-        minuten_label.pack(side="left", padx=10)
+        sekunden_label.pack(side="left", padx=10)
 
         button_container = tk.Frame(self.main_frame, bg="#64748b")
         button_container.pack(fill='x', padx=25, pady=(20, 6), side="bottom")

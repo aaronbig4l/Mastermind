@@ -1,8 +1,7 @@
-from ports.SpielAusgabePort import SpielAusgabePort
 from adapter.ui.UIView import UIView
 
 
-class UIController(SpielAusgabePort):
+class UIController():
     def __init__(self):
         self.view = UIView()
 

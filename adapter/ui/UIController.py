@@ -10,17 +10,19 @@ from domain.spielmodus.NormalesSpiel import NormalesSpiel
 from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
 from domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
 from ports import SpielAusgabePort
+from ports.CodiererPort import CodiererPort
+from ports.RaterPort import RaterPort
 
 
 # TODO - Doc schreiben
 class UIController:
     def __init__(self, ausgabe: SpielAusgabePort):
         self.ausgabe = ausgabe
-        self.rater = None
-        self.codierer = None
-        self.spiel = None
-        self.ist_ki_gegen_ki = False
-        self.zuschauer = None
+        self.rater: RaterPort | None = None
+        self.codierer: CodiererPort | None = None
+        self.spiel: Spiel | None = None
+        self.ist_ki_gegen_ki: bool = False
+        self.zuschauer: Zuschauer | None = None
 
     # holt sich die eingestellte Verzoegerung vom User Input und übergibt sie an den Zuschauer
     def rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
@@ -43,26 +45,48 @@ class UIController:
         self.rater = RaterKI()
         self.codierer = CodiererMensch()
 
+
     # startet ein Standard Spiel, bedeutet ohne Zeitlimt und ohne Verzoegertes Feedback
     def normales_spiel_starten(self):
-        self.spiel = Spiel(spielmodus=NormalesSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
-        self.spiel.starten()
+        if self.rater is None or self.codierer is None:
+            raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
+
+        spiel = Spiel(spielmodus=NormalesSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
+        self.spiel = spiel
+        spiel.starten()
+
         # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
         if self.ist_ki_gegen_ki:
-           self.zuschauer = self.spiel.zuschauer_anmelden(Zuschauer())
+           self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
 
     # startet ein Spiel mit Zeitlimit
     def zeitlimit_spiel_starten(self):
-        self.spiel = Spiel(spielmodus=ZeitlimitSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
-        self.spiel.starten()
+        if self.rater is None or self.codierer is None:
+            raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
+
+        spiel = Spiel(spielmodus=ZeitlimitSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
+        self.spiel = spiel
+        spiel.starten()
+
         # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
         if self.ist_ki_gegen_ki:
-            self.zuschauer = self.spiel.zuschauer_anmelden(Zuschauer())
+            self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
 
     # startet ein Verzoegertes Feedback Spiel
     def verzoegertes_feedback_spiel_starten(self):
-        self.spiel = Spiel(spielmodus=VerzoegertesFeedbackSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
-        self.spiel.starten()
+        if self.rater is None or self.codierer is None:
+            raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
+
+        spiel = Spiel(spielmodus=VerzoegertesFeedbackSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
+        self.spiel = spiel
+        spiel.starten()
+
         # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
         if self.ist_ki_gegen_ki:
-            self.zuschauer = self.spiel.zuschauer_anmelden(Zuschauer())
+            self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
+
+    # user bestaetigt seinen spielzug → spielzug
+    def spielzug_bestaetigen(self):
+        if self.spiel is None:
+            raise Exception("Kein Spiel vorhanden.")
+        self.spiel.spielzug_ausfuehren()

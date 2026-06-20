@@ -47,26 +47,27 @@ class UIController:
         self.rater = RaterKI()
         self.codierer = CodiererMensch()
 
-
     # startet ein Standard Spiel, bedeutet ohne Zeitlimt und ohne Verzoegertes Feedback
     def normales_spiel_starten(self):
         if self.rater is None or self.codierer is None:
             raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
 
-        spiel = Spiel(spielmodus=NormalesSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
+        spiel = Spiel(spielmodus=NormalesSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater,
+                      codierer=self.codierer, brett=Brett())
         self.spiel = spiel
         spiel.starten()
 
         # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
         if self.ist_ki_gegen_ki:
-           self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
+            self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
 
     # startet ein Spiel mit Zeitlimit
     def zeitlimit_spiel_starten(self):
         if self.rater is None or self.codierer is None:
             raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
 
-        spiel = Spiel(spielmodus=ZeitlimitSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
+        spiel = Spiel(spielmodus=ZeitlimitSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater,
+                      codierer=self.codierer, brett=Brett())
         self.spiel = spiel
         spiel.starten()
 
@@ -79,7 +80,8 @@ class UIController:
         if self.rater is None or self.codierer is None:
             raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
 
-        spiel = Spiel(spielmodus=VerzoegertesFeedbackSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater, codierer=self.codierer, brett=Brett())
+        spiel = Spiel(spielmodus=VerzoegertesFeedbackSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater,
+                      codierer=self.codierer, brett=Brett())
         self.spiel = spiel
         spiel.starten()
 
@@ -93,7 +95,6 @@ class UIController:
             raise Exception("Kein Spiel vorhanden.")
         self.spiel.spielzug_ausfuehren()
 
-
     # UI CONTROLLER
 
     def zeige_hauptmenue(self) -> None:
@@ -101,7 +102,7 @@ class UIController:
             on_rater_click_callback=self.zeige_modus_auswahl_rater,
             on_codierer_click_callback=self.zeige_modus_auswahl_codierer,
             on_zuschauer_click_callback=self.zeige_modus_auswahl_zuschauer,
-            on_spiel_forsetzen_click_callback = self.zeige_spiel_forsetzen
+            on_spiel_forsetzen_click_callback=self.zeige_spiel_forsetzen
         )
         self.view.root.mainloop()
 
@@ -110,9 +111,9 @@ class UIController:
     def zeige_modus_auswahl_rater(self) -> None:
         self.view.render_modus_auswahl_rater(
             on_back_click_callback=self.zeige_hauptmenue,
+            on_standard_modus_click_callback=lambda: self.zeige_spielfeld_rater(modus="Standard"),
             on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_rater,
-            on_standard_modus_click_callback=self.zeige_spielfeld_rater,
-            # feedback!
+            on_feedback_modus_click_callback=lambda: self.zeige_spielfeld_rater(modus="Feedback"),
         )
 
     def zeige_modus_auswahl_codierer(self) -> None:
@@ -132,23 +133,25 @@ class UIController:
         self.view.render_zeitlimit_screen(
             rolle_text="Rater",
             on_back_click_callback=self.zeige_modus_auswahl_rater,
+            on_spielen_click_callback=lambda:self.zeige_spielfeld_rater(modus="Zeitlimit")
         )
 
     def zeige_zeitlimit_screen_codierer(self) -> None:
         self.view.render_zeitlimit_screen(
             rolle_text="Codierer",
-            on_back_click_callback=self.zeige_modus_auswahl_rater,
+            on_back_click_callback=self.zeige_modus_auswahl_codierer,
         )
 
-    #SPIEL Forsetzen Screen
+    # SPIEL Forsetzen Screen
 
     def zeige_spiel_forsetzen(self) -> None:
         pass
 
     # SPIELFELD Screens
 
-    def zeige_spielfeld_rater(self) -> None:
+    def zeige_spielfeld_rater(self, modus: str) -> None:
         self.view.render_spielfeld_rater(
+            modus=modus,
             on_back_zum_menu_click_callback=self.zeige_confirm_screen,
         )
 
@@ -169,4 +172,3 @@ class UIController:
 
     def zeige_losescreen(self) -> None:
         pass
-

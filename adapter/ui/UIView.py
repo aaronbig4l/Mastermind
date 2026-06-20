@@ -50,7 +50,7 @@ class UIView:
             "activeforeground": "#ffffff"
         }
 
-        # BACK BUTTON CLASS VAR
+        # ZURÜCK BUTTON CLASS VAR
         self.back_btn_style = self.btn_style.copy()
         self.back_btn_style["bg"] = "#b91c1c"
         self.back_btn_style["activebackground"] = "#991b1b"
@@ -60,7 +60,7 @@ class UIView:
         self.spielen_btn_style["bg"] = "#2dbf13"
         self.spielen_btn_style["activebackground"] = "#228a0f"
 
-        #  ARROW BUTTON-STIL
+        # ARROW BUTTON
         self.arrow_btn_style = {
             "bg": "#d9a74a",
             "fg": "#ffffff",
@@ -110,7 +110,7 @@ class UIView:
                                   **self.btn_style)
         btn_zuschauer.pack(fill='x', padx=25, pady=8, ipady=10)
 
-    def render_modus_auswahl_rater(self, on_back_click_callback, on_zeitlimit_modus_click_callback, on_standard_modus_click_callback):
+    def render_modus_auswahl_rater(self, on_back_click_callback, on_zeitlimit_modus_click_callback, on_standard_modus_click_callback, on_feedback_modus_click_callback):
         if self.main_frame:
             self.main_frame.destroy()
 
@@ -132,7 +132,7 @@ class UIView:
         btn_zeitlimit = tk.Button(self.main_frame, text="ZEITLIMIT", command=on_zeitlimit_modus_click_callback, **self.btn_style)
         btn_zeitlimit.pack(fill='x', padx=25, pady=6, ipady=10)
 
-        btn_feedback = tk.Button(self.main_frame, text="VERZÖGERTES FEEDBACK", **self.btn_style)
+        btn_feedback = tk.Button(self.main_frame, text="VERZÖGERTES FEEDBACK",command=on_feedback_modus_click_callback ,**self.btn_style)
         btn_feedback.pack(fill='x', padx=25, pady=6, ipady=10)
 
         btn_back = tk.Button(self.main_frame, text="ZURÜCK", command=on_back_click_callback, **self.back_btn_style)
@@ -194,7 +194,7 @@ class UIView:
         btn_back = tk.Button(self.main_frame, text="ZURÜCK", command=on_back_click_callback, **self.back_btn_style)
         btn_back.pack(fill='x', padx=25, pady=(20, 6), ipady=10)
 
-    def render_zeitlimit_screen(self, rolle_text, on_back_click_callback):
+    def render_zeitlimit_screen(self, rolle_text,on_spielen_click_callback ,on_back_click_callback):
         if self.main_frame:
             self.main_frame.destroy()
 
@@ -263,25 +263,25 @@ class UIView:
         btn_back = tk.Button(button_container, text="ZURÜCK", command=on_back_click_callback, **self.back_btn_style)
         btn_back.pack(side="left", fill="x", expand=True, padx=(0, 10), ipady=10)
 
-        btn_spielen = tk.Button(button_container, text="SPIELEN", **self.spielen_btn_style)
+        btn_spielen = tk.Button(button_container, text="SPIELEN",command=on_spielen_click_callback ,**self.spielen_btn_style)
         btn_spielen.pack(side="right", fill="x", expand=True, padx=(10, 0), ipady=10)
 
-    def render_spielfeld_rater(self, on_back_zum_menu_click_callback):
+    def render_spielfeld_rater(self,modus: str ,on_back_zum_menu_click_callback):
         if self.main_frame:
             self.main_frame.destroy()
 
         self.root.geometry("510x500")
-        #self.root.resizable(False, False)
+
         self.main_frame = tk.Frame(self.root, bg="#cbd5e1", bd=0)
         self.main_frame.pack(padx=10, pady=10, fill="both", expand=True)
 
         board_frame = tk.Frame(self.main_frame, bg="#cbd5e1")
         board_frame.pack(fill="both", expand=True, pady=(0, 10))
 
-        ROW_COUNT = 10
-        ROW_HEIGHT = 24
-        ROW_PADY = 3
-        RIGHT_PANEL_WIDTH = 170
+        row_count = 10
+        row_height = 24
+        row_pady = 3
+        right_panel_width = 170
 
         left_board = tk.Frame(
             board_frame,
@@ -293,15 +293,15 @@ class UIView:
         )
         left_board.pack(side="left", fill="both", expand=True, padx=5)
 
-        for _ in range(ROW_COUNT):
+        for _ in range(row_count):
             row_frame = tk.Frame(
                 left_board,
                 bg="#94a3b8",
-                height=ROW_HEIGHT,
+                height=row_height,
                 bd=1,
                 relief="sunken"
             )
-            row_frame.pack(fill="x", pady=ROW_PADY)
+            row_frame.pack(fill="x", pady=row_pady)
             row_frame.pack_propagate(False)
 
         active_row = tk.Frame(
@@ -347,20 +347,20 @@ class UIView:
             bg="#94a3b8",
             bd=2,
             relief="groove",
-            width=RIGHT_PANEL_WIDTH,
+            width=right_panel_width,
             padx=8,
             pady=10
         )
         right_board.pack(side="right", fill="both")
         right_board.pack_propagate(False)
 
-        for _ in range(ROW_COUNT):
+        for _ in range(row_count):
             feedback_row = tk.Frame(
                 right_board,
                 bg="#94a3b8",
-                height=ROW_HEIGHT
+                height=row_height
             )
-            feedback_row.pack(fill="x", pady=ROW_PADY)
+            feedback_row.pack(fill="x", pady=row_pady)
             feedback_row.pack_propagate(False)
 
             center_dots_frame = tk.Frame(feedback_row, bg="#94a3b8")
@@ -376,6 +376,70 @@ class UIView:
                 )
                 hole.pack(side="left", padx=3)
 
+        if modus == "Zeitlimit":
+
+            info_frame = tk.Frame(
+                right_board,
+                bg="#64748b",
+                bd=2,
+                relief="groove"
+            )
+            info_frame.pack(side="bottom", fill="x", pady=(15, 5))
+
+            tk.Label(
+                info_frame,
+                text="ZEITLIMIT:",
+                font=("Courier New", 8, "bold"),
+                bg="#64748b",
+                fg="#ffffff"
+            ).pack(pady=(4, 0))
+
+            self.lbl_timer = tk.Label(
+                info_frame,
+                text="60",
+                font=("Courier New", 18, "bold"),
+                bg="#64748b",
+                fg="#ef4444"
+            )
+            self.lbl_timer.pack(pady=(0, 4))
+
+        elif modus == "Standard":
+
+            info_frame = tk.Frame(
+                right_board,
+                bg="#64748b",
+                bd=2,
+                relief="groove"
+            )
+            info_frame.pack(side="bottom", fill="x", pady=(15, 5))
+
+            tk.Label(
+                info_frame,
+                text="STANDARD\nMODUS",
+                font=("Courier New", 10, "bold"),
+                bg="#64748b",
+                fg="#ffffff",
+                justify="center"
+            ).pack(pady=8)
+
+        elif modus == "Feedback":
+
+            info_frame = tk.Frame(
+                right_board,
+                bg="#64748b",
+                bd=2,
+                relief="groove"
+            )
+            info_frame.pack(side="bottom", fill="x", pady=(15, 5))
+
+            tk.Label(
+                info_frame,
+                text="FEEDBACK\nMODUS",
+                font=("Courier New", 10, "bold"),
+                bg="#64748b",
+                fg="#ffffff",
+                justify="center"
+            ).pack(pady=8)
         bottom_frame = tk.Frame(self.main_frame, bg="#cbd5e1")
         bottom_frame.pack(fill="x", side="bottom")
 
@@ -422,7 +486,7 @@ class UIView:
             bg="#64748b",
             bd=2,
             relief="groove",
-            width=RIGHT_PANEL_WIDTH,
+            width=right_panel_width,
             padx=5,
             pady=5
         )

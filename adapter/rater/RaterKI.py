@@ -1,8 +1,10 @@
+# log2 wird fuer entropie-berechnung benoetigt
+import math
 from ports.RaterPort import RaterPort
 
 
 class RaterKI(RaterPort):
-    def __init__(self, farben, code_laenge, ratecode_klasse, bewertung_klasse):
+    def __init__(self, farben, code_laenge, ratecode_klasse, bewertung_klasse, algo="minimax"):
         self._farben = farben
         self._code_laenge = code_laenge
         self._ratecode_klasse = ratecode_klasse
@@ -11,6 +13,7 @@ class RaterKI(RaterPort):
         self._moegliche_codes = self._alle_codes.copy()
         self._rat = None
         self._bewertung = None
+        self._algo_name = algo
 
     def _alle_kombinationen(self):
         ergebnis = [()]
@@ -40,6 +43,8 @@ class RaterKI(RaterPort):
     def _besten_rat_waehlen(self):
         if len(self._moegliche_codes) <= 2:
             return self._moegliche_codes[0]
+        if self._algo_name == "entropy":
+            return self._entropy()
         return self._minimax()
 
     def _bewertung_berechnen(self, rat, code):
@@ -74,6 +79,29 @@ class RaterKI(RaterPort):
                 bester_wert = schlechtester
                 bester_code = kandidat
             elif (schlechtester == bester_wert
+                  and kandidat in self._moegliche_codes
+                  and bester_code not in self._moegliche_codes):
+                bester_code = kandidat
+        return bester_code
+
+    def _entropy(self):
+        bester_code = None
+        beste_entropie = -1
+        for kandidat in self._alle_codes:
+            gruppen = {}
+            for code in self._moegliche_codes:
+                b = self._bewertung_berechnen(kandidat, code)
+                schluessel = (b.anzahlSchwarz, b.anzahlWeiss)
+                gruppen[schluessel] = gruppen.get(schluessel, 0) + 1
+            gesamt = len(self._moegliche_codes)
+            entropie = 0.0
+            for anzahl in gruppen.values():
+                p = anzahl / gesamt
+                entropie -= p * math.log2(p)
+            if entropie > beste_entropie:
+                beste_entropie = entropie
+                bester_code = kandidat
+            elif (entropie == beste_entropie
                   and kandidat in self._moegliche_codes
                   and bester_code not in self._moegliche_codes):
                 bester_code = kandidat

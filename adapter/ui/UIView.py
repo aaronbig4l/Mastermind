@@ -266,11 +266,16 @@ class UIView:
         btn_spielen = tk.Button(button_container, text="SPIELEN",command=on_spielen_click_callback ,**self.spielen_btn_style)
         btn_spielen.pack(side="right", fill="x", expand=True, padx=(10, 0), ipady=10)
 
-    def render_spielfeld_rater(self,modus: str ,on_back_zum_menu_click_callback):
+    def render_spielfeld_rater(
+            self,
+            modus: str,
+            on_back_zum_menu_click_callback,
+            on_color_click_callback,
+    ):
         if self.main_frame:
             self.main_frame.destroy()
 
-        self.root.geometry("510x500")
+        self.root.geometry("530x550")
 
         self.main_frame = tk.Frame(self.root, bg="#cbd5e1", bd=0)
         self.main_frame.pack(padx=10, pady=10, fill="both", expand=True)
@@ -279,7 +284,7 @@ class UIView:
         board_frame.pack(fill="both", expand=True, pady=(0, 10))
 
         row_count = 10
-        row_height = 24
+        row_height = 30
         row_pady = 3
         right_panel_width = 170
 
@@ -314,18 +319,29 @@ class UIView:
         )
         active_row.pack(fill="x", pady=(15, 0))
 
+        self.active_slots = []
+
         for _ in range(5):
-            peg_slot = tk.Label(
+            slot_canvas = tk.Canvas(
                 active_row,
-                text="•",
-                font=("Courier New", 18, "bold"),
-                fg="#64748b",
-                bg="#cbd5e1",
-                width=2,
-                bd=1,
-                relief="sunken"
+                width=40,
+                height=40,
+                bg="#94a3b8",
+                highlightthickness=0
             )
-            peg_slot.pack(side="left", padx=6, pady=3)
+
+            circle = slot_canvas.create_oval(
+                4, 4, 36, 36,
+                fill="#cbd5e1",
+                outline="#64748b",
+                width=2
+            )
+
+            slot_canvas.pack(side="left", padx=5, pady=3)
+
+            self.active_slots.append(
+                (slot_canvas, circle)
+            )
 
         btn_confirm = tk.Button(
             active_row,
@@ -477,7 +493,8 @@ class UIView:
                 height=1,
                 bd=2,
                 relief="raised",
-                activebackground=color
+                activebackground=color,
+                command=lambda c=color: on_color_click_callback(c)
             )
             color_btn.pack(side="left", padx=4, expand=True)
 
@@ -575,3 +592,21 @@ class UIView:
         y = self.root.winfo_y() + (self.root.winfo_height() // 2) - (confirm_window.winfo_height() // 2)
 
         confirm_window.geometry(f"+{x}+{y}")
+
+    def update_active_slot(self, index: int, color: str):
+
+        if 0 <= index < len(self.active_slots):
+            canvas, circle = self.active_slots[index]
+
+            canvas.itemconfig(
+                circle,
+                fill=color
+            )
+
+    def clear_active_slots(self):
+
+        for canvas, circle in self.active_slots:
+            canvas.itemconfig(
+                circle,
+                fill="#cbd5e1"
+            )

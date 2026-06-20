@@ -25,6 +25,7 @@ class UIController:
         self.spiel: Spiel | None = None
         self.ist_ki_gegen_ki: bool = False
         self.zuschauer: Zuschauer | None = None
+        self.current_guess = []
 
     # holt sich die eingestellte Verzoegerung vom User Input und übergibt sie an den Zuschauer
     def rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
@@ -150,9 +151,13 @@ class UIController:
     # SPIELFELD Screens
 
     def zeige_spielfeld_rater(self, modus: str) -> None:
+
+        self.current_guess = []
+
         self.view.render_spielfeld_rater(
             modus=modus,
             on_back_zum_menu_click_callback=self.zeige_confirm_screen,
+            on_color_click_callback=self.farbe_gewaehlt
         )
 
     def zeige_spielfeld_codierer(self) -> None:
@@ -172,3 +177,15 @@ class UIController:
 
     def zeige_losescreen(self) -> None:
         pass
+
+    def farbe_gewaehlt(self, color: str):
+
+        if len(self.current_guess) >= 5:
+            return
+
+        self.current_guess.append(color)
+
+        self.view.update_active_slot(
+            index=len(self.current_guess) - 1,
+            color=color
+        )

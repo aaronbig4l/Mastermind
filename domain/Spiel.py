@@ -3,8 +3,7 @@ import time
 from domain.Zuschauer import Zuschauer
 from domain.SpielZustand import SpielZustand
 from domain.spielmodus.Spielmodus import Spielmodus
-from ports.RaterPort import RaterPort
-from ports.CodiererPort import CodiererPort
+from ports import RaterPort, CodiererPort
 from domain.spielbrett.Brett import Brett
 
 # TODO - Doc schreiben

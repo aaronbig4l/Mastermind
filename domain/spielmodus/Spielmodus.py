@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
 
-from ports.CodiererPort import CodiererPort
-from ports.RaterPort import RaterPort
+from ports import RaterPort, CodiererPort
 from domain.spielbrett.Brett import Brett
 
 class Spielmodus(ABC):

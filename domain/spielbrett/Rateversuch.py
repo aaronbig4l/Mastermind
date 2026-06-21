@@ -1,2 +1,0 @@
-class Rateversuch:
-    pass

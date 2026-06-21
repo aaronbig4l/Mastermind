@@ -169,6 +169,7 @@ class UIController:
     def zeige_spielfeld_codierer(self, modus: str) -> None:
         self.view.render_spielfeld_codierer(
             modus=modus,
+            geheimcode=self.geheimcode,
             on_back_zum_menu_click_callback=self.zeige_confirm_screen,
         )
 
@@ -207,3 +208,9 @@ class UIController:
             index=len(self.current_guess) - 1,
             color=color
         )
+
+    def geheimcode_bestaetigen(self, code, modus):
+
+        self.geheimcode = code.copy()
+        print("GEHEIMCODE:", self.geheimcode)
+        self.zeige_spielfeld_codierer(modus)

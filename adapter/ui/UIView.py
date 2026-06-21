@@ -536,6 +536,7 @@ class UIView:
     def render_spielfeld_codierer(
             self,
             modus: str,
+            geheimcode,
             on_back_zum_menu_click_callback,
     ):
         if self.main_frame:
@@ -699,13 +700,7 @@ class UIView:
             fg="#ffffff"
         ).pack(side="left", padx=(0, 8))
 
-        colors = [
-            "#ef4444",
-            "#22c55e",
-            "#eab308",
-            "#3b82f6",
-            "#f97316"
-        ]
+        colors = geheimcode
 
         for color in colors:
             code_canvas = tk.Canvas(

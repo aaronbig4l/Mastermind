@@ -1,4 +1,4 @@
-from src.domain.spielmodus.Spielmodus import Spielmodus
+from domain.spielmodus.Spielmodus import Spielmodus
 
 
 class VerzoegertesFeedbackSpiel(Spielmodus):

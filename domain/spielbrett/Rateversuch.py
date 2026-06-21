@@ -1,4 +1,4 @@
-from src.domain.spielbrett import Bewertung, Code
+from domain.spielbrett import Bewertung, Code
 
 
 class Rateversuch:

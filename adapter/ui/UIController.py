@@ -1,18 +1,17 @@
-from src.adapter.codierer.CodiererKI import CodiererKI
-from src.adapter.codierer.CodiererMensch import CodiererMensch
-from src.adapter.rater.RaterKI import RaterKI
-from src.adapter.rater.RaterMensch import RaterMensch
-from src.domain.Spiel import Spiel
-from src.domain.SpielZustand import SpielZustand
-from src.domain.Zuschauer import Zuschauer
-from src.domain.spielbrett.Brett import Brett
-from src.domain.spielmodus.NormalesSpiel import NormalesSpiel
-from src.domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
-from src.domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
-from src.ports import SpielAusgabePort
-from src.ports import CodiererPort
-from src.ports import RaterPort
-from src.adapter.ui.UIView import UIView
+from adapter.codierer.CodiererKI import CodiererKI
+from adapter.codierer.CodiererMensch import CodiererMensch
+from adapter.rater.RaterKI import RaterKI
+from adapter.rater.RaterMensch import RaterMensch
+from domain.Spiel import Spiel
+from domain.SpielZustand import SpielZustand
+from domain.Zuschauer import Zuschauer
+from domain.spielbrett.Brett import Brett
+from domain.spielmodus.NormalesSpiel import NormalesSpiel
+from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
+from domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
+from ports import SpielAusgabePort
+from ports import RaterPort, CodiererPort
+from adapter.ui.UIView import UIView
 
 
 # TODO - Doc schreiben
@@ -26,6 +25,7 @@ class UIController:
         self.ist_ki_gegen_ki: bool = False
         self.zuschauer: Zuschauer | None = None
         self.current_guess = []
+        self.geheimcode = []
 
     # holt sich die eingestellte Verzoegerung vom User Input und übergibt sie an den Zuschauer
     def rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
@@ -121,10 +121,10 @@ class UIController:
         self.view.render_modus_auswahl_codierer(
             on_back_click_callback=self.zeige_hauptmenue,
             on_standard_modus_click_callback=lambda: self.zeige_geheimcode_setting_screen(modus="Standard"),
-            #on_standard_modus_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Standard"),
+            # on_standard_modus_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Standard"),
             on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_codierer,
             on_feedback_modus_click_callback=lambda: self.zeige_geheimcode_setting_screen(modus="Feedback"),
-            #on_feedback_modus_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Feedback"),
+            # on_feedback_modus_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Feedback"),
         )
 
     def zeige_modus_auswahl_zuschauer(self) -> None:
@@ -138,7 +138,7 @@ class UIController:
         self.view.render_zeitlimit_screen(
             rolle_text="Rater",
             on_back_click_callback=self.zeige_modus_auswahl_rater,
-            on_spielen_click_callback=lambda:self.zeige_spielfeld_rater(modus="Zeitlimit")
+            on_spielen_click_callback=lambda: self.zeige_spielfeld_rater(modus="Zeitlimit")
         )
 
     def zeige_zeitlimit_screen_codierer(self) -> None:
@@ -146,7 +146,7 @@ class UIController:
             rolle_text="Codierer",
             on_back_click_callback=self.zeige_modus_auswahl_codierer,
             on_spielen_click_callback=lambda: self.zeige_geheimcode_setting_screen(modus="Zeitlimit")
-            #on_spielen_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Zeitlimit")
+            # on_spielen_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Zeitlimit")
         )
 
     # SPIEL Vorsetzen Screen
@@ -166,18 +166,18 @@ class UIController:
             on_color_click_callback=self.farbe_gewaehlt
         )
 
-    def zeige_spielfeld_codierer(self, modus:str) -> None:
+    def zeige_spielfeld_codierer(self, modus: str) -> None:
         self.view.render_spielfeld_codierer(
             modus=modus,
             on_back_zum_menu_click_callback=self.zeige_confirm_screen,
         )
 
     # Code Setting Screen
-    def zeige_geheimcode_setting_screen(self, modus:str) -> None:
+    def zeige_geheimcode_setting_screen(self, modus: str) -> None:
         self.view.render_set_geheimcode_screen(
             modus=modus,
             on_back_click_callback=self.zeige_modus_auswahl_codierer,
-            on_ok_click_callback=lambda: self.zeige_spielfeld_codierer(modus)
+            on_ok_click_callback=lambda code: self.geheimcode_bestaetigen(code, modus)
         )
 
     def zeige_spielfeld_zuschauer(self) -> None:
@@ -189,8 +189,6 @@ class UIController:
             on_nein_click_callback=lambda: None,
             on_ja_click_callback=self.zeige_hauptmenue
         )
-
-
 
     def zeige_win_screen(self) -> None:
         pass

@@ -862,7 +862,7 @@ class UIView:
         btn_ok = tk.Button(
             button_container,
             text="SPIELEN",
-            command=on_ok_click_callback,
+            command=lambda: on_ok_click_callback(selected_colors),
             state="disabled",
             **self.spielen_btn_style
         )

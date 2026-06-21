@@ -1,4 +1,4 @@
-from src.domain.spielbrett.Rateversuch import Rateversuch
+from domain.spielbrett.Rateversuch import Rateversuch
 
 
 class Brett:

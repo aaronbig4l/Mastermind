@@ -44,5 +44,10 @@ class Spiel:
         self.zuschauer = zuschauer
         return self.zuschauer
 
+    def spieldaten_fuer_repository(self, spielername: str, ) -> dict:
+        return {
+
+        }
+
 
 

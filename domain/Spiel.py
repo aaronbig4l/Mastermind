@@ -23,7 +23,7 @@ class Spiel:
     # generiert
     def starten(self):
         if self.spielzustand == self.spielzustand.HAUPTMENU:
-            self.brett.geheimcode = self.codierer.geheimcode_erstellen()
+            self.brett.geheimcode = self.codierer.geheim_erstellen()
             self.spielzustand = self.spielzustand.IMSPIEL
         else:
             raise Exception("Spiel kann nur gestartet werden, wenn sich Spiel im Zustand 'Hauptmenu' befindet.")

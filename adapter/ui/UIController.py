@@ -6,6 +6,7 @@ from domain.Spiel import Spiel
 from domain.SpielZustand import SpielZustand
 from domain.Zuschauer import Zuschauer
 from domain.spielbrett.Brett import Brett
+from domain.spielbrett.Farbe import Farbe
 from domain.spielmodus.NormalesSpiel import NormalesSpiel
 from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
 from domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
@@ -35,7 +36,7 @@ class UIController:
 
     # legt den ALgorithmus für den Zuschauer-Modus fest: Rater und Codierer sind beide der Computer
     def ki_gegen_ki(self):
-        self.rater = RaterKI()
+        self.rater = RaterKI(Farbe, 5)
         self.codierer = CodiererKI()
         self.ist_ki_gegen_ki = True
 
@@ -46,7 +47,7 @@ class UIController:
 
     # legt den ALgorithmus für den Codierer gegen KI fest: Rater ist der Computer und Codierer ist Mensch
     def codierer_gegen_ki(self):
-        self.rater = RaterKI()
+        self.rater = RaterKI(Farbe, 5)
         self.codierer = CodiererMensch()
 
     # startet ein Standard Spiel, bedeutet ohne Zeitlimt und ohne Verzoegertes Feedback

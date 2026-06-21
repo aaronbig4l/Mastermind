@@ -10,16 +10,14 @@ from domain.spielbrett.Farbe import Farbe
 from domain.spielmodus.NormalesSpiel import NormalesSpiel
 from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
 from domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
-from ports import SpielAusgabePort
 from ports import RaterPort, CodiererPort
 from adapter.ui.UIView import UIView
 
 
 # TODO - Doc schreiben
 class UIController:
-    def __init__(self, ausgabe: SpielAusgabePort):
+    def __init__(self):
         self.view = UIView()
-        self.ausgabe = ausgabe
         self.rater: RaterPort | None = None
         self.codierer: CodiererPort | None = None
         self.spiel: Spiel | None = None

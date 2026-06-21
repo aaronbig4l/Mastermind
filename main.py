@@ -3,7 +3,7 @@ from adapter.ui.UIController import UIController
 
 
 def main():
-    ui_controller = UIController(ausgabe=True)
+    ui_controller = UIController()
     ui_controller.zeige_hauptmenue()
 
 

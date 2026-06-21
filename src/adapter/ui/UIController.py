@@ -110,6 +110,7 @@ class UIController:
     # MODUS Screens
 
     def zeige_modus_auswahl_rater(self) -> None:
+        self.rater_gegen_ki()
         self.view.render_modus_auswahl_rater(
             on_back_click_callback=self.zeige_hauptmenue,
             on_standard_modus_click_callback=lambda: self.zeige_spielfeld_rater(modus="Standard"),
@@ -117,16 +118,21 @@ class UIController:
             on_feedback_modus_click_callback=lambda: self.zeige_spielfeld_rater(modus="Feedback"),
         )
 
+
     def zeige_modus_auswahl_codierer(self) -> None:
+        self.codierer_gegen_ki()
         self.view.render_modus_auswahl_codierer(
             on_back_click_callback=self.zeige_hauptmenue,
             on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_codierer
         )
 
+
     def zeige_modus_auswahl_zuschauer(self) -> None:
+        self.ki_gegen_ki()
         self.view.render_modus_auswahl_zuschauer(
             on_back_click_callback=self.zeige_hauptmenue
         )
+
 
     # Zeitlimit Screens
 
@@ -137,11 +143,13 @@ class UIController:
             on_spielen_click_callback=lambda:self.zeige_spielfeld_rater(modus="Zeitlimit")
         )
 
+
     def zeige_zeitlimit_screen_codierer(self) -> None:
         self.view.render_zeitlimit_screen(
             rolle_text="Codierer",
             on_back_click_callback=self.zeige_modus_auswahl_codierer,
         )
+
 
     # SPIEL Forsetzen Screen
 
@@ -150,20 +158,35 @@ class UIController:
 
     # SPIELFELD Screens
 
+    def _modus_auswahl(self, modus: str):
+        if modus == "Standard":
+            self.normales_spiel_starten()
+        if modus=="Zeitlimit":
+            self.zeitlimit_spiel_starten()
+        if modus=="Feedback":
+            self.verzoegertes_feedback_spiel_starten()
+
     def zeige_spielfeld_rater(self, modus: str) -> None:
-
-        self.current_guess = []
-
+        self._modus_auswahl(modus)
         self.view.render_spielfeld_rater(
             modus=modus,
             on_back_zum_menu_click_callback=self.zeige_confirm_screen,
             on_color_click_callback=self.farbe_gewaehlt
         )
 
-    def zeige_spielfeld_codierer(self) -> None:
+
+
+    def zeige_spielfeld_codierer(self, modus: str) -> None:
+        self._modus_auswahl(modus)
+        self.normales_spiel_starten()
+
+
         pass
 
-    def zeige_spielfeld_zuschauer(self) -> None:
+    def zeige_spielfeld_zuschauer(self, modus: str) -> None:
+        self._modus_auswahl(modus)
+        self.normales_spiel_starten()
+
         pass
 
     def zeige_confirm_screen(self) -> None:

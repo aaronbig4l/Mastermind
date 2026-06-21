@@ -1,7 +1,7 @@
 import math
 import itertools
 from collections import Counter
-from src.ports import RaterPort
+from src.ports.RaterPort import RaterPort
 
 
 class RaterKI(RaterPort):

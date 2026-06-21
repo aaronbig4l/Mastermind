@@ -10,8 +10,8 @@ from src.domain.spielmodus.NormalesSpiel import NormalesSpiel
 from src.domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
 from src.domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
 from src.ports import SpielAusgabePort
-from src.ports import CodiererPort
-from src.ports import RaterPort
+from src.ports.CodiererPort import CodiererPort
+from src.ports.RaterPort import RaterPort
 from src.adapter.ui.UIView import UIView
 
 

@@ -26,6 +26,7 @@ class UIController:
         self.ist_ki_gegen_ki: bool = False
         self.zuschauer: Zuschauer | None = None
         self.current_guess = []
+        self.geheimcode = []
 
     # holt sich die eingestellte Verzoegerung vom User Input und übergibt sie an den Zuschauer
     def rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):

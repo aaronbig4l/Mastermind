@@ -1,6 +1,6 @@
-from domain.SpielZustand import SpielZustand
-from domain.spielmodus.Spielmodus import Spielmodus
-from domain.spielbrett.Rateversuch import Rateversuch
+from src.domain.SpielZustand import SpielZustand
+from src.domain.spielmodus.Spielmodus import Spielmodus
+from src.domain.spielbrett.Rateversuch import Rateversuch
 
 
 # Spielmodus - Normales Spiel → Ohne Zeitlimit und ohne Verzoegertes Feedback

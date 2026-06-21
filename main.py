@@ -1,5 +1,5 @@
 # main.py
-from adapter.ui.UIController import UIController
+from src.adapter.ui.UIController import UIController
 
 
 def main():

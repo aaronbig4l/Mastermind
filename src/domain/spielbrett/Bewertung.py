@@ -1,4 +1,4 @@
-from domain.spielbrett.Farbe import Farbe
+from src.domain.spielbrett.Farbe import Farbe
 
 class Bewertung():
     def __init__(self, liste_von_farbe:list[Farbe]):

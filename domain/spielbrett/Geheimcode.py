@@ -1,0 +1,2 @@
+class Geheimcode():
+    pass

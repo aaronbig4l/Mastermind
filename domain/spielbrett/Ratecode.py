@@ -1,0 +1,2 @@
+class Ratecode():
+    pass

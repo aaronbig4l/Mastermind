@@ -1,4 +1,5 @@
 """Entropie-basierte KI-Implementierung des Raters."""
+# pylint: disable=invalid-name
 import itertools
 import math
 from collections import Counter

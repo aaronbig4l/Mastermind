@@ -1,10 +1,10 @@
 from domain.spielbrett.Farbe import Farbe
 
 class Code():
-    def __init__(self, liste_von_farbe:list[Farbe]):
-        if not (len(liste_von_farbe) == 5):
-            raise ValueError("Der Code muss 5 Farben haben")
 
+    def __init__(self, liste_von_farbe: list[Farbe], anzahl_positionen: int):
+        if not (len(liste_von_farbe) == anzahl_positionen):
+            raise ValueError("Der Code muss genauso lang wie die Positionen sein")
         self._farbcode = liste_von_farbe
 
     def get_farbcode(self) -> list[Farbe]:

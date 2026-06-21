@@ -10,7 +10,10 @@ class NormalesSpiel(Spielmodus):
     # erraet hat er gewonnen. Gewinnen bedeutet, dass der Spielzug mit 5 schwarzen Pins bewertet wurde. Wenn er innerhalb
     # von 10 Spielzuegen den Farbcode nicht erraet hat er verloren.
     def spielzug(self, brett, codierer, rater) -> SpielZustand:
-        if len(brett.rateversuch) < 10:
+        if brett.geheimcode is None:
+            raise ValueError("Spiel hat keinen Geheimcode.")
+
+        if len(brett.rate_versuche) < brett.anzahl_versuche:
             ratecode = rater.raten()
             bewertung = codierer.vergleichen(ratecode, brett.geheimcode)
             rateversuch = Rateversuch(ratecode, bewertung)
@@ -18,10 +21,10 @@ class NormalesSpiel(Spielmodus):
         else:
             return SpielZustand.VERLOREN
 
-        if bewertung.anzahlSchwarz == 5:
+        if bewertung.anzahl_schwarz == brett.anzahl_positionen:
             return SpielZustand.GEWONNEN
         else:
-            if len(brett.rateversuch) == 10:
+            if len(brett.rate_versuche) == brett.anzahl_versuche:
                 return SpielZustand.VERLOREN
             else:
                 return SpielZustand.IMSPIEL

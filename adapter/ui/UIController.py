@@ -7,9 +7,7 @@ from domain.SpielZustand import SpielZustand
 from domain.Zuschauer import Zuschauer
 from domain.spielbrett.Brett import Brett
 from domain.spielbrett.Farbe import Farbe
-from domain.spielmodus.NormalesSpiel import NormalesSpiel
-from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
-from domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
+from domain.spielmodus.Spielmodus import Spielmodus
 from ports import RaterPort, CodiererPort
 from adapter.ui.UIView import UIView
 
@@ -25,6 +23,21 @@ class UIController:
         self.zuschauer: Zuschauer | None = None
         self.current_guess = []
         self.geheimcode = []
+        self.anzahl_positionen = 5 # default
+        self.anzahl_farben = 8 # default
+        self.spielername = "Spieler" # default
+        self.anzahl_versuche = 10 #default
+
+    # Spielkonfiguration: einstellbar Spielername, Anzahl der Farben 1 bis 8, Anzahl der Positionen vom Ratecode 1 bis 9
+    def spielparameter_konfiguration(self, name: str, positionen: int, farben: int):
+        self.spielername = name
+        self.anzahl_farben = farben
+        self.anzahl_positionen = positionen
+
+    # Brett initialisieren
+    def init_brett(self) -> Brett:
+        return Brett(self.anzahl_positionen, self.anzahl_farben, self.anzahl_versuche)  # TODO - UI Anzahl Positionen, UI Anzahl Farben
+
 
     # holt sich die eingestellte Verzoegerung vom User Input und übergibt sie an den Zuschauer
     def rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
@@ -33,61 +46,35 @@ class UIController:
 
     # legt den ALgorithmus für den Zuschauer-Modus fest: Rater und Codierer sind beide der Computer
     def ki_gegen_ki(self):
-        self.rater = RaterKI(Farbe, 5)
-        self.codierer = CodiererKI()
+        self.rater = RaterKI(Farbe, self.anzahl_positionen)
+        self.codierer = CodiererKI(self.anzahl_positionen)
         self.ist_ki_gegen_ki = True
 
     # legt den ALgorithmus für den Rater gegen KI fest: Rater ist Mensch und Codierer ist der Computer
     def rater_gegen_ki(self):
         self.rater = RaterMensch()
-        self.codierer = CodiererKI()
+        self.codierer = CodiererKI(self.anzahl_positionen)
 
     # legt den ALgorithmus für den Codierer gegen KI fest: Rater ist der Computer und Codierer ist Mensch
     def codierer_gegen_ki(self):
         self.rater = RaterKI(Farbe, 5)
-        self.codierer = CodiererMensch()
+        self.codierer = CodiererMensch(self.anzahl_positionen)
 
-    # startet ein Standard Spiel, bedeutet ohne Zeitlimt und ohne Verzoegertes Feedback
-    def normales_spiel_starten(self):
-        if self.rater is None or self.codierer is None:
-            raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
-
-        spiel = Spiel(spielmodus=NormalesSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater,
-                      codierer=self.codierer, brett=Brett())
-        self.spiel = spiel
-        spiel.starten()
-
-        # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
+    # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
+    def melde_zuschauer_an(self, spiel: Spiel):
         if self.ist_ki_gegen_ki:
             self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
 
-    # startet ein Spiel mit Zeitlimit
-    def zeitlimit_spiel_starten(self):
+    # startet ein Standard Spiel, entweder Normal, Zeitlimit oder Verzögert
+    def spiel_starten(self, spielmodus: Spielmodus):
         if self.rater is None or self.codierer is None:
             raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
 
-        spiel = Spiel(spielmodus=ZeitlimitSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater,
-                      codierer=self.codierer, brett=Brett())
+        spiel = Spiel(spielmodus, SpielZustand.HAUPTMENU, self.rater, self.codierer, self.init_brett())
         self.spiel = spiel
         spiel.starten()
 
-        # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
-        if self.ist_ki_gegen_ki:
-            self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
-
-    # startet ein Verzoegertes Feedback Spiel
-    def verzoegertes_feedback_spiel_starten(self):
-        if self.rater is None or self.codierer is None:
-            raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
-
-        spiel = Spiel(spielmodus=VerzoegertesFeedbackSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater,
-                      codierer=self.codierer, brett=Brett())
-        self.spiel = spiel
-        spiel.starten()
-
-        # falls beide Rollen vom Computer übernommen werden, dann wird zusätzlich ein Zuschauer angemeldet
-        if self.ist_ki_gegen_ki:
-            self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
+        self.melde_zuschauer_an(spiel)
 
     # user bestaetigt seinen spielzug → spielzug
     def spielzug_bestaetigen(self):

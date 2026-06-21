@@ -110,7 +110,8 @@ class UIView:
                                   **self.btn_style)
         btn_zuschauer.pack(fill='x', padx=25, pady=8, ipady=10)
 
-    def render_modus_auswahl_rater(self, on_back_click_callback, on_zeitlimit_modus_click_callback, on_standard_modus_click_callback, on_feedback_modus_click_callback):
+    def render_modus_auswahl_rater(self, on_back_click_callback, on_zeitlimit_modus_click_callback,
+                                   on_standard_modus_click_callback, on_feedback_modus_click_callback):
         if self.main_frame:
             self.main_frame.destroy()
 
@@ -126,19 +127,23 @@ class UIView:
         )
         title_label.pack(pady=(25, 20))
 
-        btn_standard = tk.Button(self.main_frame, text="STANDARD", command=on_standard_modus_click_callback, **self.btn_style)
+        btn_standard = tk.Button(self.main_frame, text="STANDARD", command=on_standard_modus_click_callback,
+                                 **self.btn_style)
         btn_standard.pack(fill='x', padx=25, pady=6, ipady=10)
 
-        btn_zeitlimit = tk.Button(self.main_frame, text="ZEITLIMIT", command=on_zeitlimit_modus_click_callback, **self.btn_style)
+        btn_zeitlimit = tk.Button(self.main_frame, text="ZEITLIMIT", command=on_zeitlimit_modus_click_callback,
+                                  **self.btn_style)
         btn_zeitlimit.pack(fill='x', padx=25, pady=6, ipady=10)
 
-        btn_feedback = tk.Button(self.main_frame, text="VERZÖGERTES FEEDBACK",command=on_feedback_modus_click_callback ,**self.btn_style)
+        btn_feedback = tk.Button(self.main_frame, text="VERZÖGERTES FEEDBACK", command=on_feedback_modus_click_callback,
+                                 **self.btn_style)
         btn_feedback.pack(fill='x', padx=25, pady=6, ipady=10)
 
         btn_back = tk.Button(self.main_frame, text="ZURÜCK", command=on_back_click_callback, **self.back_btn_style)
         btn_back.pack(fill='x', padx=25, pady=(20, 6), ipady=10)
 
-    def render_modus_auswahl_codierer(self, on_back_click_callback, on_zeitlimit_modus_click_callback):
+    def render_modus_auswahl_codierer(self, on_back_click_callback, on_zeitlimit_modus_click_callback,
+                                      on_standard_modus_click_callback, on_feedback_modus_click_callback):
         if self.main_frame:
             self.main_frame.destroy()
 
@@ -154,13 +159,16 @@ class UIView:
         )
         title_label.pack(pady=(25, 20))
 
-        btn_standard = tk.Button(self.main_frame, text="STANDARD", **self.btn_style)
+        btn_standard = tk.Button(self.main_frame, text="STANDARD", command=on_standard_modus_click_callback,
+                                 **self.btn_style)
         btn_standard.pack(fill='x', padx=25, pady=6, ipady=10)
 
-        btn_zeitlimit = tk.Button(self.main_frame, text="ZEITLIMIT", command=on_zeitlimit_modus_click_callback, **self.btn_style)
+        btn_zeitlimit = tk.Button(self.main_frame, text="ZEITLIMIT", command=on_zeitlimit_modus_click_callback,
+                                  **self.btn_style)
         btn_zeitlimit.pack(fill='x', padx=25, pady=6, ipady=10)
 
-        btn_feedback = tk.Button(self.main_frame, text="VERZÖGERTES FEEDBACK", **self.btn_style)
+        btn_feedback = tk.Button(self.main_frame, text="VERZÖGERTES FEEDBACK", command=on_feedback_modus_click_callback,
+                                 **self.btn_style)
         btn_feedback.pack(fill='x', padx=25, pady=6, ipady=10)
 
         btn_back = tk.Button(self.main_frame, text="ZURÜCK", command=on_back_click_callback, **self.back_btn_style)
@@ -194,7 +202,7 @@ class UIView:
         btn_back = tk.Button(self.main_frame, text="ZURÜCK", command=on_back_click_callback, **self.back_btn_style)
         btn_back.pack(fill='x', padx=25, pady=(20, 6), ipady=10)
 
-    def render_zeitlimit_screen(self, rolle_text,on_spielen_click_callback ,on_back_click_callback):
+    def render_zeitlimit_screen(self, rolle_text, on_spielen_click_callback, on_back_click_callback):
         if self.main_frame:
             self.main_frame.destroy()
 
@@ -263,7 +271,8 @@ class UIView:
         btn_back = tk.Button(button_container, text="ZURÜCK", command=on_back_click_callback, **self.back_btn_style)
         btn_back.pack(side="left", fill="x", expand=True, padx=(0, 10), ipady=10)
 
-        btn_spielen = tk.Button(button_container, text="SPIELEN",command=on_spielen_click_callback ,**self.spielen_btn_style)
+        btn_spielen = tk.Button(button_container, text="SPIELEN", command=on_spielen_click_callback,
+                                **self.spielen_btn_style)
         btn_spielen.pack(side="right", fill="x", expand=True, padx=(10, 0), ipady=10)
 
     def render_spielfeld_rater(
@@ -523,6 +532,342 @@ class UIView:
             relief="raised"
         )
         btn_return.pack(fill="both", expand=True, ipady=12)
+
+    def render_spielfeld_codierer(
+            self,
+            modus: str,
+            on_back_zum_menu_click_callback,
+    ):
+        if self.main_frame:
+            self.main_frame.destroy()
+
+        self.root.geometry("530x550")
+
+        self.main_frame = tk.Frame(self.root, bg="#cbd5e1", bd=0)
+        self.main_frame.pack(padx=10, pady=10, fill="both", expand=True)
+
+        board_frame = tk.Frame(self.main_frame, bg="#cbd5e1")
+        board_frame.pack(fill="both", expand=True, pady=(0, 10))
+
+        row_count = 10
+        row_height = 30
+        row_pady = 3
+        right_panel_width = 170
+
+        left_board = tk.Frame(
+            board_frame,
+            bg="#64748b",
+            bd=2,
+            relief="groove",
+            padx=10,
+            pady=10
+        )
+        left_board.pack(side="left", fill="both", expand=True, padx=5)
+
+        for _ in range(row_count):
+            row_frame = tk.Frame(
+                left_board,
+                bg="#94a3b8",
+                height=row_height,
+                bd=1,
+                relief="sunken"
+            )
+            row_frame.pack(fill="x", pady=row_pady)
+            row_frame.pack_propagate(False)
+
+        right_board = tk.Frame(
+            board_frame,
+            bg="#94a3b8",
+            bd=2,
+            relief="groove",
+            width=right_panel_width,
+            padx=8,
+            pady=10
+        )
+        right_board.pack(side="right", fill="both")
+        right_board.pack_propagate(False)
+
+        for _ in range(row_count):
+            feedback_row = tk.Frame(
+                right_board,
+                bg="#94a3b8",
+                height=row_height
+            )
+            feedback_row.pack(fill="x", pady=row_pady)
+            feedback_row.pack_propagate(False)
+
+            center_dots_frame = tk.Frame(feedback_row, bg="#94a3b8")
+            center_dots_frame.pack(expand=True)
+
+            for _ in range(5):
+                hole = tk.Label(
+                    center_dots_frame,
+                    text="•",
+                    font=("Courier New", 12, "bold"),
+                    fg="#cbd5e1",
+                    bg="#94a3b8"
+                )
+                hole.pack(side="left", padx=3)
+
+        if modus == "Zeitlimit":
+
+            info_frame = tk.Frame(
+                right_board,
+                bg="#64748b",
+                bd=2,
+                relief="groove"
+            )
+            info_frame.pack(side="bottom", fill="x", pady=(15, 5))
+
+            tk.Label(
+                info_frame,
+                text="ZEITLIMIT:",
+                font=("Courier New", 8, "bold"),
+                bg="#64748b",
+                fg="#ffffff"
+            ).pack(pady=(4, 0))
+
+            self.lbl_timer = tk.Label(
+                info_frame,
+                text="60",
+                font=("Courier New", 18, "bold"),
+                bg="#64748b",
+                fg="#ef4444"
+            )
+            self.lbl_timer.pack(pady=(0, 4))
+
+        elif modus == "Standard":
+
+            info_frame = tk.Frame(
+                right_board,
+                bg="#64748b",
+                bd=2,
+                relief="groove"
+            )
+            info_frame.pack(side="bottom", fill="x", pady=(15, 5))
+
+            tk.Label(
+                info_frame,
+                text="STANDARD\nMODUS",
+                font=("Courier New", 10, "bold"),
+                bg="#64748b",
+                fg="#ffffff",
+                justify="center"
+            ).pack(pady=8)
+
+        elif modus == "Feedback":
+
+            info_frame = tk.Frame(
+                right_board,
+                bg="#64748b",
+                bd=2,
+                relief="groove"
+            )
+            info_frame.pack(side="bottom", fill="x", pady=(15, 5))
+
+            tk.Label(
+                info_frame,
+                text="FEEDBACK\nMODUS",
+                font=("Courier New", 10, "bold"),
+                bg="#64748b",
+                fg="#ffffff",
+                justify="center"
+            ).pack(pady=8)
+        bottom_frame = tk.Frame(self.main_frame, bg="#cbd5e1")
+        bottom_frame.pack(fill="x", side="bottom")
+
+        color_palette_frame = tk.Frame(
+            bottom_frame,
+            bg="#64748b",
+            bd=2,
+            relief="groove",
+            padx=10,
+            pady=12
+        )
+        color_palette_frame.pack(
+            side="left",
+            fill="both",
+            expand=True,
+            padx=(0, 5)
+        )
+
+        tk.Label(
+            color_palette_frame,
+            text="CODE:",
+            font=(self.pixel_font_btn[0], 8, "bold"),
+            bg="#64748b",
+            fg="#ffffff"
+        ).pack(side="left", padx=(0, 8))
+
+        colors = [
+            "#ef4444",
+            "#22c55e",
+            "#eab308",
+            "#3b82f6",
+            "#f97316"
+        ]
+
+        for color in colors:
+            code_canvas = tk.Canvas(
+                color_palette_frame,
+                width=40,
+                height=40,
+                bg="#64748b",
+                highlightthickness=0
+            )
+            code_canvas.create_oval(
+                4, 4, 36, 36,
+                fill=color,
+                outline="#0f172a",
+                width=2
+            )
+            code_canvas.pack(side="left", padx=5, expand=True)
+
+        control_center_frame = tk.Frame(
+            bottom_frame,
+            bg="#64748b",
+            bd=2,
+            relief="groove",
+            width=right_panel_width,
+            padx=5,
+            pady=5
+        )
+        control_center_frame.pack(side="right", fill="both")
+        control_center_frame.pack_propagate(False)
+
+        btn_return = tk.Button(
+            control_center_frame,
+            text="ZUM HAUPTMENÜ\nZURÜCKKEHREN",
+            command=on_back_zum_menu_click_callback,
+            font=(self.pixel_font_btn[0], 6, "bold"),
+            bg="#b91c1c",
+            fg="#ffffff",
+            activebackground="#991b1b",
+            activeforeground="#ffffff",
+            bd=2,
+            relief="raised"
+        )
+        btn_return.pack(fill="both", expand=True, ipady=12)
+
+    def render_set_geheimcode_screen(
+            self,
+            modus: str,
+            on_back_click_callback,
+            on_ok_click_callback
+    ):
+        if self.main_frame:
+            self.main_frame.destroy()
+
+        self.root.geometry("450x510")
+
+        self.main_frame = tk.Frame(self.root, bg="#64748b", bd=2, relief="groove")
+        self.main_frame.pack(padx=20, pady=20, fill="both", expand=True)
+
+        tk.Label(
+            self.main_frame,
+            text=f"GEHEIMCODE\nFESTLEGEN!\nModus:({modus.upper()})",
+            font=self.pixel_font_title,
+            bg="#64748b",
+            fg="#0f172a",
+            justify="center"
+        ).pack(pady=(25, 20))
+
+        selected_colors = []
+        slot_items = []
+
+        slots_frame = tk.Frame(self.main_frame, bg="#64748b")
+        slots_frame.pack(pady=(10, 25))
+
+        for _ in range(5):
+            canvas = tk.Canvas(
+                slots_frame,
+                width=50,
+                height=50,
+                bg="#64748b",
+                highlightthickness=0
+            )
+            circle = canvas.create_oval(
+                5, 5, 41, 41,
+                fill="#cbd5e1",
+                outline="#0f172a",
+                width=2
+            )
+            canvas.pack(side="left", padx=6)
+            slot_items.append((canvas, circle))
+
+
+        def _update_slots():
+            for index, (canvas, circle) in enumerate(slot_items):
+                fill_color = selected_colors[index] if index < len(selected_colors) else "#cbd5e1"
+                canvas.itemconfig(circle, fill=fill_color)
+
+            btn_ok.config(state="normal" if len(selected_colors) == 5 else "disabled")
+
+        def _add_color(color):
+            if len(selected_colors) < 5:
+                selected_colors.append(color)
+                _update_slots()
+
+        def _remove_last_color():
+            if selected_colors:
+                selected_colors.pop()
+                _update_slots()
+
+        palette_frame = tk.Frame(self.main_frame, bg="#64748b")
+        palette_frame.pack(pady=10)
+
+        colors = [
+            "#ef4444",
+            "#22c55e",
+            "#eab308",
+            "#3b82f6",
+            "#f97316",
+            "#78350f",
+            "#ffffff",
+            "#000000"
+        ]
+
+        for color in colors:
+            color_btn = tk.Button(
+                palette_frame,
+                bg=color,
+                width=4,
+                height=2,
+                bd=2,
+                relief="raised",
+                activebackground=color,
+                command=lambda c=color: _add_color(c)
+            )
+            color_btn.pack(side="left", padx=4)
+
+        btn_delete = tk.Button(
+            self.main_frame,
+            text="LÖSCHEN",
+            command=_remove_last_color,
+            **self.btn_style
+        )
+        btn_delete.pack(fill="x", padx=25, pady=(20, 6), ipady=8)
+
+        button_container = tk.Frame(self.main_frame, bg="#64748b")
+        button_container.pack(fill="x", padx=25, pady=(20, 6), side="bottom")
+
+        btn_back = tk.Button(
+            button_container,
+            text="ZURÜCK",
+            command=on_back_click_callback,
+            **self.back_btn_style
+        )
+        btn_back.pack(side="left", fill="x", expand=True, padx=(0, 10), ipady=10)
+
+        btn_ok = tk.Button(
+            button_container,
+            text="SPIELEN",
+            command=on_ok_click_callback,
+            state="disabled",
+            **self.spielen_btn_style
+        )
+        btn_ok.pack(side="right", fill="x", expand=True, padx=(10, 0), ipady=10)
+
 
     def render_confirm_screen(self, on_nein_click_callback, on_ja_click_callback):
         confirm_window = tk.Toplevel(self.root)

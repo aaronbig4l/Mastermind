@@ -86,7 +86,7 @@ class UIController:
         self.spiel = spiel
         spiel.starten()
 
-        # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
+        # falls beide Rollen vom Computer übernommen werden, dann wird zusätzlich ein Zuschauer angemeldet
         if self.ist_ki_gegen_ki:
             self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
 
@@ -103,7 +103,7 @@ class UIController:
             on_rater_click_callback=self.zeige_modus_auswahl_rater,
             on_codierer_click_callback=self.zeige_modus_auswahl_codierer,
             on_zuschauer_click_callback=self.zeige_modus_auswahl_zuschauer,
-            on_spiel_forsetzen_click_callback=self.zeige_spiel_forsetzen
+            on_spiel_forsetzen_click_callback=self.zeige_spiel_vorsetzen
         )
         self.view.root.mainloop()
 
@@ -120,7 +120,11 @@ class UIController:
     def zeige_modus_auswahl_codierer(self) -> None:
         self.view.render_modus_auswahl_codierer(
             on_back_click_callback=self.zeige_hauptmenue,
-            on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_codierer
+            on_standard_modus_click_callback=lambda: self.zeige_geheimcode_setting_screen(modus="Standard"),
+            #on_standard_modus_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Standard"),
+            on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_codierer,
+            on_feedback_modus_click_callback=lambda: self.zeige_geheimcode_setting_screen(modus="Feedback"),
+            #on_feedback_modus_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Feedback"),
         )
 
     def zeige_modus_auswahl_zuschauer(self) -> None:
@@ -141,11 +145,13 @@ class UIController:
         self.view.render_zeitlimit_screen(
             rolle_text="Codierer",
             on_back_click_callback=self.zeige_modus_auswahl_codierer,
+            on_spielen_click_callback=lambda: self.zeige_geheimcode_setting_screen(modus="Zeitlimit")
+            #on_spielen_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Zeitlimit")
         )
 
-    # SPIEL Forsetzen Screen
+    # SPIEL Vorsetzen Screen
 
-    def zeige_spiel_forsetzen(self) -> None:
+    def zeige_spiel_vorsetzen(self) -> None:
         pass
 
     # SPIELFELD Screens
@@ -160,22 +166,36 @@ class UIController:
             on_color_click_callback=self.farbe_gewaehlt
         )
 
-    def zeige_spielfeld_codierer(self) -> None:
-        pass
+    def zeige_spielfeld_codierer(self, modus:str) -> None:
+        self.view.render_spielfeld_codierer(
+            modus=modus,
+            on_back_zum_menu_click_callback=self.zeige_confirm_screen,
+        )
+
+    # Code Setting Screen
+    def zeige_geheimcode_setting_screen(self, modus:str) -> None:
+        self.view.render_set_geheimcode_screen(
+            modus=modus,
+            on_back_click_callback=self.zeige_modus_auswahl_codierer,
+            on_ok_click_callback=lambda: self.zeige_spielfeld_codierer(modus)
+        )
 
     def zeige_spielfeld_zuschauer(self) -> None:
         pass
 
+    # Bestätigen Menü
     def zeige_confirm_screen(self) -> None:
         self.view.render_confirm_screen(
             on_nein_click_callback=lambda: None,
             on_ja_click_callback=self.zeige_hauptmenue
         )
 
-    def zeige_winscreen(self) -> None:
+
+
+    def zeige_win_screen(self) -> None:
         pass
 
-    def zeige_losescreen(self) -> None:
+    def zeige_lose_screen(self) -> None:
         pass
 
     def farbe_gewaehlt(self, color: str):

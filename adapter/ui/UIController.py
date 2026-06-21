@@ -1,18 +1,18 @@
-from src.adapter.codierer.CodiererKI import CodiererKI
-from src.adapter.codierer.CodiererMensch import CodiererMensch
-from src.adapter.rater.RaterKI import RaterKI
-from src.adapter.rater.RaterMensch import RaterMensch
-from src.domain.Spiel import Spiel
-from src.domain.SpielZustand import SpielZustand
-from src.domain.Zuschauer import Zuschauer
-from src.domain.spielbrett.Brett import Brett
-from src.domain.spielmodus.NormalesSpiel import NormalesSpiel
-from src.domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
-from src.domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
-from src.ports import SpielAusgabePort
-from src.ports.CodiererPort import CodiererPort
-from src.ports.RaterPort import RaterPort
-from src.adapter.ui.UIView import UIView
+from adapter.codierer.CodiererKI import CodiererKI
+from adapter.codierer.CodiererMensch import CodiererMensch
+from adapter.rater.RaterKI import RaterKI
+from adapter.rater.RaterMensch import RaterMensch
+from domain.Spiel import Spiel
+from domain.SpielZustand import SpielZustand
+from domain.Zuschauer import Zuschauer
+from domain.spielbrett.Brett import Brett
+from domain.spielmodus.NormalesSpiel import NormalesSpiel
+from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
+from domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
+from ports import SpielAusgabePort
+from ports.CodiererPort import CodiererPort
+from ports.RaterPort import RaterPort
+from adapter.ui.UIView import UIView
 
 
 # TODO - Doc schreiben

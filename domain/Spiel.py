@@ -1,11 +1,11 @@
 import time
 
-from src.domain.Zuschauer import Zuschauer
-from src.domain.SpielZustand import SpielZustand
-from src.domain.spielmodus.Spielmodus import Spielmodus
-from src.ports import RaterPort
-from src.ports import CodiererPort
-from src.domain.spielbrett.Brett import Brett
+from domain.Zuschauer import Zuschauer
+from domain.SpielZustand import SpielZustand
+from domain.spielmodus.Spielmodus import Spielmodus
+from ports import RaterPort
+from ports import CodiererPort
+from domain.spielbrett.Brett import Brett
 
 # TODO - Doc schreiben
 class Spiel:

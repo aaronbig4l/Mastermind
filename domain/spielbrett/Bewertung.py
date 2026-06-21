@@ -12,10 +12,10 @@ class Bewertung():
             raise ValueError("Die Bewertung muss zwischen 0 und 5 Farben haben")
 
         for farbe in neue_liste_von_farben:
-            if farbe not in [Farbe.SCHWARZ, Farbe.WEIß]:
+            if farbe not in [Farbe.SCHWARZ, Farbe.WEISS]:
                 raise ValueError("Nur schwarze oder weiße Farben sind erlaubt")
 
         self.farbcode = neue_liste_von_farben
         self.anzahl_schwarz = neue_liste_von_farben.count(Farbe.SCHWARZ)
-        self.anzahl_weiss = neue_liste_von_farben.count(Farbe.WEIß)
+        self.anzahl_weiss = neue_liste_von_farben.count(Farbe.WEISS)
 

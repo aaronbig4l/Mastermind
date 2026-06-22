@@ -9,3 +9,6 @@ class Code():
 
     def get_farbcode(self) -> list[Farbe]:
         return self._farbcode
+
+    def to_string(self) -> str:
+        return ",".join(str(farbe.value) for farbe in self._farbcode)

@@ -19,3 +19,5 @@ class Bewertung():
         self.anzahl_schwarz = neue_liste_von_farben.count(Farbe.SCHWARZ)
         self.anzahl_weiss = neue_liste_von_farben.count(Farbe.WEISS)
 
+    def to_string(self) -> str:
+        return ",".join(str(farbe.value) for farbe in self.farbcode)

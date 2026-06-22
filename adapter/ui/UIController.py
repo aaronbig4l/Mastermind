@@ -1,5 +1,6 @@
 from adapter.codierer.CodiererKI import CodiererKI
 from adapter.codierer.CodiererMensch import CodiererMensch
+from adapter.codierer.EntfernterCodierer import EntfernterCodierer
 from adapter.rater.RaterKI import RaterKI
 from adapter.rater.RaterMensch import RaterMensch
 from domain.Spiel import Spiel
@@ -15,6 +16,9 @@ from adapter.ui.UIView import UIView
 # TODO - Doc schreiben
 class UIController:
     def __init__(self):
+        self.ist_entfernt = False
+        self.port = None
+        self.ip = None
         self.view = UIView()
         self.rater: RaterPort | None = None
         self.codierer: CodiererPort | None = None
@@ -28,11 +32,18 @@ class UIController:
         self.spielername = "Spieler" # default
         self.anzahl_versuche = 10 #default
 
+
+    def netzwerk_konfiguration(self, ip: str, port: int):
+        self.ip = ip
+        self.port = port
+        self.ist_entfernt = True # TODO kann man vllt besser machen und das Flag woanders platzieren
+
     # Spielkonfiguration: einstellbar Spielername, Anzahl der Farben 1 bis 8, Anzahl der Positionen vom Ratecode 1 bis 9
     def spielparameter_konfiguration(self, name: str, positionen: int, farben: int):
         self.spielername = name
         self.anzahl_farben = farben
         self.anzahl_positionen = positionen
+
 
     # Brett initialisieren
     def _init_brett(self) -> Brett:
@@ -47,18 +58,29 @@ class UIController:
     # legt den ALgorithmus für den Zuschauer-Modus fest: Rater und Codierer sind beide der Computer
     def _ki_gegen_ki(self):
         self.rater = RaterKI(Farbe, self.anzahl_positionen)
-        self.codierer = CodiererKI(self.anzahl_positionen)
+        if self.ist_entfernt:
+            self.codierer = EntfernterCodierer(self.ip, self.port, self.anzahl_farben, self.spielername, self.anzahl_positionen) # TODO IP und PORT von User Input holen
+        else:
+            self.codierer = CodiererKI(self.anzahl_positionen)
         self.ist_ki_gegen_ki = True
 
     # legt den ALgorithmus für den Rater gegen KI fest: Rater ist Mensch und Codierer ist der Computer
     def _rater_gegen_ki(self):
         self.rater = RaterMensch()
-        self.codierer = CodiererKI(self.anzahl_positionen)
+        if self.ist_entfernt:
+            self.codierer = EntfernterCodierer(self.ip, self.port,
+                                                 self.anzahl_farben, self.spielername, self.anzahl_positionen)  # TODO IP und PORT von User Input holen
+        else:
+            self.codierer = CodiererKI(self.anzahl_positionen)
 
     # legt den ALgorithmus für den Codierer gegen KI fest: Rater ist der Computer und Codierer ist Mensch
     def _codierer_gegen_ki(self):
-        self.rater = RaterKI(Farbe, 5)
-        self.codierer = CodiererMensch(self.anzahl_positionen)
+        self.rater = RaterKI(Farbe, self.anzahl_positionen)
+        if self.ist_entfernt:
+            self.codierer = EntfernterCodierer(self.ip, self.port,
+                                                 self.anzahl_farben, self.spielername)  # TODO IP und PORT von User Input holen
+        else:
+            self.codierer = CodiererMensch(self.anzahl_positionen)
 
     # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
     def _zuschauer_anmelden(self, spiel: Spiel):
@@ -67,14 +89,17 @@ class UIController:
 
     # startet ein Standard Spiel, entweder Normal, Zeitlimit oder Verzögert
     def _spiel_starten(self, spielmodus: Spielmodus):
+        print("test")
         if self.rater is None or self.codierer is None:
             raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
 
         spiel = Spiel(spielmodus, SpielZustand.HAUPTMENU, self.rater, self.codierer, self._init_brett())
         self.spiel = spiel
         spiel.starten()
-
         self._zuschauer_anmelden(spiel)
+
+        # neues Spiel resetet alte Einstellungen, damit bei neuem Spiel wieder neu entschieden werden kann
+        self.ist_entfernt = False
 
     # user bestaetigt seinen spielzug → spielzug
     def _spielzug_bestaetigen(self):

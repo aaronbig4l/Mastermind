@@ -19,6 +19,7 @@ class Spiel:
         self.spielmodus = spielmodus
         self.brett = brett
 
+
     # wechselt den Spielzustand von Hauptmenu → Im Spiel. Außerdem wird beim Spiel Start auch ein Geheimcode vom Codierer
     # generiert
     def starten(self):
@@ -44,10 +45,6 @@ class Spiel:
         self.zuschauer = zuschauer
         return self.zuschauer
 
-    def spieldaten_fuer_repository(self, spielername: str, ) -> dict:
-        return {
-
-        }
 
 
 

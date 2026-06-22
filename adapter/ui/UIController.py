@@ -35,49 +35,49 @@ class UIController:
         self.anzahl_positionen = positionen
 
     # Brett initialisieren
-    def init_brett(self) -> Brett:
+    def _init_brett(self) -> Brett:
         return Brett(self.anzahl_positionen, self.anzahl_farben, self.anzahl_versuche)  # TODO - UI Anzahl Positionen, UI Anzahl Farben
 
 
     # holt sich die eingestellte Verzoegerung vom User Input und übergibt sie an den Zuschauer
-    def rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
+    def _rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
         if self.zuschauer is not None:
             self.zuschauer.verzoegerung_setzen(verzoegerung_sekunden)
 
     # legt den ALgorithmus für den Zuschauer-Modus fest: Rater und Codierer sind beide der Computer
-    def ki_gegen_ki(self):
+    def _ki_gegen_ki(self):
         self.rater = RaterKI(Farbe, self.anzahl_positionen)
         self.codierer = CodiererKI(self.anzahl_positionen)
         self.ist_ki_gegen_ki = True
 
     # legt den ALgorithmus für den Rater gegen KI fest: Rater ist Mensch und Codierer ist der Computer
-    def rater_gegen_ki(self):
+    def _rater_gegen_ki(self):
         self.rater = RaterMensch()
         self.codierer = CodiererKI(self.anzahl_positionen)
 
     # legt den ALgorithmus für den Codierer gegen KI fest: Rater ist der Computer und Codierer ist Mensch
-    def codierer_gegen_ki(self):
+    def _codierer_gegen_ki(self):
         self.rater = RaterKI(Farbe, 5)
         self.codierer = CodiererMensch(self.anzahl_positionen)
 
     # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
-    def melde_zuschauer_an(self, spiel: Spiel):
+    def _zuschauer_anmelden(self, spiel: Spiel):
         if self.ist_ki_gegen_ki:
             self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
 
     # startet ein Standard Spiel, entweder Normal, Zeitlimit oder Verzögert
-    def spiel_starten(self, spielmodus: Spielmodus):
+    def _spiel_starten(self, spielmodus: Spielmodus):
         if self.rater is None or self.codierer is None:
             raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
 
-        spiel = Spiel(spielmodus, SpielZustand.HAUPTMENU, self.rater, self.codierer, self.init_brett())
+        spiel = Spiel(spielmodus, SpielZustand.HAUPTMENU, self.rater, self.codierer, self._init_brett())
         self.spiel = spiel
         spiel.starten()
 
-        self.melde_zuschauer_an(spiel)
+        self._zuschauer_anmelden(spiel)
 
     # user bestaetigt seinen spielzug → spielzug
-    def spielzug_bestaetigen(self):
+    def _spielzug_bestaetigen(self):
         if self.spiel is None:
             raise Exception("Kein Spiel vorhanden.")
         self.spiel.spielzug_ausfuehren()

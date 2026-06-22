@@ -8,6 +8,8 @@ import random
 
 
 class CodiererKI(CodiererPort):
+    def __init__(self, anzahl_positionen: int):
+        self.anzahl_positionen = anzahl_positionen
 
     def geheim_erstellen(self) -> Geheimcode:
         alle_farben = list(Farbe)

@@ -9,6 +9,7 @@ from domain.spielbrett.Farbe import Farbe
 from ports.RaterPort import RaterPort
 
 
+
 class RaterKI(RaterPort):
     """Entropy-basierte KI-Implementierung von RaterPort."""
 

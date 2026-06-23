@@ -4,6 +4,9 @@ from ports.CodiererPort import CodiererPort
 
 
 class CodiererMensch(CodiererPort):
+    def __init__(self, anzahl_positionen: int):
+        self.anzahl_positionen = anzahl_positionen
+
     def geheim_erstellen(self) -> Code:
         pass
 

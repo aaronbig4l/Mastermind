@@ -1,24 +1,25 @@
 from adapter.codierer.CodiererKI import CodiererKI
 from adapter.codierer.CodiererMensch import CodiererMensch
+from adapter.codierer.EntfernterCodierer import EntfernterCodierer
 from adapter.rater.RaterKI import RaterKI
 from adapter.rater.RaterMensch import RaterMensch
 from domain.Spiel import Spiel
 from domain.SpielZustand import SpielZustand
 from domain.Zuschauer import Zuschauer
 from domain.spielbrett.Brett import Brett
-from domain.spielmodus.NormalesSpiel import NormalesSpiel
-from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
-from domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
-from ports import SpielAusgabePort
+from domain.spielbrett.Farbe import Farbe
+from domain.spielmodus.Spielmodus import Spielmodus
 from ports import RaterPort, CodiererPort
 from adapter.ui.UIView import UIView
 
 
 # TODO - Doc schreiben
 class UIController:
-    def __init__(self, ausgabe: SpielAusgabePort):
+    def __init__(self):
+        self.ist_entfernt = False
+        self.port = None
+        self.ip = None
         self.view = UIView()
-        self.ausgabe = ausgabe
         self.rater: RaterPort | None = None
         self.codierer: CodiererPort | None = None
         self.spiel: Spiel | None = None
@@ -26,72 +27,82 @@ class UIController:
         self.zuschauer: Zuschauer | None = None
         self.current_guess = []
         self.geheimcode = []
+        self.anzahl_positionen = 5 # default
+        self.anzahl_farben = 8 # default
+        self.spielername = "Spieler" # default
+        self.anzahl_versuche = 10 #default
+
+
+    def netzwerk_konfiguration(self, ip: str, port: int):
+        self.ip = ip
+        self.port = port
+        self.ist_entfernt = True # TODO kann man vllt besser machen und das Flag woanders platzieren
+
+    # Spielkonfiguration: einstellbar Spielername, Anzahl der Farben 1 bis 8, Anzahl der Positionen vom Ratecode 1 bis 9
+    def spielparameter_konfiguration(self, name: str, positionen: int, farben: int):
+        self.spielername = name
+        self.anzahl_farben = farben
+        self.anzahl_positionen = positionen
+
+
+    # Brett initialisieren
+    def _init_brett(self) -> Brett:
+        return Brett(self.anzahl_positionen, self.anzahl_farben, self.anzahl_versuche)  # TODO - UI Anzahl Positionen, UI Anzahl Farben
+
 
     # holt sich die eingestellte Verzoegerung vom User Input und übergibt sie an den Zuschauer
-    def rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
+    def _rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
         if self.zuschauer is not None:
             self.zuschauer.verzoegerung_setzen(verzoegerung_sekunden)
 
     # legt den ALgorithmus für den Zuschauer-Modus fest: Rater und Codierer sind beide der Computer
-    def ki_gegen_ki(self):
-        self.rater = RaterKI()
-        self.codierer = CodiererKI()
+    def _ki_gegen_ki(self):
+        self.rater = RaterKI(Farbe, self.anzahl_positionen)
+        if self.ist_entfernt:
+            self.codierer = EntfernterCodierer(self.ip, self.port, self.anzahl_farben, self.spielername, self.anzahl_positionen) # TODO IP und PORT von User Input holen
+        else:
+            self.codierer = CodiererKI(self.anzahl_positionen)
         self.ist_ki_gegen_ki = True
 
     # legt den ALgorithmus für den Rater gegen KI fest: Rater ist Mensch und Codierer ist der Computer
-    def rater_gegen_ki(self):
+    def _rater_gegen_ki(self):
         self.rater = RaterMensch()
-        self.codierer = CodiererKI()
+        if self.ist_entfernt:
+            self.codierer = EntfernterCodierer(self.ip, self.port,
+                                                 self.anzahl_farben, self.spielername, self.anzahl_positionen)  # TODO IP und PORT von User Input holen
+        else:
+            self.codierer = CodiererKI(self.anzahl_positionen)
 
     # legt den ALgorithmus für den Codierer gegen KI fest: Rater ist der Computer und Codierer ist Mensch
-    def codierer_gegen_ki(self):
-        self.rater = RaterKI()
-        self.codierer = CodiererMensch()
+    def _codierer_gegen_ki(self):
+        self.rater = RaterKI(Farbe, self.anzahl_positionen)
+        if self.ist_entfernt:
+            self.codierer = EntfernterCodierer(self.ip, self.port,
+                                                 self.anzahl_farben, self.spielername)  # TODO IP und PORT von User Input holen
+        else:
+            self.codierer = CodiererMensch(self.anzahl_positionen)
 
-    # startet ein Standard Spiel, bedeutet ohne Zeitlimt und ohne Verzoegertes Feedback
-    def normales_spiel_starten(self):
-        if self.rater is None or self.codierer is None:
-            raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
-
-        spiel = Spiel(spielmodus=NormalesSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater,
-                      codierer=self.codierer, brett=Brett())
-        self.spiel = spiel
-        spiel.starten()
-
-        # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
+    # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
+    def _zuschauer_anmelden(self, spiel: Spiel):
         if self.ist_ki_gegen_ki:
             self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
 
-    # startet ein Spiel mit Zeitlimit
-    def zeitlimit_spiel_starten(self):
+    # startet ein Standard Spiel, entweder Normal, Zeitlimit oder Verzögert
+    def _spiel_starten(self, spielmodus: Spielmodus):
+        print("test")
         if self.rater is None or self.codierer is None:
             raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
 
-        spiel = Spiel(spielmodus=ZeitlimitSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater,
-                      codierer=self.codierer, brett=Brett())
+        spiel = Spiel(spielmodus, SpielZustand.HAUPTMENU, self.rater, self.codierer, self._init_brett())
         self.spiel = spiel
         spiel.starten()
+        self._zuschauer_anmelden(spiel)
 
-        # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
-        if self.ist_ki_gegen_ki:
-            self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
-
-    # startet ein Verzoegertes Feedback Spiel
-    def verzoegertes_feedback_spiel_starten(self):
-        if self.rater is None or self.codierer is None:
-            raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
-
-        spiel = Spiel(spielmodus=VerzoegertesFeedbackSpiel(), spielzustand=SpielZustand.HAUPTMENU, rater=self.rater,
-                      codierer=self.codierer, brett=Brett())
-        self.spiel = spiel
-        spiel.starten()
-
-        # falls beide Rollen vom Computer übernommen werden, dann wird zusätzlich ein Zuschauer angemeldet
-        if self.ist_ki_gegen_ki:
-            self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
+        # neues Spiel resetet alte Einstellungen, damit bei neuem Spiel wieder neu entschieden werden kann
+        self.ist_entfernt = False
 
     # user bestaetigt seinen spielzug → spielzug
-    def spielzug_bestaetigen(self):
+    def _spielzug_bestaetigen(self):
         if self.spiel is None:
             raise Exception("Kein Spiel vorhanden.")
         self.spiel.spielzug_ausfuehren()

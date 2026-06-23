@@ -3,7 +3,8 @@ import time
 from domain.Zuschauer import Zuschauer
 from domain.SpielZustand import SpielZustand
 from domain.spielmodus.Spielmodus import Spielmodus
-from ports import RaterPort, CodiererPort
+from ports import RaterPort
+from ports import CodiererPort
 from domain.spielbrett.Brett import Brett
 
 # TODO - Doc schreiben
@@ -18,11 +19,12 @@ class Spiel:
         self.spielmodus = spielmodus
         self.brett = brett
 
+
     # wechselt den Spielzustand von Hauptmenu → Im Spiel. Außerdem wird beim Spiel Start auch ein Geheimcode vom Codierer
     # generiert
     def starten(self):
         if self.spielzustand == self.spielzustand.HAUPTMENU:
-            self.brett.geheimcode = self.codierer.geheimcode_erstellen()
+            self.brett.geheimcode = self.codierer.geheim_erstellen()
             self.spielzustand = self.spielzustand.IMSPIEL
         else:
             raise Exception("Spiel kann nur gestartet werden, wenn sich Spiel im Zustand 'Hauptmenu' befindet.")
@@ -42,6 +44,7 @@ class Spiel:
     def zuschauer_anmelden(self, zuschauer: Zuschauer) -> Zuschauer:
         self.zuschauer = zuschauer
         return self.zuschauer
+
 
 
 

@@ -1,5 +1,5 @@
-from domain.spielbrett import Bewertung, Code
-
+from domain.spielbrett.Code import Code
+from domain.spielbrett.Bewertung import Bewertung
 
 class Rateversuch:
     def __init__(self, rate_code: Code, bewertung: Bewertung, ):

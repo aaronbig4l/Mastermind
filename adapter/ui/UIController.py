@@ -38,6 +38,7 @@ class UIController:
         self.anzahl_farben = 8 # default
         self.spielername = "Spieler" # default
         self.anzahl_versuche = 10 #default
+        self.is_multiplayer = False
 
 
     def netzwerk_konfiguration(self, ip: str, port: int):
@@ -129,9 +130,24 @@ class UIController:
             on_rater_click_callback=self.zeige_modus_auswahl_rater,
             on_codierer_click_callback=self.zeige_modus_auswahl_codierer,
             on_zuschauer_click_callback=self.zeige_modus_auswahl_zuschauer,
-            on_spiel_forsetzen_click_callback=self.zeige_spiel_vorsetzen
+            on_spiel_forsetzen_click_callback=self.zeige_spiel_vorsetzen,
+            on_toggle_mode_callback=self.toggle_game_mode,
+            is_multiplayer=self.is_multiplayer
         )
+        try:
+            self.view.root.mainloop()
+        except Exception:
+            pass
         self.view.root.mainloop()
+
+    def toggle_game_mode(self) -> None:
+        self.is_multiplayer = not self.is_multiplayer
+
+        if self.is_multiplayer:
+            self.ist_entfernt = True
+        else:
+            self.ist_entfernt = False
+        self.zeige_hauptmenue()
 
     # MODUS Screens
 

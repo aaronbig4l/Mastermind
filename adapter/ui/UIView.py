@@ -193,7 +193,7 @@ class UIView:
                     outline="#64748b",
                     width=2,
                 )
-                canvas.pack(side="left", padx=4)
+                canvas.pack(side="left", padx=14)
 
                 row_slots.append((canvas, circle))
 
@@ -309,9 +309,33 @@ class UIView:
         on_codierer_click_callback,
         on_zuschauer_click_callback,
         on_spiel_forsetzen_click_callback,
+        on_toggle_mode_callback,
+        is_multiplayer=False,
     ):
         frame = self._create_main_frame()
-        self.root.geometry("450x500")
+        self.root.geometry("450x550")
+
+        top_bar = tk.Frame(frame, bg=frame["bg"])
+        top_bar.pack(fill="x", anchor="n", pady=(0, 10))
+
+        mode_text = "[ MULTIPLAYER ]" if is_multiplayer else "[ SINGLEPLAYER ]"
+        mode_bg = "#b91c1c" if is_multiplayer else "#2dbf13"
+
+        btn_toggle_mode = tk.Button(
+            top_bar,
+            text=mode_text,
+            command=on_toggle_mode_callback,
+            font=(self.pixel_font_btn[0], 6, "bold"),
+            bg=mode_bg,
+            fg="#ffffff",
+            activebackground=mode_bg,
+            activeforeground="#ffffff",
+            bd=2,
+            relief="raised",
+            padx=5,
+            pady=2
+        )
+        btn_toggle_mode.pack(side="right")
 
         self._create_title(frame, "SUPER SUPERHIRN\nGAME", pady=(25, 25))
         self._pack_menu_button(frame, "SPIEL FORTSETZEN", on_spiel_forsetzen_click_callback, state="disabled", pady=8)

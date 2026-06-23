@@ -63,6 +63,8 @@ class UIView:
         self.active_slots = []
         self.btn_confirm = None
         self.lbl_timer = None
+        self.guess_rows = []
+        self.current_guess_row = 0
 
     def _load_pixel_font(self):
         current_file_path = Path(__file__).resolve()
@@ -157,7 +159,10 @@ class UIView:
 
         return left_board, right_board, bottom_frame
 
-    def _create_empty_rows(self, parent, row_count=10):
+    def _create_empty_rows(self, parent, row_count=10, dots=5):
+        self.guess_rows = []
+        self.current_guess_row = 0
+
         for _ in range(row_count):
             row_frame = tk.Frame(
                 parent,
@@ -168,6 +173,49 @@ class UIView:
             )
             row_frame.pack(fill="x", pady=3)
             row_frame.pack_propagate(False)
+
+            dots_frame = tk.Frame(row_frame, bg="#94a3b8")
+            dots_frame.pack(expand=True)
+
+            row_slots = []
+
+            for _ in range(dots):
+                canvas = tk.Canvas(
+                    dots_frame,
+                    width=24,
+                    height=24,
+                    bg="#94a3b8",
+                    highlightthickness=0,
+                )
+                circle = canvas.create_oval(
+                    3, 3, 21, 21,
+                    fill="#cbd5e1",
+                    outline="#64748b",
+                    width=2,
+                )
+                canvas.pack(side="left", padx=4)
+
+                row_slots.append((canvas, circle))
+
+            self.guess_rows.append(row_slots)
+
+    def add_guess_to_board(self, colors):
+        if self.current_guess_row >= len(self.guess_rows):
+            return
+
+        row_index = len(self.guess_rows) - 1 - self.current_guess_row
+        row_slots = self.guess_rows[row_index]
+
+        for index, color in enumerate(colors):
+            if index < len(row_slots):
+                canvas, circle = row_slots[index]
+                canvas.itemconfig(circle, fill=color)
+
+        self.current_guess_row += 1
+
+    def clear_active_slots(self):
+        for canvas, circle in self.active_slots:
+            canvas.itemconfig(circle, fill="#cbd5e1")
 
     def _create_feedback_rows(self, parent, row_count=10, dots=5):
         for _ in range(row_count):
@@ -574,7 +622,7 @@ class UIView:
         tk.Button(
             button_frame,
             text="NICHT\nSPEICHERN!",
-            command=lambda: (confirm_window.destroy(), on_nein_click_callback()), # TODO CHANGE CLICKBACK
+            command=lambda: (confirm_window.destroy(), on_ja_click_callback()), # TODO CHANGE CLICKBACK
             bg="#b91c1c",
             fg="#ffffff",
             font=(self.pixel_font_btn[0], 6, "bold"),

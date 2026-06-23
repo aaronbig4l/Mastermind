@@ -110,7 +110,17 @@ class UIController:
     def _spielzug_bestaetigen(self):
         if self.spiel is None:
             raise Exception("Kein Spiel vorhanden.")
+
+        if len(self.current_guess) != self.anzahl_positionen:
+            return
+
+        self.view.add_guess_to_board(self.current_guess)
+
         self.spiel.spielzug_ausfuehren()
+
+        self.current_guess = []
+        self.view.clear_active_slots()
+        self.view.set_confirm_button_enabled(False)
 
     # UI RENDER SCREENS:
 

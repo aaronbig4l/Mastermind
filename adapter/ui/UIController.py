@@ -45,7 +45,7 @@ class UIController:
         self.port = port
         self.ist_entfernt = True # TODO kann man vllt besser machen und das Flag woanders platzieren
 
-    # Spielkonfiguration: einstellbar Spielername, Anzahl der Farben 1 bis 8, Anzahl der Positionen vom Ratecode 1 bis 9
+    # Spielkonfiguration: einstellbarer Spielername, Anzahl der Farben 1 bis 8, Anzahl der Positionen vom Rate code 1 bis 9
     def spielparameter_konfiguration(self, name: str, positionen: int, farben: int):
         self.spielername = name
         self.anzahl_farben = farben
@@ -55,7 +55,7 @@ class UIController:
     def _init_brett(self) -> Brett:
         return Brett(self.anzahl_positionen, self.anzahl_farben, self.anzahl_versuche)  # TODO - UI Anzahl Positionen, UI Anzahl Farben
 
-    # holt sich die eingestellte Verzoegerung vom User Input und übergibt sie an den Zuschauer
+    # holt sich die eingestellte Verzögerung vom User Input und übergibt sie an den Zuschauer
     def _rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
         if self.zuschauer is not None:
             self.zuschauer.verzoegerung_setzen(verzoegerung_sekunden)
@@ -87,12 +87,12 @@ class UIController:
         else:
             self.codierer = CodiererMensch(self.anzahl_positionen)
 
-    # falls beide Rollen vom Computer uebernommen werden, dann wird zusaetzlich ein Zuschauer angemeldet
+    # falls beide Rollen vom Computer übernommen werden, wird zusätzlich ein Zuschauer angemeldet
     def _zuschauer_anmelden(self, spiel: Spiel):
         if self.ist_ki_gegen_ki:
             self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
 
-    # startet ein Standard Spiel, entweder Normal, Zeitlimit oder Verzögert
+    # startet ein Standard Spiel, entweder normal, Zeitlimit oder Verzögert
     def _spiel_starten(self, spielmodus: Spielmodus):
         print("test")
         if self.rater is None or self.codierer is None:

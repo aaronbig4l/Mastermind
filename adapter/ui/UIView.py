@@ -534,7 +534,7 @@ class UIView:
     def render_confirm_screen(self, on_nein_click_callback, on_ja_click_callback):
         confirm_window = tk.Toplevel(self.root)
         confirm_window.title("Bestätigung")
-        confirm_window.geometry("400x250")
+        confirm_window.geometry("420x300")
         confirm_window.resizable(False, False)
         confirm_window.configure(bg="#b8bec9")
         confirm_window.transient(self.root)
@@ -560,29 +560,43 @@ class UIView:
 
         tk.Button(
             button_frame,
-            text="NEIN!",
+            text="ZURÜCK!",
             command=lambda: (confirm_window.destroy(), on_nein_click_callback()),
             bg="#64748b",
             fg="#ffffff",
-            font=(self.pixel_font_btn[0], 8, "bold"),
+            font=(self.pixel_font_btn[0], 7, "bold"),
             bd=2,
             relief="raised",
             width=10,
             height=3,
-        ).pack(side="left")
+        ).pack(side="left", padx=4, expand=True, fill="x")
 
         tk.Button(
             button_frame,
-            text="JA!",
-            command=lambda: (confirm_window.destroy(), on_ja_click_callback()),
-            bg="#64748b",
+            text="NICHT\nSPEICHERN!",
+            command=lambda: (confirm_window.destroy(), on_nein_click_callback()), # TODO CHANGE CLICKBACK
+            bg="#b91c1c",
             fg="#ffffff",
-            font=(self.pixel_font_btn[0], 8, "bold"),
+            font=(self.pixel_font_btn[0], 6, "bold"),
             bd=2,
             relief="raised",
-            width=10,
+            width=14,
             height=3,
-        ).pack(side="right")
+            wraplength=120,
+        ).pack(side="left", padx=4, expand=True, fill="x")
+
+        tk.Button(
+            button_frame,
+            text="SPEICHERN!",
+            command=lambda: (confirm_window.destroy(), on_ja_click_callback()),
+            bg="#2dbf13",
+            fg="#ffffff",
+            font=(self.pixel_font_btn[0], 7, "bold"),
+            bd=2,
+            relief="raised",
+            width=11,
+            height=3,
+        ).pack(side="left", padx=4, expand=True, fill="x")
 
         confirm_window.update_idletasks()
         x = self.root.winfo_x() + (self.root.winfo_width() // 2) - (confirm_window.winfo_width() // 2)

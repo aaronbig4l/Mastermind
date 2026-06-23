@@ -9,6 +9,7 @@ from domain.Zuschauer import Zuschauer
 from domain.spielbrett.Brett import Brett
 from domain.spielbrett.Code import Code
 from domain.spielbrett.Farbe import Farbe
+from domain.spielbrett.Geheimcode import Geheimcode
 from domain.spielmodus.NormalesSpiel import NormalesSpiel
 from domain.spielmodus.Spielmodus import Spielmodus
 from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
@@ -246,10 +247,12 @@ class UIController:
 
     def geheimcode_bestaetigen(self, code, modus):
         self.geheimcode = code.copy()
+        farben = self.hex_to_enum_farben(self.geheimcode)
+
         self._codierer_gegen_ki()
 
         if isinstance(self.codierer, CodiererMensch):
-            self.codierer.geheim_erstellen()
+            self.codierer.manueller_geheimcode = Geheimcode(farben, self.anzahl_positionen)
 
         if modus == "Standard":
             self._spiel_starten(NormalesSpiel())

@@ -338,7 +338,9 @@ class UIView:
         btn_toggle_mode.pack(side="right")
 
         self._create_title(frame, "SUPER SUPERHIRN\nGAME", pady=(25, 25))
-        self._pack_menu_button(frame, "SPIEL FORTSETZEN", on_spiel_forsetzen_click_callback, state="disabled", pady=8)
+
+        if not is_multiplayer:
+            self._pack_menu_button(frame, "SPIEL FORTSETZEN", on_spiel_forsetzen_click_callback, state="disabled", pady=8)
         self._pack_menu_button(frame, "START SPIEL - RATER", on_rater_click_callback, pady=8)
         self._pack_menu_button(frame, "START SPIEL - CODIERER", on_codierer_click_callback, pady=8)
         self._pack_menu_button(frame, "PC VS PC (ZUSCHAUER)", on_zuschauer_click_callback, pady=8)

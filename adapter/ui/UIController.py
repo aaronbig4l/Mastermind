@@ -7,8 +7,12 @@ from domain.Spiel import Spiel
 from domain.SpielZustand import SpielZustand
 from domain.Zuschauer import Zuschauer
 from domain.spielbrett.Brett import Brett
+from domain.spielbrett.Code import Code
 from domain.spielbrett.Farbe import Farbe
+from domain.spielmodus.NormalesSpiel import NormalesSpiel
 from domain.spielmodus.Spielmodus import Spielmodus
+from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
+from domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
 from ports import RaterPort, CodiererPort
 from adapter.ui.UIView import UIView
 
@@ -27,6 +31,8 @@ class UIController:
         self.zuschauer: Zuschauer | None = None
         self.current_guess = []
         self.geheimcode = []
+        self.zeitlimit = 0
+        self.remaining_time = 0
         self.anzahl_positionen = 5 # default
         self.anzahl_farben = 8 # default
         self.spielername = "Spieler" # default
@@ -44,11 +50,9 @@ class UIController:
         self.anzahl_farben = farben
         self.anzahl_positionen = positionen
 
-
     # Brett initialisieren
     def _init_brett(self) -> Brett:
         return Brett(self.anzahl_positionen, self.anzahl_farben, self.anzahl_versuche)  # TODO - UI Anzahl Positionen, UI Anzahl Farben
-
 
     # holt sich die eingestellte Verzoegerung vom User Input und übergibt sie an den Zuschauer
     def _rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
@@ -107,7 +111,7 @@ class UIController:
             raise Exception("Kein Spiel vorhanden.")
         self.spiel.spielzug_ausfuehren()
 
-    # UI CONTROLLER
+    # UI RENDER SCREENS:
 
     def zeige_hauptmenue(self) -> None:
         self.view.render_hauptmenue(
@@ -123,19 +127,17 @@ class UIController:
     def zeige_modus_auswahl_rater(self) -> None:
         self.view.render_modus_auswahl_rater(
             on_back_click_callback=self.zeige_hauptmenue,
-            on_standard_modus_click_callback=lambda: self.zeige_spielfeld_rater(modus="Standard"),
+            on_standard_modus_click_callback=self.starte_rater_standard,
             on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_rater,
-            on_feedback_modus_click_callback=lambda: self.zeige_spielfeld_rater(modus="Feedback"),
+            on_feedback_modus_click_callback=self.starte_rater_feedback,
         )
 
     def zeige_modus_auswahl_codierer(self) -> None:
         self.view.render_modus_auswahl_codierer(
             on_back_click_callback=self.zeige_hauptmenue,
-            on_standard_modus_click_callback=lambda: self.zeige_geheimcode_setting_screen(modus="Standard"),
-            # on_standard_modus_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Standard"),
+            on_standard_modus_click_callback=self.starte_codierer_standard,
             on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_codierer,
-            on_feedback_modus_click_callback=lambda: self.zeige_geheimcode_setting_screen(modus="Feedback"),
-            # on_feedback_modus_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Feedback"),
+            on_feedback_modus_click_callback=self.starte_codierer_feedback
         )
 
     def zeige_modus_auswahl_zuschauer(self) -> None:
@@ -149,15 +151,14 @@ class UIController:
         self.view.render_zeitlimit_screen(
             rolle_text="Rater",
             on_back_click_callback=self.zeige_modus_auswahl_rater,
-            on_spielen_click_callback=lambda: self.zeige_spielfeld_rater(modus="Zeitlimit")
+            on_spielen_click_callback=self.starte_rater_zeitlimit
         )
 
     def zeige_zeitlimit_screen_codierer(self) -> None:
         self.view.render_zeitlimit_screen(
             rolle_text="Codierer",
             on_back_click_callback=self.zeige_modus_auswahl_codierer,
-            on_spielen_click_callback=lambda: self.zeige_geheimcode_setting_screen(modus="Zeitlimit")
-            # on_spielen_click_callback=lambda: self.zeige_spielfeld_codierer(modus="Zeitlimit")
+            on_spielen_click_callback=self.starte_codierer_zeitlimit
         )
 
     # SPIEL Vorsetzen Screen
@@ -168,13 +169,14 @@ class UIController:
     # SPIELFELD Screens
 
     def zeige_spielfeld_rater(self, modus: str) -> None:
-
         self.current_guess = []
 
         self.view.render_spielfeld_rater(
             modus=modus,
             on_back_zum_menu_click_callback=self.zeige_confirm_screen,
-            on_color_click_callback=self.farbe_gewaehlt
+            on_color_click_callback=self.farbe_gewaehlt,
+            on_confirm_click_callback=self._spielzug_bestaetigen,
+            initial_time=self.remaining_time if modus == "Zeitlimit" else None
         )
 
     def zeige_spielfeld_codierer(self, modus: str) -> None:
@@ -195,7 +197,7 @@ class UIController:
     def zeige_spielfeld_zuschauer(self) -> None:
         pass
 
-    # Bestätigen Menü
+    # Bestätigen Menü Screen
     def zeige_confirm_screen(self) -> None:
         self.view.render_confirm_screen(
             on_nein_click_callback=lambda: None,
@@ -207,6 +209,56 @@ class UIController:
 
     def zeige_lose_screen(self) -> None:
         pass
+
+    # Functions for game starting - RATER:
+
+    def starte_rater_standard(self):
+        self._rater_gegen_ki()
+        self._spiel_starten(NormalesSpiel())
+        self.zeige_spielfeld_rater("Standard")
+
+    def starte_rater_feedback(self):
+        self._rater_gegen_ki()
+        self._spiel_starten(VerzoegertesFeedbackSpiel())
+        self.zeige_spielfeld_rater("Feedback")
+
+    def starte_rater_zeitlimit(self, zeitlimit: float):
+        print(zeitlimit)
+        self.zeitlimit = zeitlimit
+        self._rater_gegen_ki()
+        self._spiel_starten(ZeitlimitSpiel(zeitlimit))
+        self.zeige_spielfeld_rater("Zeitlimit")
+        self.start_timer_tick()
+
+    # Functions for game starting - Codierer:
+
+    def starte_codierer_standard(self):
+        self.zeige_geheimcode_setting_screen(modus="Standard")
+
+    def starte_codierer_feedback(self):
+        self.zeige_geheimcode_setting_screen(modus="Feedback")
+
+    def starte_codierer_zeitlimit(self, zeitlimit: float):
+        self.zeitlimit = zeitlimit
+        self.zeige_geheimcode_setting_screen(modus="Zeitlimit")
+
+    # Help Functions for UI
+
+    def geheimcode_bestaetigen(self, code, modus):
+        self.geheimcode = code.copy()
+        self._codierer_gegen_ki()
+
+        if isinstance(self.codierer, CodiererMensch):
+            self.codierer.geheim_erstellen()
+
+        if modus == "Standard":
+            self._spiel_starten(NormalesSpiel())
+        elif modus == "Feedback":
+            self._spiel_starten(VerzoegertesFeedbackSpiel())
+        elif modus == "Zeitlimit":
+            self._spiel_starten(ZeitlimitSpiel(self.zeitlimit))
+
+        self.zeige_spielfeld_codierer(modus)
 
     def farbe_gewaehlt(self, color: str):
 
@@ -220,8 +272,44 @@ class UIController:
             color=color
         )
 
-    def geheimcode_bestaetigen(self, code, modus):
+        if len(self.current_guess) == 5:
+            self.view.set_confirm_button_enabled(True)
 
-        self.geheimcode = code.copy()
-        print("GEHEIMCODE:", self.geheimcode)
-        self.zeige_spielfeld_codierer(modus)
+    @staticmethod
+    def hex_to_enum_farben(hex_codes) -> list[Farbe]:
+        hex_to_enum_map = {
+            "#ef4444": Farbe.ROT,
+            "#22c55e": Farbe.GRUEN,
+            "#eab308": Farbe.GELB,
+            "#3b82f6": Farbe.BLAU,
+            "#f97316": Farbe.ORANGE,
+            "#78350f": Farbe.BRAUN,
+            "#ffffff": Farbe.WEISS,
+            "#000000": Farbe.SCHWARZ
+        }
+
+        return [hex_to_enum_map[hex_code] for hex_code in hex_codes]
+
+    def start_timer_tick(self):
+        if not self.spiel:
+            return
+
+        def tick():
+            if self.remaining_time > 0:
+                self.remaining_time -= 1
+
+                self.view.update_timer(self.remaining_time)
+
+                if hasattr(self.view, "lbl_timer"):
+                    if self.remaining_time <= 10:
+                        self.view.lbl_timer.config(fg="#ef4444")
+                    elif self.remaining_time <= 15:
+                        self.view.lbl_timer.config(fg="#f59e0b")
+                    else:
+                        self.view.lbl_timer.config(fg="#ffffff")
+
+                self.view.root.after(1000, tick)
+            else:
+                self.spiel.spiel_beenden()
+
+        tick()

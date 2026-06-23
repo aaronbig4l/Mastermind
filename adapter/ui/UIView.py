@@ -271,8 +271,12 @@ class UIView:
         btn_back = tk.Button(button_container, text="ZURÜCK", command=on_back_click_callback, **self.back_btn_style)
         btn_back.pack(side="left", fill="x", expand=True, padx=(0, 10), ipady=10)
 
-        btn_spielen = tk.Button(button_container, text="SPIELEN", command=on_spielen_click_callback,
-                                **self.spielen_btn_style)
+        btn_spielen = tk.Button(
+            button_container,
+            text="SPIELEN",
+            command=lambda: on_spielen_click_callback(self.zeit_var.get()),
+            **self.spielen_btn_style
+        )
         btn_spielen.pack(side="right", fill="x", expand=True, padx=(10, 0), ipady=10)
 
     def render_spielfeld_rater(
@@ -280,6 +284,8 @@ class UIView:
             modus: str,
             on_back_zum_menu_click_callback,
             on_color_click_callback,
+            on_confirm_click_callback,
+            initial_time: int | None = None
     ):
         if self.main_frame:
             self.main_frame.destroy()
@@ -352,12 +358,15 @@ class UIView:
                 (slot_canvas, circle)
             )
 
-        btn_confirm = tk.Button(
+        self.btn_confirm = tk.Button(
             active_row,
             text="➔",
+            command=on_confirm_click_callback,
+            state="disabled",
             font=("Courier New", 12, "bold"),
             bg="#1e293b",
             fg="#ffffff",
+            disabledforeground="#94a3b8",
             activebackground="#0f172a",
             activeforeground="#ffffff",
             width=3,
@@ -365,7 +374,7 @@ class UIView:
             bd=1,
             relief="raised"
         )
-        btn_confirm.pack(side="right", padx=4, pady=4)
+        self.btn_confirm.pack(side="right", padx=4, pady=4)
 
         right_board = tk.Frame(
             board_frame,
@@ -421,10 +430,10 @@ class UIView:
 
             self.lbl_timer = tk.Label(
                 info_frame,
-                text="60",
+                text=str(initial_time),
                 font=("Courier New", 18, "bold"),
                 bg="#64748b",
-                fg="#ef4444"
+                fg="#f59e0b"
             )
             self.lbl_timer.pack(pady=(0, 4))
 
@@ -943,10 +952,9 @@ class UIView:
                 fill=color
             )
 
-    def clear_active_slots(self):
+    def set_confirm_button_enabled(self, enabled: bool):
+        self.btn_confirm.config(state="normal" if enabled else "disabled")
 
-        for canvas, circle in self.active_slots:
-            canvas.itemconfig(
-                circle,
-                fill="#cbd5e1"
-            )
+    def update_timer(self, value: int):
+        if hasattr(self, "lbl_timer"):
+            self.lbl_timer.config(text=str(value))

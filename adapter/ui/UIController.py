@@ -233,12 +233,32 @@ class UIController:
         )
 
     def zeige_win_screen(self) -> None:
-        pass
+        self._timer_stop()
+
+        self.view.render_result_screen(
+            title="YOU WIN!",
+            subtitle="Gut gemacht!\n Du hast den Code geknackt.",
+            color="#2dbf13",
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_restart_click_callback=self._restart_current_mode
+        )
 
     def zeige_lose_screen(self) -> None:
-        pass
+        self._timer_stop()
 
-    # Multiplayer Screens
+        self.view.render_result_screen(
+            title="YOU LOSE!",
+            subtitle="Verloren!\n Willst du nochmal spielen?",
+            color="#b91c1c",
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_restart_click_callback=self._restart_current_mode
+        )
+
+    def _restart_current_mode(self):
+        self._cleanup_neues_spiel()
+        self.zeige_hauptmenue()
+
+    # MULTIPLAYER SCREENS
 
     def zeige_create_game_screen(self):
         self.view.render_multiplayer_create_screen(
@@ -384,6 +404,7 @@ class UIController:
                 self.timer_after_id = self.view.root.after(1000, tick)
             else:
                 self.timer_after_id = None
+                self.zeige_lose_screen() # IF KI LOSES ZEIT IT SHOWS THE SAME LOSE SCREEN! need fix after.
                 self.spiel.spiel_beenden()
 
         tick()

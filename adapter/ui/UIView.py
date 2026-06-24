@@ -438,7 +438,7 @@ class UIView:
         self.root.geometry("450x500")
 
         self._create_title(frame, f"ZEITLIMIT\n({rolle_text.upper()})")
-        self.zeit_var = tk.IntVar(value=3)
+        self.zeit_var = tk.IntVar(value=15)
 
         counter_container = tk.Frame(frame, bg="#64748b")
         counter_container.pack(pady=30)
@@ -762,6 +762,41 @@ class UIView:
         x = self.root.winfo_x() + (self.root.winfo_width() // 2) - (confirm_window.winfo_width() // 2)
         y = self.root.winfo_y() + (self.root.winfo_height() // 2) - (confirm_window.winfo_height() // 2)
         confirm_window.geometry(f"+{x}+{y}")
+
+    def render_result_screen(self, title, subtitle, color, on_back_click_callback, on_restart_click_callback):
+        frame = self._create_main_frame()
+        self.root.geometry("450x450")
+
+        tk.Label(
+            frame,
+            text=title,
+            font=(self.pixel_font_title[0], 18, "bold"),
+            fg=color,
+            bg=frame["bg"]
+        ).pack(pady=(40, 10))
+
+        tk.Label(
+            frame,
+            text=subtitle,
+            font=self.pixel_font_btn,
+            fg="#0f172a",
+            bg=frame["bg"],
+            justify="center"
+        ).pack(pady=(0, 30))
+
+        tk.Button(
+            frame,
+            text="NOCHMAL SPIELEN",
+            command=on_restart_click_callback,
+            **self.spielen_btn_style
+        ).pack(fill="x", padx=30, pady=10)
+
+        tk.Button(
+            frame,
+            text="HAUPTMENÜ",
+            command=on_back_click_callback,
+            **self.back_btn_style
+        ).pack(fill="x", padx=30)
 
     # MULTIPLAYER SCREENS
 

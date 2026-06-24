@@ -29,7 +29,7 @@ class EntfernterCodierer(CodiererPort):
             "value": ratecode.to_string()
         }
         response = requests.post(url=self.url, json=daten)
-        return Bewertung.from_string(response.json()["value"])
+        return Bewertung.from_string(response.json()["value"], response.json()["positions"])
 
     def _spiel_init(self, positions: int):
         daten = {

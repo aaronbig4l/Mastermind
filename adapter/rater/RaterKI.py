@@ -91,4 +91,4 @@ class RaterKI(RaterPort):
             if farbe in rest_code:
                 weiss += 1
                 rest_code.remove(farbe)
-        return Bewertung([Farbe.SCHWARZ] * schwarz + [Farbe.WEIß] * weiss)
+        return Bewertung([Farbe.SCHWARZ] * schwarz + [Farbe.WEISS] * weiss)

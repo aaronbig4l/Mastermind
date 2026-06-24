@@ -207,6 +207,7 @@ class UIController:
             modus=modus,
             geheimcode=self.geheimcode,
             on_back_zum_menu_click_callback=self.zeige_confirm_screen,
+            on_confirm_click_callback=self._feedback_bestaetigen,
         )
 
     # Code Setting Screen
@@ -368,3 +369,16 @@ class UIController:
 
         self.zeitlimit = 0
         self.remaining_time = 0
+
+    def _feedback_bestaetigen(self):
+        if self.spiel is None:
+            return
+
+        self.view.current_feedback_pin = 0
+        self.view.current_feedback_row += 1
+
+        if hasattr(self.view, "btn_feedback_confirm") and self.view.btn_feedback_confirm:
+            self.view.btn_feedback_confirm.config(state="disabled")
+
+        print(self.view.current_feedback_pin, self.view.current_feedback_row)
+        self.spiel.spielzug_ausfuehren()

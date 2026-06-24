@@ -63,8 +63,13 @@ class UIView:
         self.active_slots = []
         self.btn_confirm = None
         self.lbl_timer = None
+
         self.guess_rows = []
         self.current_guess_row = 0
+
+        self.feedback_rows = []
+        self.current_feedback_row = 0
+        self.current_feedback_pin = 0
 
     def _load_pixel_font(self):
         current_file_path = Path(__file__).resolve()
@@ -218,6 +223,10 @@ class UIView:
             canvas.itemconfig(circle, fill="#cbd5e1")
 
     def _create_feedback_rows(self, parent, row_count=10, dots=5):
+        self.feedback_rows = []
+        self.current_feedback_row = 0
+        self.current_feedback_pin = 0
+
         for _ in range(row_count):
             feedback_row = tk.Frame(parent, bg="#94a3b8", height=30)
             feedback_row.pack(fill="x", pady=3)
@@ -226,15 +235,20 @@ class UIView:
             center_dots_frame = tk.Frame(feedback_row, bg="#94a3b8")
             center_dots_frame.pack(expand=True)
 
+            row_dots = []
+
             for _ in range(dots):
                 hole = tk.Label(
                     center_dots_frame,
-                    text="*",
+                    text="⬢",
                     font=("Courier New", 12, "bold"),
                     fg="#cbd5e1",
                     bg="#94a3b8",
                 )
                 hole.pack(side="left", padx=3)
+                row_dots.append(hole)
+
+            self.feedback_rows.append(row_dots)
 
     def _create_mode_info_panel(self, parent, modus, initial_time=None):
         info_frame = tk.Frame(parent, bg="#64748b", bd=2, relief="groove")
@@ -304,13 +318,13 @@ class UIView:
         return canvas
 
     def render_hauptmenue(
-        self,
-        on_rater_click_callback,
-        on_codierer_click_callback,
-        on_zuschauer_click_callback,
-        on_spiel_forsetzen_click_callback,
-        on_toggle_mode_callback,
-        is_multiplayer=False,
+            self,
+            on_rater_click_callback,
+            on_codierer_click_callback,
+            on_zuschauer_click_callback,
+            on_spiel_forsetzen_click_callback,
+            on_toggle_mode_callback,
+            is_multiplayer=False,
     ):
         frame = self._create_main_frame()
         self.root.geometry("450x550")
@@ -340,18 +354,19 @@ class UIView:
         self._create_title(frame, "SUPER SUPERHIRN\nGAME", pady=(25, 25))
 
         if not is_multiplayer:
-            self._pack_menu_button(frame, "SPIEL FORTSETZEN", on_spiel_forsetzen_click_callback, state="disabled", pady=8)
+            self._pack_menu_button(frame, "SPIEL FORTSETZEN", on_spiel_forsetzen_click_callback, state="disabled",
+                                   pady=8)
         self._pack_menu_button(frame, "START SPIEL - RATER", on_rater_click_callback, pady=8)
         self._pack_menu_button(frame, "START SPIEL - CODIERER", on_codierer_click_callback, pady=8)
         self._pack_menu_button(frame, "PC VS PC (ZUSCHAUER)", on_zuschauer_click_callback, pady=8)
 
     def _render_modus_auswahl(
-        self,
-        rolle_text,
-        on_back_click_callback,
-        on_standard_modus_click_callback=None,
-        on_zeitlimit_modus_click_callback=None,
-        on_feedback_modus_click_callback=None,
+            self,
+            rolle_text,
+            on_back_click_callback,
+            on_standard_modus_click_callback=None,
+            on_zeitlimit_modus_click_callback=None,
+            on_feedback_modus_click_callback=None,
     ):
         frame = self._create_main_frame()
         self.root.geometry("450x500")
@@ -363,11 +378,11 @@ class UIView:
         self._pack_menu_button(frame, "ZURÜCK", on_back_click_callback, self.back_btn_style, pady=(20, 6))
 
     def render_modus_auswahl_rater(
-        self,
-        on_back_click_callback,
-        on_zeitlimit_modus_click_callback,
-        on_standard_modus_click_callback,
-        on_feedback_modus_click_callback,
+            self,
+            on_back_click_callback,
+            on_zeitlimit_modus_click_callback,
+            on_standard_modus_click_callback,
+            on_feedback_modus_click_callback,
     ):
         self._render_modus_auswahl(
             "Rater",
@@ -378,11 +393,11 @@ class UIView:
         )
 
     def render_modus_auswahl_codierer(
-        self,
-        on_back_click_callback,
-        on_zeitlimit_modus_click_callback,
-        on_standard_modus_click_callback,
-        on_feedback_modus_click_callback,
+            self,
+            on_back_click_callback,
+            on_zeitlimit_modus_click_callback,
+            on_standard_modus_click_callback,
+            on_feedback_modus_click_callback,
     ):
         self._render_modus_auswahl(
             "Codierer",
@@ -432,8 +447,10 @@ class UIView:
             if current > 1:
                 self.zeit_var.set(current - 1)
 
-        tk.Button(arrow_container, text="▲", command=_increase_time, **self.arrow_btn_style).pack(side="top", pady=(0, 2))
-        tk.Button(arrow_container, text="▼", command=_decrease_time, **self.arrow_btn_style).pack(side="bottom", pady=(2, 0))
+        tk.Button(arrow_container, text="▲", command=_increase_time, **self.arrow_btn_style).pack(side="top",
+                                                                                                  pady=(0, 2))
+        tk.Button(arrow_container, text="▼", command=_decrease_time, **self.arrow_btn_style).pack(side="bottom",
+                                                                                                  pady=(2, 0))
 
         tk.Label(
             counter_container,
@@ -457,12 +474,12 @@ class UIView:
         ).pack(side="right", fill="x", expand=True, padx=(10, 0), ipady=10)
 
     def render_spielfeld_rater(
-        self,
-        modus,
-        on_back_zum_menu_click_callback,
-        on_color_click_callback,
-        on_confirm_click_callback,
-        initial_time=None,
+            self,
+            modus,
+            on_back_zum_menu_click_callback,
+            on_color_click_callback,
+            on_confirm_click_callback,
+            initial_time=None,
     ):
         left_board, right_board, bottom_frame = self._create_game_layout()
         self._create_empty_rows(left_board)
@@ -516,11 +533,57 @@ class UIView:
 
         self._create_return_button(bottom_frame, on_back_zum_menu_click_callback)
 
-    def render_spielfeld_codierer(self, modus, geheimcode, on_back_zum_menu_click_callback, initial_time=None):
+    def render_spielfeld_codierer(self, modus, geheimcode, on_back_zum_menu_click_callback,
+                                  on_confirm_click_callback=None, initial_time=None):
         left_board, right_board, bottom_frame = self._create_game_layout()
         self._create_empty_rows(left_board)
         self._create_feedback_rows(right_board)
         self._create_mode_info_panel(right_board, modus, initial_time)
+
+        feedback_controls = tk.Frame(left_board, bg="#64748b", pady=6)
+        feedback_controls.pack(fill="x", pady=(12, 0))
+
+        btn_black = tk.Button(
+            feedback_controls,
+            bg="#000000",
+            width=4,
+            height=2,
+            bd=2,
+            relief="raised",
+            activebackground="#000000",
+            command=lambda: self.add_feedback_pin("#000000")
+        )
+        btn_black.pack(side="left", padx=8, expand=True)
+
+        btn_white = tk.Button(
+            feedback_controls,
+            bg="#ffffff",
+            width=4,
+            height=2,
+            bd=2,
+            relief="raised",
+            activebackground="#ffffff",
+            command=lambda: self.add_feedback_pin("#ffffff")
+        )
+        btn_white.pack(side="left", padx=8, expand=True)
+
+        self.btn_feedback_confirm = tk.Button(
+            feedback_controls,
+            text="OK",
+            command=on_confirm_click_callback,
+            state="disabled",
+            font=("Courier New", 8, "bold"),
+            bg="#1e293b",
+            fg="#ffffff",
+            disabledforeground="#94a3b8",
+            activebackground="#0f172a",
+            activeforeground="#ffffff",
+            width=4,
+            height=2,
+            bd=2,
+            relief="raised",
+        )
+        self.btn_feedback_confirm.pack(side="left", padx=8, expand=True)
 
         code_frame = tk.Frame(bottom_frame, bg="#64748b", bd=2, relief="groove", padx=10, pady=12)
         code_frame.pack(side="left", fill="both", expand=True, padx=(0, 5))
@@ -648,7 +711,7 @@ class UIView:
         tk.Button(
             button_frame,
             text="NICHT\nSPEICHERN!",
-            command=lambda: (confirm_window.destroy(), on_ja_click_callback()), # TODO CHANGE CLICKBACK
+            command=lambda: (confirm_window.destroy(), on_ja_click_callback()),  # TODO CHANGE CLICKBACK
             bg="#b91c1c",
             fg="#ffffff",
             font=(self.pixel_font_btn[0], 6, "bold"),
@@ -689,3 +752,22 @@ class UIView:
     def update_timer(self, value):
         if self.lbl_timer:
             self.lbl_timer.config(text=str(value))
+
+    def add_feedback_pin(self, color):
+        if not self.feedback_rows:
+            return
+
+        if self.current_feedback_pin == 5:
+            return
+
+        row_index = len(self.feedback_rows) - 1 - self.current_feedback_row
+        row_dots = self.feedback_rows[row_index]
+
+        dot = row_dots[self.current_feedback_pin]
+        dot.config(fg=color)
+
+        self.current_feedback_pin += 1
+
+        if self.current_feedback_pin == 5:
+            if hasattr(self, "btn_feedback_confirm") and self.btn_feedback_confirm:
+                self.btn_feedback_confirm.config(state="normal")

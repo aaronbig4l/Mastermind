@@ -39,6 +39,7 @@ class UIController:
         self.spielername = "Spieler" # default
         self.anzahl_versuche = 10 #default
         self.is_multiplayer = False
+        self.timer_after_id = None
 
 
     def netzwerk_konfiguration(self, ip: str, port: int):
@@ -134,11 +135,6 @@ class UIController:
             on_toggle_mode_callback=self.toggle_game_mode,
             is_multiplayer=self.is_multiplayer
         )
-        try:
-            self.view.root.mainloop()
-        except Exception:
-            pass
-        self.view.root.mainloop()
 
     def toggle_game_mode(self) -> None:
         self.is_multiplayer = not self.is_multiplayer
@@ -240,18 +236,23 @@ class UIController:
     # Functions for game starting - RATER:
 
     def starte_rater_standard(self):
+        self._cleanup_neues_spiel()
         self._rater_gegen_ki()
         self._spiel_starten(NormalesSpiel())
         self.zeige_spielfeld_rater("Standard")
 
     def starte_rater_feedback(self):
+        self._cleanup_neues_spiel()
         self._rater_gegen_ki()
         self._spiel_starten(VerzoegertesFeedbackSpiel())
         self.zeige_spielfeld_rater("Feedback")
 
     def starte_rater_zeitlimit(self, zeitlimit: float):
-        print(zeitlimit)
+        self._cleanup_neues_spiel()
+
         self.zeitlimit = zeitlimit
+        self.remaining_time = int(zeitlimit)
+
         self._rater_gegen_ki()
         self._spiel_starten(ZeitlimitSpiel(zeitlimit))
         self.zeige_spielfeld_rater("Zeitlimit")
@@ -260,13 +261,17 @@ class UIController:
     # Functions for game starting - Codierer:
 
     def starte_codierer_standard(self):
+        self._cleanup_neues_spiel()
         self.zeige_geheimcode_setting_screen(modus="Standard")
 
     def starte_codierer_feedback(self):
+        self._cleanup_neues_spiel()
         self.zeige_geheimcode_setting_screen(modus="Feedback")
 
     def starte_codierer_zeitlimit(self, zeitlimit: float):
+        self._cleanup_neues_spiel()
         self.zeitlimit = zeitlimit
+        self.remaining_time = int(zeitlimit)
         self.zeige_geheimcode_setting_screen(modus="Zeitlimit")
 
     # Help Functions for UI
@@ -337,8 +342,29 @@ class UIController:
                     else:
                         self.view.lbl_timer.config(fg="#ffffff")
 
-                self.view.root.after(1000, tick)
+                self.timer_after_id = self.view.root.after(1000, tick)
             else:
+                self.timer_after_id = None
                 self.spiel.spiel_beenden()
 
         tick()
+
+    def _timer_stop(self):
+        if self.timer_after_id is not None:
+            self.view.root.after_cancel(self.timer_after_id)
+            self.timer_after_id = None
+
+    def _cleanup_neues_spiel(self):
+        self._timer_stop()
+
+        self.spiel = None
+        self.rater = None
+        self.codierer = None
+        self.zuschauer = None
+
+        self.ist_ki_gegen_ki = False
+        self.current_guess = []
+        self.geheimcode = []
+
+        self.zeitlimit = 0
+        self.remaining_time = 0

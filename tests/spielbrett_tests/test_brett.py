@@ -15,7 +15,7 @@ class TestBrett(unittest.TestCase):
         brett = Brett(anzahl_positionen=4, anzahl_farben=5, anzahl_versuche=10)
 
         self.assertEqual(brett.anzahl_positionen, 4)
-        self.assertEqual(brett.anzahl_farben, 6)
+        self.assertEqual(brett.anzahl_farben, 5)
         self.assertEqual(brett.anzahl_versuche, 10)
         self.assertEqual(len(brett.rate_versuche), 0)
         self.assertIsNone(brett.geheimcode)
@@ -25,7 +25,7 @@ class TestBrett(unittest.TestCase):
         brett = Brett(anzahl_positionen=4, anzahl_farben=6, anzahl_versuche=10)
 
         rate_code = Ratecode([Farbe.ROT, Farbe.GRUEN, Farbe.GELB, Farbe.BLAU], anzahl_positionen=4)
-        bewertung = Bewertung([Farbe.SCHWARZ, Farbe.WEISS])
+        bewertung = Bewertung([Farbe.SCHWARZ, Farbe.WEISS], anzahl_positionen=4)
         versuch = Rateversuch(rate_code=rate_code, bewertung=bewertung)
 
         self.assertEqual(len(brett.rate_versuche), 0)

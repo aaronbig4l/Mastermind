@@ -324,6 +324,8 @@ class UIView:
             on_zuschauer_click_callback,
             on_spiel_forsetzen_click_callback,
             on_toggle_mode_callback,
+            on_create_game_callback=None,
+            on_join_game_callback=None,
             is_multiplayer=False,
     ):
         frame = self._create_main_frame()
@@ -351,15 +353,36 @@ class UIView:
         )
         btn_toggle_mode.pack(side="right")
 
-        self._create_title(frame, "SUPER SUPERHIRN\nGAME", pady=(25, 25))
+        title_text = (
+            "SUPER SUPERHIRN\nONLINE MODE"
+            if is_multiplayer
+            else
+            "SUPER SUPERHIRN\nGAME"
+        )
+
+        self._create_title(frame, title_text, pady=(25, 25))
 
         if not is_multiplayer:
             self._pack_menu_button(frame, "SPIEL FORTSETZEN", on_spiel_forsetzen_click_callback, state="disabled",
                                    pady=8)
-        self._pack_menu_button(frame, "START SPIEL - RATER", on_rater_click_callback, pady=8)
-        self._pack_menu_button(frame, "START SPIEL - CODIERER", on_codierer_click_callback, pady=8)
-        self._pack_menu_button(frame, "PC VS PC (ZUSCHAUER)", on_zuschauer_click_callback, pady=8)
+            self._pack_menu_button(frame, "START SPIEL - RATER", on_rater_click_callback, pady=8)
+            self._pack_menu_button(frame, "START SPIEL - CODIERER", on_codierer_click_callback, pady=8)
+            self._pack_menu_button(frame, "PC VS PC (ZUSCHAUER)", on_zuschauer_click_callback, pady=8)
 
+        else:
+            self._pack_menu_button(
+                frame,
+                "SPIEL ERSTELLEN",
+                on_create_game_callback,
+                pady=8
+            )
+
+            self._pack_menu_button(
+                frame,
+                "SPIEL BEITRETEN",
+                on_join_game_callback,
+                pady=8
+            )
     def _render_modus_auswahl(
             self,
             rolle_text,
@@ -739,6 +762,85 @@ class UIView:
         x = self.root.winfo_x() + (self.root.winfo_width() // 2) - (confirm_window.winfo_width() // 2)
         y = self.root.winfo_y() + (self.root.winfo_height() // 2) - (confirm_window.winfo_height() // 2)
         confirm_window.geometry(f"+{x}+{y}")
+
+    # MULTIPLAYER SCREENS
+
+    def render_multiplayer_create_screen(
+            self,
+            on_back_click_callback,
+            on_create_click_callback
+    ):
+        frame = self._create_main_frame()
+        self.root.geometry("450x500")
+
+        self._create_title(frame, "SPIEL\nERSTELLEN")
+
+        tk.Label(frame, text="SPIELERNAME").pack()
+        entry_name = tk.Entry(frame)
+        entry_name.pack(pady=5)
+
+        tk.Label(frame, text="PORT").pack()
+        entry_port = tk.Entry(frame)
+        entry_port.insert(0, "8080")
+        entry_port.pack(pady=5)
+
+        tk.Button(
+            frame,
+            text="ERSTELLEN",
+            command=lambda: on_create_click_callback(
+                entry_name.get(),
+                entry_port.get()
+            ),
+            **self.spielen_btn_style
+        ).pack(fill="x", padx=25, pady=15)
+
+        tk.Button(
+            frame,
+            text="ZURÜCK",
+            command=on_back_click_callback,
+            **self.back_btn_style
+        ).pack(fill="x", padx=25)
+
+    def render_multiplayer_join_screen(
+            self,
+            on_back_click_callback,
+            on_join_click_callback
+    ):
+        frame = self._create_main_frame()
+        self.root.geometry("450x550")
+
+        self._create_title(frame, "SPIEL\nBEITRETEN")
+
+        tk.Label(frame, text="SPIELERNAME").pack()
+        entry_name = tk.Entry(frame)
+        entry_name.pack(pady=5)
+
+        tk.Label(frame, text="SERVER IP").pack()
+        entry_ip = tk.Entry(frame)
+        entry_ip.pack(pady=5)
+
+        tk.Label(frame, text="PORT").pack()
+        entry_port = tk.Entry(frame)
+        entry_port.insert(0, "8080")
+        entry_port.pack(pady=5)
+
+        tk.Button(
+            frame,
+            text="VERBINDEN",
+            command=lambda: on_join_click_callback(
+                entry_name.get(),
+                entry_ip.get(),
+                entry_port.get()
+            ),
+            **self.spielen_btn_style
+        ).pack(fill="x", padx=25, pady=15)
+
+        tk.Button(
+            frame,
+            text="ZURÜCK",
+            command=on_back_click_callback,
+            **self.back_btn_style
+        ).pack(fill="x", padx=25)
 
     def update_active_slot(self, index, color):
         if 0 <= index < len(self.active_slots):

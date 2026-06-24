@@ -133,6 +133,10 @@ class UIController:
             on_zuschauer_click_callback=self.zeige_modus_auswahl_zuschauer,
             on_spiel_forsetzen_click_callback=self.zeige_spiel_vorsetzen,
             on_toggle_mode_callback=self.toggle_game_mode,
+
+            on_create_game_callback=self.zeige_create_game_screen,
+            on_join_game_callback=self.zeige_join_game_screen,
+
             is_multiplayer=self.is_multiplayer
         )
 
@@ -233,6 +237,40 @@ class UIController:
 
     def zeige_lose_screen(self) -> None:
         pass
+
+    # Multiplayer Screens
+
+    def zeige_create_game_screen(self):
+        self.view.render_multiplayer_create_screen(
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_create_click_callback=self.create_game
+        )
+
+    def zeige_join_game_screen(self):
+        self.view.render_multiplayer_join_screen(
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_join_click_callback=self.join_game
+        )
+
+    def create_game(self, spielername, port):
+        self.spielername = spielername
+        self.netzwerk_konfiguration(
+            "localhost",
+            int(port)
+        )
+
+        self.zeige_modus_auswahl_rater()
+
+    def join_game(self, spielername, ip, port):
+        self.spielername = spielername
+
+        self.netzwerk_konfiguration(
+            ip,
+            int(port)
+        )
+
+        self.zeige_modus_auswahl_rater()
+
 
     # Functions for game starting - RATER:
 

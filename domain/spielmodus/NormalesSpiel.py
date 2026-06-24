@@ -11,8 +11,16 @@ class NormalesSpiel(Spielmodus):
     # von 10 Spielzuegen den Farbcode nicht erraet hat er verloren.
     def spielzug(self, brett, codierer, rater) -> SpielZustand:
         if len(brett.rate_versuche) < brett.anzahl_versuche:
+
             ratecode = rater.raten()
+            print("Ratecode:", ratecode.to_string())
+
+            #print("GEHEIMCODE:", brett.geheimcode.to_string())
             bewertung = codierer.vergleichen(ratecode, brett.geheimcode)
+            print("Bewertung:", bewertung.to_string())
+
+            rater.bewertung_setzen(bewertung)
+
             rateversuch = Rateversuch(ratecode, bewertung)
             brett.versuch_hinzufuegen(rateversuch) # TODO versuch_hinzufuegen(rateversuch) in Brett
         else:

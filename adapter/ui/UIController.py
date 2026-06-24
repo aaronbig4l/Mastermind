@@ -118,6 +118,13 @@ class UIController:
 
         self.view.add_guess_to_board(self.current_guess)
 
+        hexed_var = self.hex_to_enum_farben(self.current_guess)
+
+        if isinstance(self.rater, RaterMensch):
+            self.rater.farbe_hinzufuegen(hexed_var)
+
+        print("CURRENT_GUESS: ", hexed_var)
+
         self.spiel.spielzug_ausfuehren()
 
         self.current_guess = []

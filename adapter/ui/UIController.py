@@ -7,7 +7,6 @@ from domain.Spiel import Spiel
 from domain.SpielZustand import SpielZustand
 from domain.Zuschauer import Zuschauer
 from domain.spielbrett.Brett import Brett
-from domain.spielbrett.Code import Code
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Geheimcode import Geheimcode
 from domain.spielmodus.NormalesSpiel import NormalesSpiel
@@ -118,7 +117,7 @@ class UIController:
 
         self.view.add_guess_to_board(self.current_guess)
 
-        hexed_var = self.hex_to_enum_farben(self.current_guess)
+        hexed_var = Farbe.hex_to_enum_farben(self.current_guess)
 
         if isinstance(self.rater, RaterMensch):
             self.rater.farbe_hinzufuegen(hexed_var)
@@ -375,20 +374,6 @@ class UIController:
         if len(self.current_guess) == 5:
             self.view.set_confirm_button_enabled(True)
 
-    @staticmethod
-    def hex_to_enum_farben(hex_codes) -> list[Farbe]:
-        hex_to_enum_map = {
-            "#ef4444": Farbe.ROT,
-            "#22c55e": Farbe.GRUEN,
-            "#eab308": Farbe.GELB,
-            "#3b82f6": Farbe.BLAU,
-            "#f97316": Farbe.ORANGE,
-            "#78350f": Farbe.BRAUN,
-            "#ffffff": Farbe.WEISS,
-            "#000000": Farbe.SCHWARZ
-        }
-
-        return [hex_to_enum_map[hex_code] for hex_code in hex_codes]
 
     def start_timer_tick(self):
         if not self.spiel:

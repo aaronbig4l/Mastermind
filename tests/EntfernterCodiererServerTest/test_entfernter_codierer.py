@@ -13,6 +13,21 @@ class TestEntfernterCodierer(unittest.TestCase):
         bewertung = codierer.vergleichen(code, None)
         self.assertEqual(bewertung.anzahl_schwarz, 3)
 
+    # test für prototyp verbindung
+    def test_verbindung(self):
+        import requests
+        ip = ""
+        port = ...
+        response = requests.post(
+            f"http://{ip}:{port}",
+            json={"gameid": 0, "gamerid": "Aaron", "positions": 5, "colors": 8, "value": ""}
+        )
+        print(response.status_code)
+        print(response.json())
+        self.assertEqual(response.status_code, 200)
+
 
 if __name__ == '__main__':
     unittest.main()
+
+

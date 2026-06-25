@@ -29,6 +29,13 @@ class Spiel:
         else:
             raise Exception("Spiel kann nur gestartet werden, wenn sich Spiel im Zustand 'Hauptmenu' befindet.")
 
+    def fortsetzen(self):
+        if self.spielzustand == SpielZustand.PAUSE:
+            self.spielzustand = SpielZustand.IMSPIEL
+
+    def abbrechen(self):
+        self.spielzustand = SpielZustand.ABGEBROCHEN
+
     # ruft die entsprechende Spielzug Methode auf je nach Spielmodus
     def spielzug_ausfuehren(self):
         # ein Spielzug kann ausgefuehrt werden, wenn sich das Spiel im Zustand "IMSPIEL" befindet

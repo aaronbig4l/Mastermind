@@ -1,57 +1,70 @@
-import time
-
-from domain.Zuschauer import Zuschauer
 from domain.SpielZustand import SpielZustand
-from domain.spielmodus.Spielmodus import Spielmodus
-from ports import RaterPort
-from ports import CodiererPort
+from domain.Zuschauer import Zuschauer
 from domain.spielbrett.Brett import Brett
+from domain.spielmodus.Spielmodus import Spielmodus
+from ports.CodiererPort import CodiererPort
+from ports.RaterPort import RaterPort
+from ports.SpielSteuerungPort import SpielSteuerungPort
 
-# TODO - Doc schreiben
-class Spiel:
 
-    # Spiel Konstruktor
-    def __init__(self, spielmodus: Spielmodus, spielzustand: SpielZustand, rater: RaterPort, codierer: CodiererPort, brett: Brett, zuschauer: Zuschauer = None):
-        self.spielzustand = spielzustand
+class Spiel(SpielSteuerungPort):
+    """Orchestriert den Spielablauf und implementiert den SpielSteuerungPort.
+
+    Spiel ist die zentrale Domain-Klasse. Sie kennt nur Ports, keine
+    konkreten Adapter (CodiererKI, RaterMensch etc.).
+    """
+
+    def __init__(
+        self,
+        spielmodus: Spielmodus,
+        rater: RaterPort,
+        codierer: CodiererPort,
+        brett: Brett,
+    ):
+        self.spielmodus = spielmodus
         self.rater = rater
         self.codierer = codierer
-        self.zuschauer = zuschauer
-        self.spielmodus = spielmodus
         self.brett = brett
+        self.spielzustand = SpielZustand.HAUPTMENU
+        self.zuschauer: Zuschauer | None = None
 
+    def starten(self) -> None:
+        """Startet das Spiel: Geheimcode erstellen, Zustand auf IMSPIEL."""
+        if self.spielzustand != SpielZustand.HAUPTMENU:
+            raise RuntimeError("Spiel kann nur aus dem Hauptmenü gestartet werden.")
+        self.brett.geheimcode = self.codierer.geheim_erstellen()
+        self.spielzustand = SpielZustand.IMSPIEL
 
-    # wechselt den Spielzustand von Hauptmenu → Im Spiel. Außerdem wird beim Spiel Start auch ein Geheimcode vom Codierer
-    # generiert
-    def starten(self):
-        if self.spielzustand == self.spielzustand.HAUPTMENU:
-            self.brett.geheimcode = self.codierer.geheim_erstellen()
-            self.spielzustand = self.spielzustand.IMSPIEL
-        else:
-            raise Exception("Spiel kann nur gestartet werden, wenn sich Spiel im Zustand 'Hauptmenu' befindet.")
+    def fortsetzen(self) -> None:
+        """Setzt ein pausiertes Spiel fort."""
+        if self.spielzustand != SpielZustand.PAUSE:
+            raise RuntimeError("Nur pausierte Spiele können fortgesetzt werden.")
+        self.spielzustand = SpielZustand.IMSPIEL
 
-    def fortsetzen(self):
-        if self.spielzustand == SpielZustand.PAUSE:
-            self.spielzustand = SpielZustand.IMSPIEL
-
-    def abbrechen(self):
+    def abbrechen(self) -> None:
+        """Bricht das laufende Spiel ab."""
         self.spielzustand = SpielZustand.ABGEBROCHEN
 
-    # ruft die entsprechende Spielzug Methode auf je nach Spielmodus
-    def spielzug_ausfuehren(self):
-        # ein Spielzug kann ausgefuehrt werden, wenn sich das Spiel im Zustand "IMSPIEL" befindet
-        if self.spielzustand == self.spielzustand.IMSPIEL:
-            self.spielzustand = self.spielmodus.spielzug(self.brett, self.codierer, self.rater)
-            # Bei Zuschauermodus eingestellte Verzögerung abwarten
-            if self.zuschauer is not None:
-                time.sleep(self.zuschauer.verzoegerung_in_sekunden)
-        else:
-            raise Exception("Spielzug kann nicht ausgeführt werden, wenn sich Spiel nicht im Zustand 'IMSPIEL' befindet.")
+    def pausieren(self) -> None:
+        """Pausiert das laufende Spiel."""
+        if self.spielzustand != SpielZustand.IMSPIEL:
+            raise RuntimeError("Nur laufende Spiele können pausiert werden.")
+        self.spielzustand = SpielZustand.PAUSE
 
-    # methode zum Anmelden eines Zuschauers, wird genutzt für den Fall, dass beide Spieler der Computer ist
+    def spielzug_ausfuehren(self) -> SpielZustand:
+        """Führt einen Spielzug aus und gibt den neuen Zustand zurück.
+
+        Die Spielmodus-Klasse (NormalesSpiel, ZeitlimitSpiel etc.) enthält
+        die konkrete Spielzug-Logik (raten, vergleichen, Versuch speichern).
+        """
+        if self.spielzustand != SpielZustand.IMSPIEL:
+            raise RuntimeError("Spielzüge nur im Zustand IMSPIEL möglich.")
+        self.spielzustand = self.spielmodus.spielzug(
+            self.brett, self.codierer, self.rater,
+        )
+        return self.spielzustand
+
     def zuschauer_anmelden(self, zuschauer: Zuschauer) -> Zuschauer:
+        """Meldet einen Zuschauer für den KI-gegen-KI-Modus an."""
         self.zuschauer = zuschauer
         return self.zuschauer
-
-
-
-

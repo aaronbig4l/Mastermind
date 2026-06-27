@@ -40,7 +40,7 @@ class RaterKI(RaterPort):
     def _stimmt_mit_letzter_bewertung_ueberein(self, code):
         """Prüft, ob ein Code mit der letzten Bewertung vereinbar ist."""
         # Ruft nun die ausgelagerte Logik aus der Bewertung-Klasse auf
-        simulierte_bewertung = Bewertung.aus_rat_und_code(
+        simulierte_bewertung = Bewertung.bewerten(
             self._aktueller_rat, code
         )
         return (
@@ -68,7 +68,7 @@ class RaterKI(RaterPort):
         # oder verwende stattdessen ein Tupel (anzahl_schwarz, anzahl_weiss) als Key.
         bewertungen = [
             (b.anzahl_schwarz, b.anzahl_weiss)
-            for b in (Bewertung.aus_rat_und_code(kandidat, code) for code in self._noch_moegliche_codes)
+            for b in (Bewertung.bewerten(kandidat, code) for code in self._noch_moegliche_codes)
         ]
 
         verteilung = Counter(bewertungen)

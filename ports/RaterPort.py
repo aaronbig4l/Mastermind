@@ -3,6 +3,10 @@ from abc import ABC, abstractmethod
 
 
 class RaterPort(ABC):
+    @property
+    def ist_mensch(self) -> bool:
+        return False
+
     @abstractmethod
     def bewertung_setzen(self, bewertung):
         pass

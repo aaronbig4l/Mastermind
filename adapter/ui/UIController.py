@@ -34,18 +34,17 @@ class UIController:
         self.geheimcode = []
         self.zeitlimit = 0
         self.remaining_time = 0
-        self.anzahl_positionen = 5 # default
-        self.anzahl_farben = 8 # default
-        self.spielername = "Spieler" # default
-        self.anzahl_versuche = 10 #default
+        self.anzahl_positionen = 5  # default
+        self.anzahl_farben = 8  # default
+        self.spielername = "Spieler"  # default
+        self.anzahl_versuche = 10  #default
         self.is_multiplayer = False
         self.timer_after_id = None
-
 
     def netzwerk_konfiguration(self, ip: str, port: int):
         self.ip = ip
         self.port = port
-        self.ist_entfernt = True # TODO kann man vllt besser machen und das Flag woanders platzieren
+        self.ist_entfernt = True  # TODO kann man vllt besser machen und das Flag woanders platzieren
 
     # Spielkonfiguration: einstellbarer Spielername, Anzahl der Farben 1 bis 8, Anzahl der Positionen vom Rate code 1 bis 9
     def spielparameter_konfiguration(self, name: str, positionen: int, farben: int):
@@ -55,7 +54,8 @@ class UIController:
 
     # Brett initialisieren
     def _init_brett(self) -> Brett:
-        return Brett(self.anzahl_positionen, self.anzahl_farben, self.anzahl_versuche)  # TODO - UI Anzahl Positionen, UI Anzahl Farben
+        return Brett(self.anzahl_positionen, self.anzahl_farben,
+                     self.anzahl_versuche)  # TODO - UI Anzahl Positionen, UI Anzahl Farben
 
     # holt sich die eingestellte Verzögerung vom User Input und übergibt sie an den Zuschauer
     def _rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
@@ -66,7 +66,8 @@ class UIController:
     def _ki_gegen_ki(self):
         self.rater = RaterKI(Farbe, self.anzahl_positionen)
         if self.ist_entfernt:
-            self.codierer = EntfernterCodierer(self.ip, self.port, self.anzahl_farben, self.spielername, self.anzahl_positionen) # TODO IP und PORT von User Input holen
+            self.codierer = EntfernterCodierer(self.ip, self.port, self.anzahl_farben, self.spielername,
+                                               self.anzahl_positionen)  # TODO IP und PORT von User Input holen
         else:
             self.codierer = CodiererKI(self.anzahl_positionen)
         self.ist_ki_gegen_ki = True
@@ -76,7 +77,8 @@ class UIController:
         self.rater = RaterMensch()
         if self.ist_entfernt:
             self.codierer = EntfernterCodierer(self.ip, self.port,
-                                                 self.anzahl_farben, self.spielername, self.anzahl_positionen)  # TODO IP und PORT von User Input holen
+                                               self.anzahl_farben, self.spielername,
+                                               self.anzahl_positionen)  # TODO IP und PORT von User Input holen
         else:
             self.codierer = CodiererKI(self.anzahl_positionen)
 
@@ -85,7 +87,8 @@ class UIController:
         self.rater = RaterKI(Farbe, self.anzahl_positionen)
         if self.ist_entfernt:
             self.codierer = EntfernterCodierer(self.ip, self.port,
-                                                 self.anzahl_farben, self.spielername)  # TODO IP und PORT von User Input holen
+                                               self.anzahl_farben,
+                                               self.spielername)  # TODO IP und PORT von User Input holen
         else:
             self.codierer = CodiererMensch(self.anzahl_positionen)
 
@@ -126,6 +129,8 @@ class UIController:
         print("CURRENT_GUESS: ", hexed_var)
 
         self.spiel.spielzug_ausfuehren()
+        letzter = self.spiel.brett.rate_versuche[-1]
+        self._bewertung_anzeigen(letzter.bewertung)
 
         self.current_guess = []
         self.view.clear_active_slots()
@@ -298,7 +303,6 @@ class UIController:
 
         self.zeige_modus_auswahl_rater()
 
-
     # Functions for game starting - RATER:
 
     def starte_rater_standard(self):
@@ -411,7 +415,7 @@ class UIController:
                 self.timer_after_id = self.view.root.after(1000, tick)
             else:
                 self.timer_after_id = None
-                self.zeige_lose_screen() # IF KI LOSES ZEIT IT SHOWS THE SAME LOSE SCREEN! need fix after.
+                self.zeige_lose_screen()  # IF KI LOSES ZEIT IT SHOWS THE SAME LOSE SCREEN! need fix after.
                 self.spiel.spiel_beenden()
 
         tick()
@@ -448,3 +452,22 @@ class UIController:
 
         print(self.view.current_feedback_pin, self.view.current_feedback_row)
         self.spiel.spielzug_ausfuehren()
+
+        letzter_versuch = self.spiel.brett.rate_versuche[-1]
+
+        self._bewertung_anzeigen(letzter_versuch.bewertung)
+
+    def _bewertung_anzeigen(self, bewertung):
+        for farbe in bewertung.farbcode:
+            if farbe == Farbe.SCHWARZ:
+                self.view.add_feedback_pin("#000000")
+            elif farbe == Farbe.WEISS:
+                self.view.add_feedback_pin("#FFFFFF")
+
+        self.view.current_feedback_pin = 0
+        self.view.current_feedback_row += 1
+
+    def _feedback_des_letzten_versuchs(self):
+        letzter = self.spiel.brett.rate_versuche[-1]
+
+        self._bewertung_anzeigen(letzter.bewertung)

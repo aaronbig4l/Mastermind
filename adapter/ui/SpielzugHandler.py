@@ -61,6 +61,10 @@ class SpielzugHandler:
         farben = Farbe.hex_to_enum_farben(self.current_guess)
         zustand = self._service.spielzug(farben)
 
+        letzter = self._service.get_letzter_versuch()
+        if letzter is not None:
+            self._zeige_feedback(letzter.bewertung)
+
         self.current_guess = []
         self._view.clear_active_slots()
         self._view.set_confirm_button_enabled(False)
@@ -116,3 +120,13 @@ class SpielzugHandler:
     def reset(self) -> None:
         """Setzt den Handler-State für ein neues Spiel zurück."""
         self.current_guess = []
+
+    def _zeige_feedback(self, bewertung):
+        for farbe in bewertung.farbcode:
+            if farbe == Farbe.SCHWARZ:
+                self._view.add_feedback_pin("#000000")
+            elif farbe == Farbe.WEISS:
+                self._view.add_feedback_pin("#FFFFFF")
+
+        self._view.current_feedback_pin = 0
+        self._view.current_feedback_row += 1

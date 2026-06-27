@@ -9,7 +9,6 @@ from domain.spielbrett.Farbe import Farbe
 from ports.RaterPort import RaterPort
 
 
-
 class RaterKI(RaterPort):
     """Entropy-basierte KI-Implementierung von RaterPort."""
 
@@ -40,7 +39,8 @@ class RaterKI(RaterPort):
 
     def _stimmt_mit_letzter_bewertung_ueberein(self, code):
         """Prüft, ob ein Code mit der letzten Bewertung vereinbar ist."""
-        simulierte_bewertung = self._bewertung_berechnen(
+        # Ruft nun die ausgelagerte Logik aus der Bewertung-Klasse auf
+        simulierte_bewertung = Bewertung.aus_rat_und_code(
             self._aktueller_rat, code
         )
         return (
@@ -61,34 +61,19 @@ class RaterKI(RaterPort):
         """Berechnet die Entropie, höher bedeutet informativer Zug."""
         if not self._noch_moegliche_codes:
             return 0.0
+
+        # Feature Envy behoben: Berechnung delegiert an Bewertung.py
+        # Da Counter Objekte anhand ihres Hash-Werts zählt, stelle sicher,
+        # dass deine Bewertung-Klasse __eq__ und __hash__ implementiert,
+        # oder verwende stattdessen ein Tupel (anzahl_schwarz, anzahl_weiss) als Key.
         bewertungen = [
-            self._bewertung_berechnen(kandidat, code)
-            for code in self._noch_moegliche_codes
+            (b.anzahl_schwarz, b.anzahl_weiss)
+            for b in (Bewertung.aus_rat_und_code(kandidat, code) for code in self._noch_moegliche_codes)
         ]
+
         verteilung = Counter(bewertungen)
         gesamt = len(self._noch_moegliche_codes)
         return -sum(
             (n / gesamt) * math.log2(n / gesamt)
             for n in verteilung.values()
         )
-
-    # TODO: Feature Envy: gehört nach Bewertung.py
-    @staticmethod
-    def _bewertung_berechnen(rat, code):
-        """Simuliert die Mastermind-Bewertung (Schwarz = richtige
-        Stelle, Weiß = falsche Stelle)."""
-        schwarz = 0
-        rest_rat = []
-        rest_code = []
-        for geratene_farbe, echte_farbe in zip(rat, code):
-            if geratene_farbe == echte_farbe:
-                schwarz += 1
-            else:
-                rest_rat.append(geratene_farbe)
-                rest_code.append(echte_farbe)
-        weiss = 0
-        for farbe in rest_rat:
-            if farbe in rest_code:
-                weiss += 1
-                rest_code.remove(farbe)
-        return Bewertung([Farbe.SCHWARZ] * schwarz + [Farbe.WEISS] * weiss)

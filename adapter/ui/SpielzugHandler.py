@@ -130,3 +130,16 @@ class SpielzugHandler:
 
         self._view.current_feedback_pin = 0
         self._view.current_feedback_row += 1
+
+    def letzte_farbe_loeschen(self):
+        if not self.current_guess:
+            return
+
+        self.current_guess.pop()
+
+        index = len(self.current_guess)
+
+        canvas, circle = self._view.active_slots[index]
+        canvas.itemconfig(circle, fill="#cbd5e1")
+
+        self._view.set_confirm_button_enabled(False)

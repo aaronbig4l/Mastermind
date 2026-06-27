@@ -142,6 +142,7 @@ class UIController:
             on_back_zum_menu_click_callback=self._zeige_confirm_screen,
             on_color_click_callback=lambda c: self._spielzug_handler.farbe_gewaehlt(c, self._anzahl_positionen),
             on_confirm_click_callback=lambda: self._spielzug_handler.spielzug_bestaetigen(self._anzahl_positionen),
+            on_delete_click_callback=self._spielzug_handler.letzte_farbe_loeschen,
             initial_time=self._timer.remaining_time if modus == "Zeitlimit" else None,
         )
 

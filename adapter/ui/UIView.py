@@ -132,7 +132,7 @@ class UIView:
 
     def _create_game_layout(self):
         self._create_main_frame(bg="#cbd5e1", bd=0, relief="flat", padx=10, pady=10)
-        self.root.geometry("530x550")
+        self.root.geometry("570x550")
 
         board_frame = tk.Frame(self.main_frame, bg="#cbd5e1")
         board_frame.pack(fill="both", expand=True, pady=(0, 10))
@@ -502,6 +502,7 @@ class UIView:
             on_back_zum_menu_click_callback,
             on_color_click_callback,
             on_confirm_click_callback,
+            on_delete_click_callback,
             initial_time=None,
     ):
         left_board, right_board, bottom_frame = self._create_game_layout()
@@ -533,6 +534,22 @@ class UIView:
             bd=1,
             relief="raised",
         )
+
+        self.btn_delete = tk.Button(
+            active_row,
+            text="DEL",
+            command=on_delete_click_callback,
+            font=("Courier New", 12, "bold"),
+            bg="#b91c1c",
+            fg="#ffffff",
+            activebackground="#991b1b",
+            activeforeground="#ffffff",
+            width=3,
+            height=1,
+            bd=1,
+            relief="raised",
+        )
+        self.btn_delete.pack(side="right", padx=4, pady=4)
         self.btn_confirm.pack(side="right", padx=4, pady=4)
 
         self._create_feedback_rows(right_board)

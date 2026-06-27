@@ -611,7 +611,7 @@ class UIView:
             feedback_controls,
             text="OK",
             command=on_confirm_click_callback,
-            state="disabled",
+            state="normal",
             font=("Courier New", 8, "bold"),
             bg="#1e293b",
             fg="#ffffff",
@@ -940,7 +940,7 @@ class UIView:
         if not self.feedback_rows:
             return
 
-        if self.current_feedback_pin == 5:
+        if self.current_feedback_pin >= 5:
             return
 
         row_index = len(self.feedback_rows) - 1 - self.current_feedback_row
@@ -951,6 +951,5 @@ class UIView:
 
         self.current_feedback_pin += 1
 
-        if self.current_feedback_pin == 5:
-            if hasattr(self, "btn_feedback_confirm") and self.btn_feedback_confirm:
-                self.btn_feedback_confirm.config(state="normal")
+        if hasattr(self, "btn_feedback_confirm") and self.btn_feedback_confirm:
+            self.btn_feedback_confirm.config(state="normal")

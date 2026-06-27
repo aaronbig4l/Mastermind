@@ -763,7 +763,15 @@ class UIView:
         y = self.root.winfo_y() + (self.root.winfo_height() // 2) - (confirm_window.winfo_height() // 2)
         confirm_window.geometry(f"+{x}+{y}")
 
-    def render_result_screen(self, title, subtitle, color, on_back_click_callback, on_restart_click_callback):
+    def render_result_screen(
+            self,
+            title,
+            subtitle,
+            color,
+            geheimcode,
+            on_back_click_callback,
+            on_restart_click_callback
+    ):
         frame = self._create_main_frame()
         self.root.geometry("450x450")
 
@@ -774,6 +782,27 @@ class UIView:
             fg=color,
             bg=frame["bg"]
         ).pack(pady=(40, 10))
+
+        tk.Label(
+            frame,
+            text="Der Geheimcode war:",
+            font=self.pixel_font_btn,
+            fg="#0f172a",
+            bg=frame["bg"]
+        ).pack(pady=(10, 5))
+
+        code_frame = tk.Frame(frame, bg=frame["bg"])
+        code_frame.pack(pady=(0, 20))
+
+        for color in geheimcode:
+            tk.Label(
+                code_frame,
+                width=2,
+                height=1,
+                bg=color,
+                relief="solid",
+                bd=1,
+            ).pack(side="left", padx=4)
 
         tk.Label(
             frame,

@@ -170,6 +170,7 @@ class UIController:
             title="YOU WIN!",
             subtitle="Gut gemacht!\nDu hast den Code geknackt.",
             color="#2dbf13",
+            geheimcode=self._service.get_geheimcode_hex(),
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
         )
@@ -181,6 +182,7 @@ class UIController:
             title="YOU LOSE!",
             subtitle="Verloren!\nWillst du nochmal spielen?",
             color="#b91c1c",
+            geheimcode=self._service.get_geheimcode_hex(),
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
         )

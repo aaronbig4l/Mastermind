@@ -121,3 +121,7 @@ class SpielService:
         """Interne Hilfsmethode: Erstellt ein Spiel über die Factory und startet es."""
         self.spiel = SpielFactory.erstellen(spielmodus, rater, codierer, config)
         self.spiel.starten()
+
+    def get_geheimcode_hex(self) -> list[str]:
+        geheimcode = self.spiel.brett.geheimcode.get_farbcode()
+        return Farbe.enum_to_hex_farben(geheimcode)

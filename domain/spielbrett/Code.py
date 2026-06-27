@@ -11,9 +11,9 @@ class Code():
         return self._farbcode
 
     def to_string(self) -> str:
-        return ",".join(str(farbe.value) for farbe in self._farbcode)
+        return "".join(str(farbe.value) for farbe in self._farbcode)
 
     @classmethod
     def from_string(cls, text: str, anzahl_positionen: int) -> "Code":
-        farben = [Farbe(int(x)) for x in text.split(",")]
+        farben = [Farbe(int(x)) for x in text]
         return cls(farben, anzahl_positionen)

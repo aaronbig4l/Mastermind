@@ -152,7 +152,11 @@ class UIController:
             modus=modus,
             geheimcode=self._geheimcode,
             on_back_zum_menu_click_callback=self._zeige_confirm_screen,
+            on_confirm_click_callback=self._bewertung_bestaetigen
         )
+
+    def _bewertung_bestaetigen(self) -> None:
+        self._spielzug_handler.feedback_bestaetigen()
 
     def _zeige_geheimcode_setting_screen(self, modus: str) -> None:
         """Zeigt den Screen zur Geheimcode-Eingabe."""

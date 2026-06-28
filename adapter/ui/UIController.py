@@ -111,13 +111,17 @@ class UIController:
             on_join_click_callback=self._join_game_als_zuschauer,
         )
 
-    def _join_game_als_rater(self, name: str, ip: str, port: str) -> None:
+    def _join_game_als_rater(self, name: str, ip: str, port: str, positionen: int, farben: int) -> None:
         self._spielername = name
+        self._anzahl_positionen = positionen
+        self._anzahl_farben = farben
         self._netzwerk_konfiguration(ip, int(port))
         self._zeige_modus_auswahl_rater()
 
-    def _join_game_als_zuschauer(self, name: str, ip: str, port: str) -> None:
+    def _join_game_als_zuschauer(self, name: str, ip: str, port: str, positionen: int, farben: int) -> None:
         self._spielername = name
+        self._anzahl_positionen = positionen
+        self._anzahl_farben = farben
         self._netzwerk_konfiguration(ip, int(port))
         self._zeige_modus_auswahl_zuschauer()
 

@@ -939,7 +939,7 @@ class UIView:
             title="SPIEL\nBEITRETEN"
     ):
         frame = self._create_main_frame()
-        self.root.geometry("450x470")
+        self.root.geometry("450x550")
 
         self._create_title(frame, title)
 
@@ -959,10 +959,28 @@ class UIView:
         entry_port.insert(0, "8080")
         entry_port.pack(pady=5)
 
+        tk.Label(frame, text="ANZAHL POSITIONEN", bg=frame["bg"], fg="#0f172a",
+                 font=("Courier New", 9, "bold")).pack()
+        entry_positionen = tk.Entry(frame, justify="center")
+        entry_positionen.insert(0, "5")
+        entry_positionen.pack(pady=5)
+
+        tk.Label(frame, text="ANZAHL FARBEN", bg=frame["bg"], fg="#0f172a",
+                 font=("Courier New", 9, "bold")).pack()
+        entry_farben = tk.Entry(frame, justify="center")
+        entry_farben.insert(0, "8")
+        entry_farben.pack(pady=5)
+
         tk.Button(
             frame,
             text="VERBINDEN",
-            command=lambda: on_join_click_callback(entry_name.get(), entry_ip.get(), entry_port.get()),
+            command=lambda: on_join_click_callback(
+                entry_name.get(),
+                entry_ip.get(),
+                entry_port.get(),
+                int(entry_positionen.get()),
+                int(entry_farben.get()),
+            ),
             **self.spielen_btn_style
         ).pack(fill="x", padx=25, pady=15)
 

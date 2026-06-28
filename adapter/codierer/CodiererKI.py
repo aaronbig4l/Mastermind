@@ -42,4 +42,4 @@ class CodiererKI(CodiererPort):
                         break
 
         print("ROHBEWERTUNG:", bewertung)
-        return Bewertung(bewertung, self.anzahl_positionen)
+        return Bewertung(bewertung)

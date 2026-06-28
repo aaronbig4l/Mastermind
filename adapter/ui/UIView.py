@@ -404,19 +404,9 @@ class UIView:
             self._pack_menu_button(frame, "PC VS PC (ZUSCHAUER)", on_zuschauer_click_callback, pady=8)
 
         else:
-            self._pack_menu_button(
-                frame,
-                "SPIEL ERSTELLEN",
-                on_create_game_callback,
-                pady=8
-            )
+            self._pack_menu_button(frame, "ALS ZUSCHAUER BEITRETEN", on_create_game_callback, pady=8)
+            self._pack_menu_button(frame, "ALS RATER BEITRETEN", on_join_game_callback, pady=8)
 
-            self._pack_menu_button(
-                frame,
-                "SPIEL BEITRETEN",
-                on_join_game_callback,
-                pady=8
-            )
     def _render_modus_auswahl(
             self,
             rolle_text,
@@ -942,55 +932,20 @@ class UIView:
 
     # MULTIPLAYER SCREENS
 
-    def render_multiplayer_create_screen(
-            self,
-            on_back_click_callback,
-            on_create_click_callback
-    ):
-        frame = self._create_main_frame()
-        self.root.geometry("450x500")
-
-        self._create_title(frame, "SPIEL\nERSTELLEN")
-
-        tk.Label(frame, text="SPIELERNAME").pack()
-        entry_name = tk.Entry(frame)
-        entry_name.pack(pady=5)
-
-        tk.Label(frame, text="PORT").pack()
-        entry_port = tk.Entry(frame)
-        entry_port.insert(0, "8080")
-        entry_port.pack(pady=5)
-
-        tk.Button(
-            frame,
-            text="ERSTELLEN",
-            command=lambda: on_create_click_callback(
-                entry_name.get(),
-                entry_port.get()
-            ),
-            **self.spielen_btn_style
-        ).pack(fill="x", padx=25, pady=15)
-
-        tk.Button(
-            frame,
-            text="ZURÜCK",
-            command=on_back_click_callback,
-            **self.back_btn_style
-        ).pack(fill="x", padx=25)
-
     def render_multiplayer_join_screen(
             self,
             on_back_click_callback,
-            on_join_click_callback
+            on_join_click_callback,
+            title="SPIEL\nBEITRETEN"
     ):
         frame = self._create_main_frame()
-        self.root.geometry("450x550")
+        self.root.geometry("450x450")
 
-        self._create_title(frame, "SPIEL\nBEITRETEN")
+        self._create_title(frame, title)
 
         tk.Label(frame, text="SPIELERNAME").pack()
-        entry_name = tk.Entry(frame)
-        entry_name.pack(pady=5)
+        entry_ip = tk.Entry(frame)
+        entry_ip.pack(pady=5)
 
         tk.Label(frame, text="SERVER IP").pack()
         entry_ip = tk.Entry(frame)
@@ -1004,11 +959,7 @@ class UIView:
         tk.Button(
             frame,
             text="VERBINDEN",
-            command=lambda: on_join_click_callback(
-                entry_name.get(),
-                entry_ip.get(),
-                entry_port.get()
-            ),
+            command=lambda: on_join_click_callback(entry_ip.get(), entry_port.get()),
             **self.spielen_btn_style
         ).pack(fill="x", padx=25, pady=15)
 

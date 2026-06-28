@@ -91,11 +91,33 @@ class UIController:
             on_spiel_forsetzen_click_callback=self._zeige_spiel_fortsetzen,
             on_toggle_mode_callback=self._toggle_game_mode,
             on_anleitung_click_callback=self._zeige_anleitung_screen,
-            on_create_game_callback=self._zeige_create_game_screen,
-            on_join_game_callback=self._zeige_join_game_screen,
+            on_create_game_callback=self._zeige_join_game_screen_zuschauer,
+            on_join_game_callback=self._zeige_join_game_screen_rater,
             is_multiplayer=self._is_multiplayer,
             hat_speicherstand=hat_speicherstand,
         )
+
+    # --- Multiplayer Screens ---
+
+    def _zeige_join_game_screen_rater(self) -> None:
+        self.view.render_multiplayer_join_screen(
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_join_click_callback=self._join_game_als_rater,
+        )
+
+    def _zeige_join_game_screen_zuschauer(self) -> None:
+        self.view.render_multiplayer_join_screen(
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_join_click_callback=self._join_game_als_zuschauer,
+        )
+
+    def _join_game_als_rater(self, ip: str, port: str) -> None:
+        self._netzwerk_konfiguration(ip, int(port))
+        self._zeige_modus_auswahl_rater()
+
+    def _join_game_als_zuschauer(self, ip: str, port: str) -> None:
+        self._netzwerk_konfiguration(ip, int(port))
+        self._zeige_modus_auswahl_zuschauer()
 
     # --- Screen-Routing: Modusauswahl ---
 
@@ -307,13 +329,6 @@ class UIController:
                 self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
 
     # --- Screen-Routing: Multiplayer ---
-
-    def _zeige_create_game_screen(self) -> None:
-        """Zeigt den Screen zum Erstellen eines Multiplayer-Spiels."""
-        self.view.render_multiplayer_create_screen(
-            on_back_click_callback=self.zeige_hauptmenue,
-            on_create_click_callback=self._create_game,
-        )
 
     def _zeige_join_game_screen(self) -> None:
         """Zeigt den Screen zum Beitreten eines Multiplayer-Spiels."""

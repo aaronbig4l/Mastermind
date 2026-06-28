@@ -110,9 +110,9 @@ class SpielzugHandler:
                     self._view.add_guess_to_board(r)
                     self._zeige_feedback(b)
                     if z == SpielZustand.IMSPIEL:
-                        self._view.root.after(3000, self.zuschauer_spielzug_schleife)
+                        self._view.root.after(2000, self.zuschauer_spielzug_schleife)
                     else:
-                        self._verarbeite_spielzustand(z)
+                        self._view.root.after(2000, lambda: self._verarbeite_spielzustand(z))
 
                 self._view.root.after(0, _zeige_und_weiter)
             else:

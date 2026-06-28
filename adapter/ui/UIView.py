@@ -70,6 +70,7 @@ class UIView:
         self.feedback_rows = []
         self.current_feedback_row = 0
         self.current_feedback_pin = 0
+        self.btn_feedback_confirm = None
 
     def _load_pixel_font(self):
         current_file_path = Path(__file__).resolve()
@@ -100,6 +101,7 @@ class UIView:
         if self.main_frame:
             self.main_frame.destroy()
         self.lbl_timer = None
+        self.btn_feedback_confirm = None
 
     def _create_main_frame(self, bg="#64748b", bd=2, relief="groove", padx=20, pady=20):
         self._clear_main_frame()
@@ -1077,5 +1079,5 @@ class UIView:
 
         self.current_feedback_pin += 1
 
-        if hasattr(self, "btn_feedback_confirm") and self.btn_feedback_confirm:
+        if self.btn_feedback_confirm is not None:
             self.btn_feedback_confirm.config(state="normal")

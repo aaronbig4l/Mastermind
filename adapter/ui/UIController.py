@@ -125,6 +125,7 @@ class UIController:
         self._netzwerk_konfiguration(ip, int(port))
         self._zeige_modus_auswahl_zuschauer()
 
+
     # --- Screen-Routing: Modusauswahl ---
 
     def _zeige_modus_auswahl_rater(self) -> None:

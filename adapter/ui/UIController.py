@@ -342,7 +342,7 @@ class UIController:
     def _starte_rater_feedback(self) -> None:
         """Startet ein Feedbackspiel als Rater."""
         self._aktuelle_rolle = "Rater"
-        self._aktuelle_modus = "Standard"
+        self._aktuelle_modus = "Feedback"
         self._cleanup()
         self._start_handler.starte_rater("Feedback", self._get_config())
         self._zeige_spielfeld_rater("Feedback")
@@ -350,7 +350,7 @@ class UIController:
     def _starte_rater_zeitlimit(self, zeitlimit: float) -> None:
         """Startet ein Zeitlimitspiel als Rater."""
         self._aktuelle_rolle = "Rater"
-        self._aktuelle_modus = "Standard"
+        self._aktuelle_modus = "Zeitlimit"
         self._cleanup()
         self._zeitlimit = zeitlimit
         self._start_handler.starte_rater("Zeitlimit", self._get_config(), zeitlimit)
@@ -359,22 +359,22 @@ class UIController:
 
     def _starte_codierer_standard(self) -> None:
         """Öffnet den Geheimcode-Screen für Standardspiel als Codierer."""
-        self._aktuelle_rolle = "Rater"
+        self._aktuelle_rolle = "Codierer"
         self._aktuelle_modus = "Standard"
         self._cleanup()
         self._zeige_geheimcode_setting_screen(modus="Standard")
 
     def _starte_codierer_feedback(self) -> None:
         """Öffnet den Geheimcode-Screen für Feedbackspiel als Codierer."""
-        self._aktuelle_rolle = "Rater"
-        self._aktuelle_modus = "Standard"
+        self._aktuelle_rolle = "Codierer"
+        self._aktuelle_modus = "Feedback"
         self._cleanup()
         self._zeige_geheimcode_setting_screen(modus="Feedback")
 
     def _starte_codierer_zeitlimit(self, zeitlimit: float) -> None:
         """Öffnet den Geheimcode-Screen für Zeitlimitspiel als Codierer."""
-        self._aktuelle_rolle = "Rater"
-        self._aktuelle_modus = "Standard"
+        self._aktuelle_rolle = "Codierer"
+        self._aktuelle_modus = "Zeitlimit"
         self._cleanup()
         self._zeitlimit = zeitlimit
         self._zeige_geheimcode_setting_screen(modus="Zeitlimit")

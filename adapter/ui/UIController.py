@@ -83,6 +83,7 @@ class UIController:
             on_zuschauer_click_callback=self._zeige_modus_auswahl_zuschauer,
             on_spiel_forsetzen_click_callback=self._zeige_spiel_fortsetzen,
             on_toggle_mode_callback=self._toggle_game_mode,
+            on_anleitung_click_callback=self._zeige_anleitung_screen,
             on_create_game_callback=self._zeige_create_game_screen,
             on_join_game_callback=self._zeige_join_game_screen,
             is_multiplayer=self._is_multiplayer,
@@ -217,6 +218,13 @@ class UIController:
         self.view.render_multiplayer_join_screen(
             on_back_click_callback=self.zeige_hauptmenue,
             on_join_click_callback=self._join_game,
+        )
+
+    # --- Anleitung Screen ---
+
+    def _zeige_anleitung_screen(self) -> None:
+        self.view.render_anleitung_screen(
+            on_back_click_callback=self.zeige_hauptmenue
         )
 
     # --- Spielstart (delegiert an Handler) ---

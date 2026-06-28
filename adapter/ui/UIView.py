@@ -324,6 +324,7 @@ class UIView:
             on_zuschauer_click_callback,
             on_spiel_forsetzen_click_callback,
             on_toggle_mode_callback,
+            on_anleitung_click_callback,
             on_create_game_callback=None,
             on_join_game_callback=None,
             is_multiplayer=False,
@@ -332,7 +333,20 @@ class UIView:
         self.root.geometry("450x550")
 
         top_bar = tk.Frame(frame, bg=frame["bg"])
-        top_bar.pack(fill="x", anchor="n", pady=(0, 10))
+        top_bar.pack(fill="x", pady=(0, 10))
+
+        btn_anleitung = tk.Button(
+            top_bar,
+            text="ANLEITUNG",
+            command=on_anleitung_click_callback,
+            font=(self.pixel_font_btn[0], 6, "bold"),
+            bg="#2563eb",
+            fg="#ffffff",
+            activebackground="#1d4ed8",
+            activeforeground="#ffffff",
+            bd=2,
+            relief="raised",
+        )
 
         mode_text = "[ MULTIPLAYER ]" if is_multiplayer else "[ SINGLEPLAYER ]"
         mode_bg = "#b91c1c" if is_multiplayer else "#2dbf13"
@@ -348,10 +362,23 @@ class UIView:
             activeforeground="#ffffff",
             bd=2,
             relief="raised",
-            padx=5,
-            pady=2
         )
-        btn_toggle_mode.pack(side="right")
+
+        btn_anleitung.pack(
+            side="left",
+            fill="x",
+            expand=True,
+            padx=(0, 3),
+            ipady=5,
+        )
+
+        btn_toggle_mode.pack(
+            side="left",
+            fill="x",
+            expand=True,
+            padx=(3, 0),
+            ipady=5,
+        )
 
         title_text = (
             "SUPER SUPERHIRN\nONLINE MODE"
@@ -922,6 +949,43 @@ class UIView:
             command=on_back_click_callback,
             **self.back_btn_style
         ).pack(fill="x", padx=25)
+
+    # Anleitung Screen
+
+    def render_anleitung_screen(self, on_back_click_callback):
+        frame = self._create_main_frame()
+        self.root.geometry("500x550")
+
+        self._create_title(frame, "ANLEITUNG")
+
+        text = (
+            "Hier kommt später die komplette\n"
+            "Spielanleitung.\n\n"
+            "• Spielziel\n"
+            "• Spielregeln\n"
+            "• Modi\n"
+            "• Multiplayer\n"
+            "• Bewertung\n\n"
+            "<<< PLACEHOLDER >>>"
+        )
+
+        tk.Label(
+            frame,
+            text=text,
+            justify="left",
+            bg=frame["bg"],
+            fg="#0f172a",
+            font=("Courier New", 10),
+        ).pack(fill="both", expand=True, padx=30, pady=20)
+
+        tk.Button(
+            frame,
+            text="ZURÜCK",
+            command=on_back_click_callback,
+            **self.back_btn_style
+        ).pack(fill="x", padx=30, pady=20)
+
+    # HELPER FUNCTIONS
 
     def update_active_slot(self, index, color):
         if 0 <= index < len(self.active_slots):

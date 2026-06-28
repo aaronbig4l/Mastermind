@@ -113,6 +113,9 @@ class UIController:
         """Zeigt die Modusauswahl für den Zuschauer an."""
         self.view.render_modus_auswahl_zuschauer(
             on_back_click_callback=self.zeige_hauptmenue,
+            on_standard_modus_click_callback=self._starte_zuschauer_standard,
+            on_zeitlimit_modus_click_callback=self._zeige_zeitlimit_screen_zuschauer,
+            on_feedback_modus_click_callback=self._starte_zuschauer_feedback,
         )
 
     # --- Screen-Routing: Zeitlimit ---
@@ -131,6 +134,13 @@ class UIController:
             rolle_text="Codierer",
             on_back_click_callback=self._zeige_modus_auswahl_codierer,
             on_spielen_click_callback=self._starte_codierer_zeitlimit,
+        )
+
+    def _zeige_zeitlimit_screen_zuschauer(self) -> None:
+        self.view.render_zeitlimit_screen(
+            rolle_text="Zuschauer",
+            on_back_click_callback=self._zeige_modus_auswahl_zuschauer,
+            on_spielen_click_callback=self._starte_zuschauer_zeitlimit,
         )
 
     # --- Screen-Routing: Spielfeld ---
@@ -154,6 +164,14 @@ class UIController:
             geheimcode=self._geheimcode,
             on_back_zum_menu_click_callback=self._zeige_confirm_screen,
             on_confirm_click_callback=self._bewertung_bestaetigen
+        )
+
+    def _zeige_spielfeld_zuschauer(self, modus):
+        """Zeigt das Spielfeld für den Zuschauer-Modus."""
+        self.view.render_spielfeld_zuschauer(
+            modus=modus,
+            geheimcode=self._service.get_geheimcode_hex(),
+            on_back_zum_menu_click_callback=self._zeige_confirm_screen,
         )
 
     def _bewertung_bestaetigen(self) -> None:
@@ -264,6 +282,23 @@ class UIController:
         self._cleanup()
         self._zeitlimit = zeitlimit
         self._zeige_geheimcode_setting_screen(modus="Zeitlimit")
+
+    def _starte_zuschauer_standard(self):
+        self._cleanup()
+        self._start_handler.starte_zuschauer("Standard",self._get_config())
+        self._zeige_spielfeld_zuschauer("Standard")
+
+    def _starte_zuschauer_feedback(self):
+        self._cleanup()
+        self._start_handler.starte_zuschauer("Feedback",self._get_config())
+        self._zeige_spielfeld_zuschauer("Feedback")
+
+    def _starte_zuschauer_zeitlimit(self, zeitlimit: float):
+        self._cleanup()
+        self._zeitlimit = zeitlimit
+        self._start_handler.starte_zuschauer("Zeitlimit", self._get_config(), zeitlimit)
+        self._zeige_spielfeld_zuschauer("Zeitlimit")
+        self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
 
     def _geheimcode_bestaetigen(self, code: list[str], modus: str) -> None:
         """Verarbeitet den gewählten Geheimcode und startet das Spiel."""

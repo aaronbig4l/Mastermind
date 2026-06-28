@@ -457,8 +457,20 @@ class UIView:
             on_feedback_modus_click_callback,
         )
 
-    def render_modus_auswahl_zuschauer(self, on_back_click_callback):
-        self._render_modus_auswahl("Zuschauer", on_back_click_callback)
+    def render_modus_auswahl_zuschauer(
+            self,
+            on_back_click_callback,
+            on_standard_modus_click_callback=None,
+            on_zeitlimit_modus_click_callback=None,
+            on_feedback_modus_click_callback=None,
+    ):
+        self._render_modus_auswahl(
+            "Zuschauer",
+            on_back_click_callback,
+            on_standard_modus_click_callback,
+            on_zeitlimit_modus_click_callback,
+            on_feedback_modus_click_callback,
+        )
 
     def render_zeitlimit_screen(self, rolle_text, on_spielen_click_callback, on_back_click_callback):
         frame = self._create_main_frame()
@@ -600,8 +612,14 @@ class UIView:
 
         self._create_return_button(bottom_frame, on_back_zum_menu_click_callback)
 
-    def render_spielfeld_codierer(self, modus, geheimcode, on_back_zum_menu_click_callback,
-                                  on_confirm_click_callback=None, initial_time=None):
+    def render_spielfeld_codierer(
+            self,
+            modus,
+            geheimcode,
+            on_back_zum_menu_click_callback,
+            on_confirm_click_callback=None,
+            initial_time=None
+    ):
         left_board, right_board, bottom_frame = self._create_game_layout()
         self._create_empty_rows(left_board)
         self._create_feedback_rows(right_board)
@@ -667,6 +685,50 @@ class UIView:
             self._create_color_circle(code_frame, color, size=40, bg="#64748b")
 
         self._create_return_button(bottom_frame, on_back_zum_menu_click_callback)
+
+    def render_spielfeld_zuschauer(
+            self,
+            modus,
+            geheimcode,
+            on_back_zum_menu_click_callback,
+            initial_time=None,
+    ):
+        left_board, right_board, bottom_frame = self._create_game_layout()
+
+        self._create_empty_rows(left_board)
+        self._create_feedback_rows(right_board)
+        self._create_mode_info_panel(right_board, modus, initial_time)
+
+        code_frame = tk.Frame(
+            bottom_frame,
+            bg="#64748b",
+            bd=2,
+            relief="groove",
+            padx=10,
+            pady=12,
+        )
+        code_frame.pack(side="left", fill="both", expand=True, padx=(0, 5))
+
+        tk.Label(
+            code_frame,
+            text="CODE:",
+            font=(self.pixel_font_btn[0], 8, "bold"),
+            bg="#64748b",
+            fg="#ffffff",
+        ).pack(side="left", padx=(0, 8))
+
+        for color in geheimcode:
+            self._create_color_circle(
+                code_frame,
+                color,
+                size=40,
+                bg="#64748b",
+            )
+
+        self._create_return_button(
+            bottom_frame,
+            on_back_zum_menu_click_callback,
+        )
 
     def render_set_geheimcode_screen(self, modus, on_back_click_callback, on_ok_click_callback):
         frame = self._create_main_frame()

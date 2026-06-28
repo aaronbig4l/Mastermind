@@ -939,27 +939,30 @@ class UIView:
             title="SPIEL\nBEITRETEN"
     ):
         frame = self._create_main_frame()
-        self.root.geometry("450x450")
+        self.root.geometry("450x470")
 
         self._create_title(frame, title)
 
-        tk.Label(frame, text="SPIELERNAME").pack()
-        entry_ip = tk.Entry(frame)
+        tk.Label(frame, text="SPIELERNAME", bg=frame["bg"], fg="#0f172a",
+                 font=("Courier New", 9, "bold")).pack()
+        entry_name = tk.Entry(frame, justify="center")
+        entry_name.pack(pady=5)
+
+        tk.Label(frame, text="SERVER IP", bg=frame["bg"], fg="#0f172a",
+                 font=("Courier New", 9, "bold")).pack()
+        entry_ip = tk.Entry(frame, justify="center")
         entry_ip.pack(pady=5)
 
-        tk.Label(frame, text="SERVER IP").pack()
-        entry_ip = tk.Entry(frame)
-        entry_ip.pack(pady=5)
-
-        tk.Label(frame, text="PORT").pack()
-        entry_port = tk.Entry(frame)
+        tk.Label(frame, text="PORT", bg=frame["bg"], fg="#0f172a",
+                 font=("Courier New", 9, "bold")).pack()
+        entry_port = tk.Entry(frame, justify="center")
         entry_port.insert(0, "8080")
         entry_port.pack(pady=5)
 
         tk.Button(
             frame,
             text="VERBINDEN",
-            command=lambda: on_join_click_callback(entry_ip.get(), entry_port.get()),
+            command=lambda: on_join_click_callback(entry_name.get(), entry_ip.get(), entry_port.get()),
             **self.spielen_btn_style
         ).pack(fill="x", padx=25, pady=15)
 

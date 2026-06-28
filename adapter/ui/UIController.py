@@ -111,11 +111,13 @@ class UIController:
             on_join_click_callback=self._join_game_als_zuschauer,
         )
 
-    def _join_game_als_rater(self, ip: str, port: str) -> None:
+    def _join_game_als_rater(self, name: str, ip: str, port: str) -> None:
+        self._spielername = name
         self._netzwerk_konfiguration(ip, int(port))
         self._zeige_modus_auswahl_rater()
 
-    def _join_game_als_zuschauer(self, ip: str, port: str) -> None:
+    def _join_game_als_zuschauer(self, name: str, ip: str, port: str) -> None:
+        self._spielername = name
         self._netzwerk_konfiguration(ip, int(port))
         self._zeige_modus_auswahl_zuschauer()
 
@@ -328,15 +330,6 @@ class UIController:
             if zeitlimit > 0:
                 self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
 
-    # --- Screen-Routing: Multiplayer ---
-
-    def _zeige_join_game_screen(self) -> None:
-        """Zeigt den Screen zum Beitreten eines Multiplayer-Spiels."""
-        self.view.render_multiplayer_join_screen(
-            on_back_click_callback=self.zeige_hauptmenue,
-            on_join_click_callback=self._join_game,
-        )
-
     # --- Anleitung Screen ---
 
     def _zeige_anleitung_screen(self) -> None:
@@ -428,18 +421,6 @@ class UIController:
         self._is_multiplayer = not self._is_multiplayer
         self._ist_entfernt = self._is_multiplayer
         self.zeige_hauptmenue()
-
-    def _create_game(self, spielername: str, port: str) -> None:
-        """Erstellt ein Multiplayer-Spiel als Host."""
-        self._spielername = spielername
-        self._netzwerk_konfiguration("localhost", int(port))
-        self._zeige_modus_auswahl_rater()
-
-    def _join_game(self, spielername: str, ip: str, port: str) -> None:
-        """Tritt einem Multiplayer-Spiel bei."""
-        self._spielername = spielername
-        self._netzwerk_konfiguration(ip, int(port))
-        self._zeige_modus_auswahl_rater()
 
     # --- Cleanup ---
 

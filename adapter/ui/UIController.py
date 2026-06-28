@@ -163,7 +163,8 @@ class UIController:
             modus=modus,
             geheimcode=self._geheimcode,
             on_back_zum_menu_click_callback=self._zeige_confirm_screen,
-            on_confirm_click_callback=self._bewertung_bestaetigen
+            on_confirm_click_callback=self._bewertung_bestaetigen,
+            initial_time=self._zeitlimit
         )
 
     def _zeige_spielfeld_zuschauer(self, modus):

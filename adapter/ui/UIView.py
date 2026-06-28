@@ -1071,6 +1071,9 @@ class UIView:
         if self.current_feedback_pin >= 5:
             return
 
+        if self.current_feedback_row >= len(self.feedback_rows):
+            return
+
         row_index = len(self.feedback_rows) - 1 - self.current_feedback_row
         row_dots = self.feedback_rows[row_index]
 

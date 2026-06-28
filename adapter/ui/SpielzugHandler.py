@@ -92,7 +92,7 @@ class SpielzugHandler:
         threading.Thread(target=_zug_in_thread, daemon=True).start()
 
     def zuschauer_spielzug_schleife(self) -> None:
-        print("👁️ zuschauer_spielzug_schleife() angefangen!")
+        print("zuschauer_spielzug_schleife() angefangen!")
         if not self._service.hat_aktives_spiel():
             return
         if self._service.spiel.spielzustand != SpielZustand.IMSPIEL:

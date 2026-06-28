@@ -288,11 +288,13 @@ class UIController:
         self._cleanup()
         self._start_handler.starte_zuschauer("Standard",self._get_config())
         self._zeige_spielfeld_zuschauer("Standard")
+        self._spielzug_handler.zuschauer_spielzug_schleife()
 
     def _starte_zuschauer_feedback(self):
         self._cleanup()
         self._start_handler.starte_zuschauer("Feedback",self._get_config())
         self._zeige_spielfeld_zuschauer("Feedback")
+        self._spielzug_handler.zuschauer_spielzug_schleife()
 
     def _starte_zuschauer_zeitlimit(self, zeitlimit: float):
         self._cleanup()
@@ -300,6 +302,7 @@ class UIController:
         self._start_handler.starte_zuschauer("Zeitlimit", self._get_config(), zeitlimit)
         self._zeige_spielfeld_zuschauer("Zeitlimit")
         self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+        self._spielzug_handler.zuschauer_spielzug_schleife()
 
     def _geheimcode_bestaetigen(self, code: list[str], modus: str) -> None:
         """Verarbeitet den gewählten Geheimcode und startet das Spiel."""

@@ -91,6 +91,35 @@ class SpielzugHandler:
 
         threading.Thread(target=_zug_in_thread, daemon=True).start()
 
+    def zuschauer_spielzug_schleife(self) -> None:
+        print("👁️ zuschauer_spielzug_schleife() angefangen!")
+        if not self._service.hat_aktives_spiel():
+            return
+        if self._service.spiel.spielzustand != SpielZustand.IMSPIEL:
+            self._verarbeite_spielzustand(self._service.spiel.spielzustand)
+            return
+
+        def _zug_in_thread():
+            zustand = self._service.spielzug()
+
+            letzter = self._service.get_letzter_versuch()
+            if letzter is not None:
+                ratecode_hex = Farbe.enum_to_hex_farben(letzter.rate_code.get_farbcode())
+
+                def _zeige_und_weiter(z=zustand, b=letzter.bewertung, r=ratecode_hex):
+                    self._view.add_guess_to_board(r)
+                    self._zeige_feedback(b)
+                    if z == SpielZustand.IMSPIEL:
+                        self._view.root.after(3000, self.zuschauer_spielzug_schleife)
+                    else:
+                        self._verarbeite_spielzustand(z)
+
+                self._view.root.after(0, _zeige_und_weiter)
+            else:
+                self._view.root.after(0, lambda: self._verarbeite_spielzustand(zustand))
+
+        threading.Thread(target=_zug_in_thread, daemon=True).start()
+
     def _on_ratecode_erhalten(self, rat) -> None:
         ratecode_hex = Farbe.enum_to_hex_farben(rat.get_farbcode())
         self._view.root.after(0, lambda: self._view.add_guess_to_board(ratecode_hex))

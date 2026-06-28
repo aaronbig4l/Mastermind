@@ -182,3 +182,10 @@ class SpielzugHandler:
     def reset(self) -> None:
         self.current_guess = []
         self._warte_auf_feedback = False
+
+    def board_wiederherstellen(self, rate_versuche: list) -> None:
+        """Stellt das Board aus gespeicherten Rateversuchen wieder her."""
+        for versuch in rate_versuche:
+            ratecode_hex = Farbe.enum_to_hex_farben(versuch.rate_code.get_farbcode())
+            self._view.add_guess_to_board(ratecode_hex)
+            self._zeige_feedback(versuch.bewertung)

@@ -61,6 +61,9 @@ class RaterKI(RaterPort):
         """Wählt den Kandidaten mit der höchsten Entropie."""
         indices = np.where(self._noch_moeglich)[0]
 
+        if len(indices) == 0:
+            return self._chaos_modus()
+
         if len(indices) == len(self._alle_codes_np):
             return self._erster_versuch_idx()
 
@@ -68,6 +71,10 @@ class RaterKI(RaterPort):
             return indices[0]
 
         return self._max_entropie_rat(indices)
+
+    def _chaos_modus(self):
+        """Gibt zufaellige Codes zurueck"""
+        return np.random.randint(0, len(self._alle_codes_np))
 
     def _erster_versuch_idx(self):
         """Gibt den Index eines heuristischen Startzugs zurück."""

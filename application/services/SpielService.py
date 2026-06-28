@@ -7,6 +7,7 @@ from application.factories.SpielFactory import SpielFactory
 from domain.Spiel import Spiel
 from domain.SpielZustand import SpielZustand
 from domain.Zuschauer import Zuschauer
+from domain.spielbrett.Brett import Brett
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Geheimcode import Geheimcode
 from domain.spielmodus.Spielmodus import Spielmodus
@@ -125,3 +126,14 @@ class SpielService:
     def get_geheimcode_hex(self) -> list[str]:
         geheimcode = self.spiel.brett.geheimcode.get_farbcode()
         return Farbe.enum_to_hex_farben(geheimcode)
+
+    def spiel_laden_und_fortsetzen(
+            self,
+            spielmodus: Spielmodus,
+            rater,
+            codierer,
+            brett: Brett,
+    ) -> None:
+        """Setzt ein gespeichertes Spiel fort."""
+        self.spiel = SpielFactory.erstellen_aus_speicherstand(spielmodus, rater, codierer, brett)
+        self.spiel.spielzustand = SpielZustand.IMSPIEL

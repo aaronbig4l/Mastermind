@@ -4,6 +4,8 @@ from adapter.ui.TimerHandler import TimerHandler
 from adapter.ui.UIView import UIView
 from application.SpielConfig import SpielConfig
 from application.services.SpielService import SpielService
+from domain.spielbrett.Brett import Brett
+from domain.spielbrett.Farbe import Farbe
 
 
 class UIController:
@@ -53,6 +55,9 @@ class UIController:
         self._geheimcode: list[str] = []
         self._is_multiplayer: bool = False
 
+        self._aktuelle_rolle: str = "Rater"
+        self._aktuelle_modus: str = "Standard"
+
     # --- Konfiguration ---
 
     def _get_config(self) -> SpielConfig:
@@ -77,6 +82,8 @@ class UIController:
 
     def zeige_hauptmenue(self) -> None:
         """Zeigt das Hauptmenü an."""
+        from adapter.repository.SpielRepository import SpielRepository
+        hat_speicherstand = bool(SpielRepository().laden())
         self.view.render_hauptmenue(
             on_rater_click_callback=self._zeige_modus_auswahl_rater,
             on_codierer_click_callback=self._zeige_modus_auswahl_codierer,
@@ -87,6 +94,7 @@ class UIController:
             on_create_game_callback=self._zeige_create_game_screen,
             on_join_game_callback=self._zeige_join_game_screen,
             is_multiplayer=self._is_multiplayer,
+            hat_speicherstand=hat_speicherstand,
         )
 
     # --- Screen-Routing: Modusauswahl ---
@@ -217,11 +225,86 @@ class UIController:
         self.view.render_confirm_screen(
             on_nein_click_callback=lambda: None,
             on_ja_click_callback=self.zeige_hauptmenue,
+            on_speichern_click_callback=self._speichern_und_zurueck,
         )
 
+    def _speichern_und_zurueck(self) -> None:
+        from adapter.repository.SpielRepository import SpielRepository
+        if not self._service.hat_aktives_spiel():
+            self.zeige_hauptmenue()
+            return
+
+        repository = SpielRepository()
+        repository.speichern(
+            brett=self._service.spiel.brett,
+            rolle=self._aktuelle_rolle,
+            modus=self._aktuelle_modus,
+            zeitlimit=int(self._zeitlimit) if self._zeitlimit > 0 else None,
+        )
+        print(f"💾 Spielstand gespeichert: {self._aktuelle_rolle} / {self._aktuelle_modus}")
+        self.zeige_hauptmenue()
+
     def _zeige_spiel_fortsetzen(self) -> None:
-        """Zeigt den Screen zum Fortsetzen eines Spiels."""
-        pass  # TODO: SpielRepositoryPort implementieren
+        from adapter.repository.SpielRepository import SpielRepository
+        from application.factories.RaterFactory import RaterFactory
+        from application.factories.CodiererFactory import CodiererFactory
+
+        repository = SpielRepository()
+        daten = repository.laden()
+
+        if not daten:
+            print("⚠️ Kein Spielstand gefunden.")
+            return
+
+        brett: Brett = daten["brett"]
+        rolle: str = daten["rolle"]
+        modus: str = daten["modus"]
+        einstellungen: dict = daten["einstellungen"]
+        zeitlimit = einstellungen.get("zeitlimit_sekunden", 0)
+
+        spielmodus = SpielStartHandler.SPIELMODI[modus](zeitlimit)
+
+        config = SpielConfig(
+            anzahl_positionen=brett.anzahl_positionen,
+            anzahl_farben=brett.anzahl_farben,
+            anzahl_versuche=brett.anzahl_versuche,
+            spielername=self._spielername,
+            ist_entfernt=False,
+            ip=None,
+            port=None,
+        )
+
+        if rolle == "Rater":
+            rater = RaterFactory.erstellen(config, ist_mensch=True)
+            codierer = CodiererFactory.erstellen(config, ist_mensch=False)
+        elif rolle == "Codierer":
+            rater = RaterFactory.erstellen(config, ist_mensch=False)
+            codierer = CodiererFactory.erstellen(
+                config, ist_mensch=True, geheimcode=brett.geheimcode
+            )
+        else:
+            print("⚠️ Zuschauer-Fortsetzen nicht unterstützt.")
+            return
+
+        self._cleanup()
+        self._service.spiel_laden_und_fortsetzen(spielmodus, rater, codierer, brett)
+
+        if zeitlimit > 0:
+            self._zeitlimit = zeitlimit
+
+        if rolle == "Rater":
+            self._zeige_spielfeld_rater(modus)
+            self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
+            if zeitlimit > 0:
+                self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+
+        elif rolle == "Codierer":
+            self._geheimcode = Farbe.enum_to_hex_farben(brett.geheimcode.get_farbcode())
+            self._zeige_spielfeld_codierer(modus)
+            self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
+            self._spielzug_handler.ki_spielzug_schleife()
+            if zeitlimit > 0:
+                self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
 
     # --- Screen-Routing: Multiplayer ---
 
@@ -250,18 +333,24 @@ class UIController:
 
     def _starte_rater_standard(self) -> None:
         """Startet ein Standardspiel als Rater."""
+        self._aktuelle_rolle = "Rater"
+        self._aktuelle_modus = "Standard"
         self._cleanup()
         self._start_handler.starte_rater("Standard", self._get_config())
         self._zeige_spielfeld_rater("Standard")
 
     def _starte_rater_feedback(self) -> None:
         """Startet ein Feedbackspiel als Rater."""
+        self._aktuelle_rolle = "Rater"
+        self._aktuelle_modus = "Standard"
         self._cleanup()
         self._start_handler.starte_rater("Feedback", self._get_config())
         self._zeige_spielfeld_rater("Feedback")
 
     def _starte_rater_zeitlimit(self, zeitlimit: float) -> None:
         """Startet ein Zeitlimitspiel als Rater."""
+        self._aktuelle_rolle = "Rater"
+        self._aktuelle_modus = "Standard"
         self._cleanup()
         self._zeitlimit = zeitlimit
         self._start_handler.starte_rater("Zeitlimit", self._get_config(), zeitlimit)
@@ -270,16 +359,22 @@ class UIController:
 
     def _starte_codierer_standard(self) -> None:
         """Öffnet den Geheimcode-Screen für Standardspiel als Codierer."""
+        self._aktuelle_rolle = "Rater"
+        self._aktuelle_modus = "Standard"
         self._cleanup()
         self._zeige_geheimcode_setting_screen(modus="Standard")
 
     def _starte_codierer_feedback(self) -> None:
         """Öffnet den Geheimcode-Screen für Feedbackspiel als Codierer."""
+        self._aktuelle_rolle = "Rater"
+        self._aktuelle_modus = "Standard"
         self._cleanup()
         self._zeige_geheimcode_setting_screen(modus="Feedback")
 
     def _starte_codierer_zeitlimit(self, zeitlimit: float) -> None:
         """Öffnet den Geheimcode-Screen für Zeitlimitspiel als Codierer."""
+        self._aktuelle_rolle = "Rater"
+        self._aktuelle_modus = "Standard"
         self._cleanup()
         self._zeitlimit = zeitlimit
         self._zeige_geheimcode_setting_screen(modus="Zeitlimit")

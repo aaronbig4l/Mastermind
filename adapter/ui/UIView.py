@@ -330,6 +330,7 @@ class UIView:
             on_create_game_callback=None,
             on_join_game_callback=None,
             is_multiplayer=False,
+            hat_speicherstand: bool = False
     ):
         frame = self._create_main_frame()
         self.root.geometry("450x550")
@@ -392,8 +393,12 @@ class UIView:
         self._create_title(frame, title_text, pady=(25, 25))
 
         if not is_multiplayer:
-            self._pack_menu_button(frame, "SPIEL FORTSETZEN", on_spiel_forsetzen_click_callback, state="disabled",
-                                   pady=8)
+            self._pack_menu_button(
+                frame,
+                "SPIEL FORTSETZEN",
+                on_spiel_forsetzen_click_callback,
+                state="normal" if hat_speicherstand else "disabled",
+                pady=8)
             self._pack_menu_button(frame, "START SPIEL - RATER", on_rater_click_callback, pady=8)
             self._pack_menu_button(frame, "START SPIEL - CODIERER", on_codierer_click_callback, pady=8)
             self._pack_menu_button(frame, "PC VS PC (ZUSCHAUER)", on_zuschauer_click_callback, pady=8)
@@ -799,7 +804,7 @@ class UIView:
         )
         btn_ok.pack(side="right", fill="x", expand=True, padx=(10, 0), ipady=10)
 
-    def render_confirm_screen(self, on_nein_click_callback, on_ja_click_callback):
+    def render_confirm_screen(self, on_nein_click_callback, on_ja_click_callback, on_speichern_click_callback=None):
         confirm_window = tk.Toplevel(self.root)
         confirm_window.title("Bestätigung")
         confirm_window.geometry("420x300")
@@ -856,7 +861,7 @@ class UIView:
         tk.Button(
             button_frame,
             text="SPEICHERN!",
-            command=lambda: (confirm_window.destroy(), on_ja_click_callback()),
+            command=lambda: (confirm_window.destroy(), on_speichern_click_callback() if on_speichern_click_callback else on_ja_click_callback()),
             bg="#2dbf13",
             fg="#ffffff",
             font=(self.pixel_font_btn[0], 7, "bold"),

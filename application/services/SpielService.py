@@ -1,4 +1,3 @@
-from adapter.codierer.CodiererMensch import CodiererMensch
 from adapter.rater.RaterMensch import RaterMensch
 from application.SpielConfig import SpielConfig
 from application.factories.CodiererFactory import CodiererFactory
@@ -7,6 +6,7 @@ from application.factories.SpielFactory import SpielFactory
 from domain.Spiel import Spiel
 from domain.SpielZustand import SpielZustand
 from domain.Zuschauer import Zuschauer
+from domain.spielbrett.Bewertung import Bewertung
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Geheimcode import Geheimcode
 from domain.spielmodus.Spielmodus import Spielmodus
@@ -74,7 +74,7 @@ class SpielService:
         """
         if self.spiel is None:
             raise RuntimeError("Kein aktives Spiel.")
-        if farben is not None and isinstance(self.spiel.rater, RaterMensch):
+        if farben is not None:
             self.spiel.rater.farbe_hinzufuegen(farben)
         return self.spiel.spielzug_ausfuehren()
 
@@ -125,3 +125,8 @@ class SpielService:
     def get_geheimcode_hex(self) -> list[str]:
         geheimcode = self.spiel.brett.geheimcode.get_farbcode()
         return Farbe.enum_to_hex_farben(geheimcode)
+
+    def feedback_setzen(self, bewertung: Bewertung) -> None:
+        """Gibt die manuelle Bewertung an den Codierer weiter."""
+        if self.spiel is not None:
+            self.spiel.codierer.feedback_setzen(bewertung)

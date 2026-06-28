@@ -1,6 +1,8 @@
 # pylint: disable=invalid-name, missing-function-docstring, missing-module-docstring, missing-class-docstring
 from abc import ABC, abstractmethod
 
+from domain.spielbrett.Farbe import Farbe
+
 
 class RaterPort(ABC):
     @property
@@ -13,4 +15,11 @@ class RaterPort(ABC):
 
     @abstractmethod
     def raten(self):
+        pass
+
+    def farbe_hinzufuegen(self, farben: list[Farbe]) -> None:
+        """Optional: Setzt Farben für den nächsten Rateversuch.
+
+        Nur relevant für menschliche Rater. KI ignoriert dies.
+        """
         pass

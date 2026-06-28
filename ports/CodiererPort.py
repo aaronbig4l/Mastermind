@@ -5,6 +5,10 @@ from domain.spielbrett.Ratecode import Ratecode
 
 
 class CodiererPort(ABC):
+    @property
+    def ist_mensch(self) -> bool:
+        return False
+
     @abstractmethod
     def geheim_erstellen(self) -> Geheimcode:
         pass

@@ -1,6 +1,7 @@
 import threading
 from typing import Callable
 
+from application.exceptions.inkonsistente_bewertung_fehler import InkonsistenteBewertungFehler
 from domain.spielbrett.Bewertung import Bewertung
 from domain.spielbrett.Code import Code
 from domain.spielbrett.Geheimcode import Geheimcode
@@ -45,6 +46,12 @@ class CodiererMensch(CodiererPort):
             self._on_ratecode_erhalten(rat)
         self._feedback_event.clear()
         self._feedback_event.wait()
+        
+        korrekte = Bewertung.bewerten(rat.get_farbcode(), self._geheimcode.get_farbcode())
+        if (self._bewertung.anzahl_schwarz != korrekte.anzahl_schwarz
+                or self._bewertung.anzahl_weiss != korrekte.anzahl_weiss):
+            raise InkonsistenteBewertungFehler("Bewertung stimmt nicht mit Geheimcode überein.")
+
         return self._bewertung
 
     def feedback_setzen(self, bewertung: Bewertung) -> None:

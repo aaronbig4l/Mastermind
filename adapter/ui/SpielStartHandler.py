@@ -54,7 +54,7 @@ class SpielStartHandler:
         farben = Farbe.hex_to_enum_farben(geheimcode_hex)
         geheimcode = Geheimcode(farben, config.anzahl_positionen)
         spielmodus = self._modus_erstellen(modus_name, zeitlimit)
-        self._service.neues_spiel_codierer(spielmodus, config, geheimcode)
+        self._service.neues_spiel_codierer(spielmodus, config, geheimcode, on_ratecode_callback)
 
     def starte_zuschauer(self, modus_name: str, config: SpielConfig, zeitlimit: float = 0) -> None:
         """Startet ein Zuschauer-Spiel (KI vs KI).

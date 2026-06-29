@@ -16,7 +16,7 @@ from ports.SpielRepositoryPort import SpielRepositoryPort
 class SpielService:
     """Application Service: Orchestriert Spielerstellung und Spielzüge."""
 
-    def __init__(self, repository: SpielRepositoryPort):
+    def __init__(self, repository: SpielRepositoryPort | None = None):
         self._repository = repository
         self.spiel: Spiel | None = None
         self.zuschauer: Zuschauer | None = None
@@ -87,11 +87,6 @@ class SpielService:
         """Pausiert das aktuelle Spiel."""
         if self.spiel is not None:
             self.spiel.pausieren()
-
-    def spiel_fortsetzen(self) -> None:
-        """Setzt ein pausiertes Spiel fort."""
-        if self.spiel is not None:
-            self.spiel.fortsetzen()
 
     def spiel_abbrechen(self) -> None:
         """Bricht das aktuelle Spiel ab und räumt auf."""
@@ -164,6 +159,28 @@ class SpielService:
         self.spiel.spielzustand = SpielZustand.IMSPIEL
 
         return {"rolle": rolle, "modus": modus, "zeitlimit": zeitlimit, "brett": brett}
+
+    def spiel_speichern(self, rolle: str, modus: str, zeitlimit: float = 0) -> bool:
+        """Speichert den aktuellen Spielstand über das Repository.
+
+        Args:
+            rolle: Die Rolle des Spielers ("Rater" oder "Codierer").
+            modus: Der Spielmodus ("Standard", "Feedback", "Zeitlimit").
+            zeitlimit: Zeitlimit in Sekunden, 0 wenn keins.
+
+        Returns:
+            True wenn gespeichert wurde, False wenn kein aktives Spiel existiert.
+        """
+        if self.spiel is None:
+            return False
+
+        self._repository.speichern(
+            brett=self.spiel.brett,
+            rolle=rolle,
+            modus=modus,
+            zeitlimit=int(zeitlimit) if zeitlimit > 0 else None,
+        )
+        return True
 
     def _rollen_fuer_fortsetzen(self, rolle, config, brett):
         """Erstellt Rater und Codierer passend zur gespeicherten Rolle."""

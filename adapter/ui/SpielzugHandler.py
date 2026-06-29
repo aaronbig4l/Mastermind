@@ -115,7 +115,7 @@ class SpielzugHandler:
 
         threading.Thread(target=_zug_in_thread, daemon=True).start()
 
-    def _on_ratecode_erhalten(self, rat) -> None:
+    def on_ratecode_erhalten(self, rat) -> None:
         ratecode_hex = Farbe.enum_to_hex_farben(rat.get_farbcode())
         self._view.root.after(0, lambda: self._view.add_guess_to_board(ratecode_hex))
 

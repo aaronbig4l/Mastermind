@@ -5,7 +5,6 @@ from adapter.ui.TimerHandler import TimerHandler
 from adapter.ui.UIView import UIView
 from application.SpielConfig import SpielConfig
 from application.services.SpielService import SpielService
-from domain.spielbrett.Brett import Brett
 from domain.spielbrett.Farbe import Farbe
 
 
@@ -272,82 +271,48 @@ class UIController:
         )
 
     def _speichern_und_zurueck(self) -> None:
-        from adapter.repository.SpielRepository import SpielRepository
-        if not self._service.hat_aktives_spiel():
-            self.zeige_hauptmenue()
-            return
-
-        repository = SpielRepository()
-        repository.speichern(
-            brett=self._service.spiel.brett,
+        """Speichert das laufende Spiel und kehrt zum Hauptmenü zurück."""
+        self._service.spiel_speichern(
             rolle=self._aktuelle_rolle,
             modus=self._aktuelle_modus,
-            zeitlimit=int(self._zeitlimit) if self._zeitlimit > 0 else None,
+            zeitlimit=self._zeitlimit,
         )
-        print(f"💾 Spielstand gespeichert: {self._aktuelle_rolle} / {self._aktuelle_modus}")
         self.zeige_hauptmenue()
 
     def _zeige_spiel_fortsetzen(self) -> None:
-        from adapter.repository.SpielRepository import SpielRepository
-        from application.factories.RaterFactory import RaterFactory
-        from application.factories.CodiererFactory import CodiererFactory
-
-        repository = SpielRepository()
-        daten = repository.laden()
-
-        if not daten:
-            print("⚠️ Kein Spielstand gefunden.")
-            return
-
-        brett: Brett = daten["brett"]
-        rolle: str = daten["rolle"]
-        modus: str = daten["modus"]
-        einstellungen: dict = daten["einstellungen"]
-        zeitlimit = einstellungen.get("zeitlimit_sekunden", 0)
-
-        spielmodus = SpielStartHandler.SPIELMODI[modus](zeitlimit)
-
-        config = SpielConfig(
-            anzahl_positionen=brett.anzahl_positionen,
-            anzahl_farben=brett.anzahl_farben,
-            anzahl_versuche=brett.anzahl_versuche,
-            spielername=self._spielername,
-            ist_entfernt=False,
-            ip=None,
-            port=None,
-        )
-
-        if rolle == "Rater":
-            rater = RaterFactory.erstellen(config, ist_mensch=True)
-            codierer = CodiererFactory.erstellen(config, ist_mensch=False)
-        elif rolle == "Codierer":
-            rater = RaterFactory.erstellen(config, ist_mensch=False)
-            codierer = CodiererFactory.erstellen(
-                config, ist_mensch=True, geheimcode=brett.geheimcode
-            )
-        else:
-            print("⚠️ Zuschauer-Fortsetzen nicht unterstützt.")
-            return
-
+        """Lädt ein gespeichertes Spiel und zeigt das passende Spielfeld."""
         self._cleanup()
-        self._service.spiel_laden_und_fortsetzen(spielmodus, rater, codierer, brett)
+        daten = self._service.spiel_fortsetzen()
+
+        if daten is None:
+            return  # kein Spielstand – optional: Hinweis anzeigen
+
+        rolle = daten["rolle"]
+        modus = daten["modus"]
+        zeitlimit = daten["zeitlimit"]
+        brett = daten["brett"]
 
         if zeitlimit > 0:
             self._zeitlimit = zeitlimit
 
         if rolle == "Rater":
-            self._zeige_spielfeld_rater(modus)
-            self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
-            if zeitlimit > 0:
-                self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
-
+            self._fortsetzen_als_rater(modus, brett, zeitlimit)
         elif rolle == "Codierer":
-            self._geheimcode = Farbe.enum_to_hex_farben(brett.geheimcode.get_farbcode())
-            self._zeige_spielfeld_codierer(modus)
-            self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
-            self._spielzug_handler.ki_spielzug_schleife()
-            if zeitlimit > 0:
-                self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+            self._fortsetzen_als_codierer(modus, brett, zeitlimit)
+
+    def _fortsetzen_als_rater(self, modus, brett, zeitlimit) -> None:
+        self._zeige_spielfeld_rater(modus)
+        self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
+        if zeitlimit > 0:
+            self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+
+    def _fortsetzen_als_codierer(self, modus, brett, zeitlimit) -> None:
+        self._geheimcode = Farbe.enum_to_hex_farben(brett.geheimcode.get_farbcode())
+        self._zeige_spielfeld_codierer(modus)
+        self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
+        self._spielzug_handler.ki_spielzug_schleife()
+        if zeitlimit > 0:
+            self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
 
     # --- Anleitung Screen ---
 
@@ -430,7 +395,7 @@ class UIController:
         """Verarbeitet den gewählten Geheimcode und startet das Spiel."""
         self._geheimcode = code.copy()
         self._start_handler.starte_codierer(modus, self._get_config(), self._geheimcode, self._zeitlimit,
-                                            self._spielzug_handler.on_ratecode_erhalten, )
+                                            self._spielzug_handler.on_ratecode_erhalten)
         self._zeige_spielfeld_codierer(modus)
         self._spielzug_handler.ki_spielzug_schleife()
 

@@ -5,9 +5,6 @@ from domain.spielbrett.Farbe import Farbe
 
 
 class RaterPort(ABC):
-    @property
-    def ist_mensch(self) -> bool:
-        return False
 
     @abstractmethod
     def bewertung_setzen(self, bewertung):
@@ -22,4 +19,13 @@ class RaterPort(ABC):
 
         Nur relevant für menschliche Rater. KI ignoriert dies.
         """
+        pass
+
+    def farbe_entfernen(self):
+        """Entfernt die zuletzt hinzugefügte Farbe."""
+        pass
+
+
+    def zuruecksetzen(self):
+        """Setzt den aktuellen Rateversuch zurück."""
         pass

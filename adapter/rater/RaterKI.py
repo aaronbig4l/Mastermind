@@ -7,7 +7,6 @@ import numpy as np
 from domain.spielbrett.Ratecode import Ratecode
 from ports.RaterPort import RaterPort
 
-
 class RaterKI(RaterPort):
     """Entropie-basierte KI-Implementierung von RaterPort (numpy-optimiert)."""
 
@@ -28,45 +27,52 @@ class RaterKI(RaterPort):
 
         self._noch_moeglich = np.ones(len(alle_codes_tupel), dtype=bool)
         self._aktueller_rat_idx = None
-        self._letzte_bewertung = None
 
     def bewertung_setzen(self, bewertung):
-        """Speichert die Bewertung des letzten Zugs."""
-        self._letzte_bewertung = bewertung
+        """Verarbeitet die Bewertung des letzten Zugs und schränkt
+        die möglichen Codes ein."""
+        if self._aktueller_rat_idx is not None:
+            self._moegliche_codes_filtern(bewertung)
 
     def raten(self):
-        """Filtert nicht mehr mögliche Codes heraus und gibt
-        den besten nächsten Zug zurück."""
-        if self._letzte_bewertung is not None:
-            self._moegliche_codes_filtern()
+        """Gibt den besten nächsten Zug zurück."""
         idx = self._besten_rat_waehlen()
         self._aktueller_rat_idx = idx
         farbliste = self._int_zu_farbliste[idx]
         return Ratecode(farbliste, anzahl_positionen=self._code_laenge)
 
-    def _moegliche_codes_filtern(self):
-        """Entfernt Codes, die nicht zur letzten Bewertung passen."""
+    def _moegliche_codes_filtern(self, bewertung):
+        """Entfernt Codes, die nicht zur Bewertung passen.
+
+        Bei einer inkonsistenten Bewertung (Schummeln) bleibt der
+        bisherige Kandidatenpool unverändert – die KI rät dann auf
+        Basis der vorhandenen Information weiter.
+        """
         indices = np.where(self._noch_moeglich)[0]
         schwarz, weiss = self._bewertungen_batch(self._aktueller_rat_idx, indices)
 
         passt = (
-            (schwarz == self._letzte_bewertung.anzahl_schwarz)
-            & (weiss == self._letzte_bewertung.anzahl_weiss)
+                (schwarz == bewertung.anzahl_schwarz)
+                & (weiss == bewertung.anzahl_weiss)
         )
         neue_maske = np.zeros_like(self._noch_moeglich)
         neue_maske[indices[passt]] = True
-        self._noch_moeglich = neue_maske
+
+        if np.any(neue_maske):
+            self._noch_moeglich = neue_maske
 
     def _besten_rat_waehlen(self):
         """Wählt den Kandidaten mit der höchsten Entropie."""
         indices = np.where(self._noch_moeglich)[0]
 
+        if len(indices) == 0:
+            # Defensive: sollte durch das stille Verwerfen nie eintreten.
+            indices = np.arange(len(self._alle_codes_np))
+
         if len(indices) == len(self._alle_codes_np):
             return self._erster_versuch_idx()
-
         if len(indices) == 1:
             return indices[0]
-
         return self._max_entropie_rat(indices)
 
     def _erster_versuch_idx(self):

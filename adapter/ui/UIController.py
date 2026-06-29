@@ -1,3 +1,4 @@
+from adapter.repository.SpielRepository import SpielRepository
 from adapter.ui.SpielStartHandler import SpielStartHandler
 from adapter.ui.SpielzugHandler import SpielzugHandler
 from adapter.ui.TimerHandler import TimerHandler
@@ -25,7 +26,7 @@ class UIController:
         self.view = UIView()
 
         # Application Layer
-        self._service = SpielService()
+        self._service = SpielService(SpielRepository())
 
         # Handler (Adapter Layer)
         self._start_handler = SpielStartHandler(self._service)

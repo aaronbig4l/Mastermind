@@ -1,11 +1,8 @@
 from application.SpielConfig import SpielConfig
+from application.factories.SpielmodusFactory import SpielmodusFactory
 from application.services.SpielService import SpielService
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Geheimcode import Geheimcode
-from domain.spielmodus.NormalesSpiel import NormalesSpiel
-from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
-from domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
-
 
 class SpielStartHandler:
     """Koordiniert die Spielerstellung für alle Rollen und Modi.
@@ -15,11 +12,6 @@ class SpielStartHandler:
     zurück für Screen-Routing.
     """
 
-    SPIELMODI = {
-        "Standard": lambda _: NormalesSpiel(),
-        "Feedback": lambda _: VerzoegertesFeedbackSpiel(),
-        "Zeitlimit": lambda zeitlimit: ZeitlimitSpiel(zeitlimit),
-    }
 
     def __init__(self, service: SpielService):
         self._service = service
@@ -32,7 +24,7 @@ class SpielStartHandler:
             config: Spielkonfiguration.
             zeitlimit: Zeitlimit in Sekunden (nur bei Zeitlimit-Modus).
         """
-        spielmodus = self._modus_erstellen(modus_name, zeitlimit)
+        spielmodus = SpielmodusFactory.erstellen(modus_name, zeitlimit)
         self._service.neues_spiel_rater(spielmodus, config)
 
     def starte_codierer(
@@ -53,7 +45,7 @@ class SpielStartHandler:
         """
         farben = Farbe.hex_to_enum_farben(geheimcode_hex)
         geheimcode = Geheimcode(farben, config.anzahl_positionen)
-        spielmodus = self._modus_erstellen(modus_name, zeitlimit)
+        spielmodus = SpielmodusFactory.erstellen(modus_name, zeitlimit)
         self._service.neues_spiel_codierer(spielmodus, config, geheimcode, on_ratecode_callback)
 
     def starte_zuschauer(self, modus_name: str, config: SpielConfig, zeitlimit: float = 0) -> None:
@@ -64,18 +56,6 @@ class SpielStartHandler:
             config: Spielkonfiguration.
             zeitlimit: Zeitlimit in Sekunden (nur bei Zeitlimit-Modus).
         """
-        spielmodus = self._modus_erstellen(modus_name, zeitlimit)
+        spielmodus = SpielmodusFactory.erstellen(modus_name, zeitlimit)
         self._service.neues_spiel_zuschauer(spielmodus, config)
 
-    def _modus_erstellen(self, modus_name: str,
-                         zeitlimit: float) -> NormalesSpiel | VerzoegertesFeedbackSpiel | ZeitlimitSpiel:
-        """Erstellt den Spielmodus anhand des Namens.
-
-        Args:
-            modus_name: "Standard", "Feedback" oder "Zeitlimit".
-            zeitlimit: Zeitlimit in Sekunden.
-
-        Returns:
-            Die passende Spielmodus-Instanz.
-        """
-        return self.SPIELMODI[modus_name](zeitlimit)

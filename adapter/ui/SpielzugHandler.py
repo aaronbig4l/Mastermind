@@ -86,7 +86,36 @@ class SpielzugHandler:
 
         threading.Thread(target=_zug_in_thread, daemon=True).start()
 
-    def on_ratecode_erhalten(self, rat) -> None:
+    def zuschauer_spielzug_schleife(self) -> None:
+        print("zuschauer_spielzug_schleife() angefangen!")
+        if not self._service.hat_aktives_spiel():
+            return
+        if self._service.spiel.spielzustand != SpielZustand.IMSPIEL:
+            self._verarbeite_spielzustand(self._service.spiel.spielzustand)
+            return
+
+        def _zug_in_thread():
+            zustand = self._service.spielzug()
+
+            letzter = self._service.get_letzter_versuch()
+            if letzter is not None:
+                ratecode_hex = Farbe.enum_to_hex_farben(letzter.rate_code.get_farbcode())
+
+                def _zeige_und_weiter(z=zustand, b=letzter.bewertung, r=ratecode_hex):
+                    self._view.add_guess_to_board(r)
+                    self._zeige_feedback(b)
+                    if z == SpielZustand.IMSPIEL:
+                        self._view.root.after(1500, self.zuschauer_spielzug_schleife)
+                    else:
+                        self._view.root.after(1500, lambda: self._verarbeite_spielzustand(z))
+
+                self._view.root.after(0, _zeige_und_weiter)
+            else:
+                self._view.root.after(0, lambda: self._verarbeite_spielzustand(zustand))
+
+        threading.Thread(target=_zug_in_thread, daemon=True).start()
+
+    def _on_ratecode_erhalten(self, rat) -> None:
         ratecode_hex = Farbe.enum_to_hex_farben(rat.get_farbcode())
         self._view.root.after(0, lambda: self._view.add_guess_to_board(ratecode_hex))
 
@@ -130,3 +159,10 @@ class SpielzugHandler:
         """Setzt den Handler-State für ein neues Spiel zurück."""
         self.current_guess = []
         self._warte_auf_feedback = False
+
+    def board_wiederherstellen(self, rate_versuche: list) -> None:
+        """Stellt das Board aus gespeicherten Rateversuchen wieder her."""
+        for versuch in rate_versuche:
+            ratecode_hex = Farbe.enum_to_hex_farben(versuch.rate_code.get_farbcode())
+            self._view.add_guess_to_board(ratecode_hex)
+            self._zeige_feedback(versuch.bewertung)

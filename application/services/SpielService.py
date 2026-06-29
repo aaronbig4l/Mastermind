@@ -6,7 +6,7 @@ from application.factories.SpielFactory import SpielFactory
 from domain.Spiel import Spiel
 from domain.SpielZustand import SpielZustand
 from domain.Zuschauer import Zuschauer
-from domain.spielbrett.Bewertung import Bewertung
+from domain.spielbrett.Brett import Brett
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Geheimcode import Geheimcode
 from domain.spielmodus.Spielmodus import Spielmodus
@@ -129,7 +129,13 @@ class SpielService:
         geheimcode = self.spiel.brett.geheimcode.get_farbcode()
         return Farbe.enum_to_hex_farben(geheimcode)
 
-    def feedback_setzen(self, bewertung: Bewertung) -> None:
-        """Gibt die manuelle Bewertung an den Codierer weiter."""
-        if self.spiel is not None:
-            self.spiel.codierer.feedback_setzen(bewertung)
+    def spiel_laden_und_fortsetzen(
+            self,
+            spielmodus: Spielmodus,
+            rater,
+            codierer,
+            brett: Brett,
+    ) -> None:
+        """Setzt ein gespeichertes Spiel fort."""
+        self.spiel = SpielFactory.erstellen_aus_speicherstand(spielmodus, rater, codierer, brett)
+        self.spiel.spielzustand = SpielZustand.IMSPIEL

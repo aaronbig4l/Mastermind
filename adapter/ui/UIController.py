@@ -34,6 +34,7 @@ class UIController:
             service=self._service,
             on_gewonnen=self._zeige_win_screen,
             on_verloren=self._zeige_lose_screen,
+            on_geschummelt=self._zeige_schummel_screen
         )
         self._timer = TimerHandler(self.view)
 
@@ -211,6 +212,18 @@ class UIController:
             on_restart_click_callback=self._restart,
         )
 
+    def _zeige_schummel_screen(self) -> None:
+        """Zeigt den Geschummelt-Screen."""
+        self._timer.stop()
+        self.view.render_result_screen(
+            title="BUSTED!",
+            subtitle="Du hast geschummelt!\nWillst du nochmal spielen?",
+            color="#b91c1c",
+            geheimcode=self._service.get_geheimcode_hex(),
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_restart_click_callback=self._restart,
+        )
+
     def _zeige_confirm_screen(self) -> None:
         """Zeigt den Bestätigungsdialog zum Spiel verlassen."""
         self.view.render_confirm_screen(
@@ -285,13 +298,12 @@ class UIController:
 
     def _starte_zuschauer_standard(self):
         self._cleanup()
-        self._start_handler.starte_zuschauer("Standard",self._get_config())
+        self._start_handler.starte_zuschauer("Standard", self._get_config())
         self._zeige_spielfeld_zuschauer("Standard")
-
 
     def _starte_zuschauer_feedback(self):
         self._cleanup()
-        self._start_handler.starte_zuschauer("Feedback",self._get_config())
+        self._start_handler.starte_zuschauer("Feedback", self._get_config())
         self._zeige_spielfeld_zuschauer("Feedback")
 
     def _starte_zuschauer_zeitlimit(self, zeitlimit: float):
@@ -304,7 +316,8 @@ class UIController:
     def _geheimcode_bestaetigen(self, code: list[str], modus: str) -> None:
         """Verarbeitet den gewählten Geheimcode und startet das Spiel."""
         self._geheimcode = code.copy()
-        self._start_handler.starte_codierer(modus, self._get_config(), self._geheimcode, self._zeitlimit, self._spielzug_handler.on_ratecode_erhalten, )
+        self._start_handler.starte_codierer(modus, self._get_config(), self._geheimcode, self._zeitlimit,
+                                            self._spielzug_handler.on_ratecode_erhalten, )
         self._zeige_spielfeld_codierer(modus)
         self._spielzug_handler.ki_spielzug_schleife()
 

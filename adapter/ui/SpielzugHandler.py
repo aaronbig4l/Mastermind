@@ -11,11 +11,12 @@ from domain.spielbrett.Farbe import Farbe
 class SpielzugHandler:
 
     def __init__(self, view: UIView, service: SpielService,
-                 on_gewonnen: Callable, on_verloren: Callable):
+                 on_gewonnen: Callable, on_verloren: Callable, on_geschummelt: Callable):
         self._view = view
         self._service = service
         self._on_gewonnen = on_gewonnen
         self._on_verloren = on_verloren
+        self._on_geschummelt = on_geschummelt
         self.current_guess: list[str] = []
         self._warte_auf_feedback: bool = False
 
@@ -122,6 +123,8 @@ class SpielzugHandler:
             self._on_gewonnen()
         elif zustand == SpielZustand.VERLOREN:
             self._on_verloren()
+        elif zustand == SpielZustand.GESCHUMMELT:
+            self._on_geschummelt()
 
     def reset(self) -> None:
         """Setzt den Handler-State für ein neues Spiel zurück."""

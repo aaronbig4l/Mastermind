@@ -1,7 +1,6 @@
-from abc import ABC
-
 import requests
 
+from application.exceptions.netzwerk_verbindungs_fehler import NetzwerkVerbindungsFehler
 from domain.spielbrett.Bewertung import Bewertung
 from domain.spielbrett.Code import Code
 from ports.CodiererPort import CodiererPort
@@ -21,23 +20,29 @@ class EntfernterCodierer(CodiererPort):
         return None
 
     def vergleichen(self, ratecode: Code, geheimcode: Code) -> Bewertung:
-        daten = {
-            "gameid": self.game_id,
-            "gamerid": self.spieler_id,
-            "positions": self.anzahl_positionen,
-            "colors": self.anzahl_farben,
-            "value": ratecode.to_string()
-        }
-        response = requests.post(url=self.url, json=daten)
-        return Bewertung.from_string(response.json()["value"], response.json()["positions"])
+        try:
+            daten = {
+                "gameid": self.game_id,
+                "gamerid": self.spieler_id,
+                "positions": self.anzahl_positionen,
+                "colors": self.anzahl_farben,
+                "value": ratecode.to_string()
+            }
+            response = requests.post(url=self.url, json=daten)
+            return Bewertung.from_string(response.json()["value"])
+        except Exception as e:
+            raise NetzwerkVerbindungsFehler(f"Kommunikation mit Server fehlgeschlagen: {e}") from e
 
     def _spiel_init(self, positions: int):
-        daten = {
-            "gameid": 0,
-            "gamerid": self.spieler_id,
-            "positions": positions,
-            "colors": self.anzahl_farben,
-            "value": ""
-        }
-        response = requests.post(url=self.url, json=daten)
-        self.game_id = response.json()["gameid"]
+        try:
+            daten = {
+                "gameid": 0,
+                "gamerid": self.spieler_id,
+                "positions": positions,
+                "colors": self.anzahl_farben,
+                "value": ""
+            }
+            response = requests.post(url=self.url, json=daten)
+            self.game_id = response.json()["gameid"]
+        except Exception as e:
+            raise NetzwerkVerbindungsFehler(f"Spiel-Initialisierung fehlgeschlagen: {e}") from e

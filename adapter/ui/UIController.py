@@ -1,443 +1,364 @@
-from adapter.codierer.CodiererKI import CodiererKI
-from adapter.codierer.CodiererMensch import CodiererMensch
-from adapter.codierer.EntfernterCodierer import EntfernterCodierer
-from adapter.rater.RaterKI import RaterKI
-from adapter.rater.RaterMensch import RaterMensch
-from domain.Spiel import Spiel
-from domain.SpielZustand import SpielZustand
-from domain.Zuschauer import Zuschauer
-from domain.spielbrett.Brett import Brett
-from domain.spielbrett.Code import Code
-from domain.spielbrett.Farbe import Farbe
-from domain.spielbrett.Geheimcode import Geheimcode
-from domain.spielmodus.NormalesSpiel import NormalesSpiel
-from domain.spielmodus.Spielmodus import Spielmodus
-from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
-from domain.spielmodus.ZeitlimitSpiel import ZeitlimitSpiel
-from ports import RaterPort, CodiererPort
+from adapter.ui.SpielStartHandler import SpielStartHandler
+from adapter.ui.SpielzugHandler import SpielzugHandler
+from adapter.ui.TimerHandler import TimerHandler
 from adapter.ui.UIView import UIView
+from application.SpielConfig import SpielConfig
+from application.services.SpielService import SpielService
 
 
-# TODO - Doc schreiben
 class UIController:
+    """Adapter: Reines Screen-Routing und Event-Binding.
+
+    Zuständigkeiten:
+    - Screen-Routing (welcher Bildschirm wird wann angezeigt)
+    - UI-Events an die passenden Handler delegieren
+    - Spielkonfiguration aus UI-Eingaben zusammenstellen
+
+    Nicht zuständig für:
+    - Spiellogik → SpielService
+    - Spielerstellung → SpielStartHandler
+    - Spielzug-Verarbeitung → SpielzugHandler
+    - Timer-Verwaltung → TimerHandler
+    """
+
     def __init__(self):
-        self.ist_entfernt = False
-        self.port = None
-        self.ip = None
         self.view = UIView()
-        self.rater: RaterPort | None = None
-        self.codierer: CodiererPort | None = None
-        self.spiel: Spiel | None = None
-        self.ist_ki_gegen_ki: bool = False
-        self.zuschauer: Zuschauer | None = None
-        self.current_guess = []
-        self.geheimcode = []
-        self.zeitlimit = 0
-        self.remaining_time = 0
-        self.anzahl_positionen = 5 # default
-        self.anzahl_farben = 8 # default
-        self.spielername = "Spieler" # default
-        self.anzahl_versuche = 10 #default
-        self.is_multiplayer = False
-        self.timer_after_id = None
 
+        # Application Layer
+        self._service = SpielService()
 
-    def netzwerk_konfiguration(self, ip: str, port: int):
-        self.ip = ip
-        self.port = port
-        self.ist_entfernt = True # TODO kann man vllt besser machen und das Flag woanders platzieren
+        # Handler (Adapter Layer)
+        self._start_handler = SpielStartHandler(self._service)
+        self._spielzug_handler = SpielzugHandler(
+            view=self.view,
+            service=self._service,
+            on_gewonnen=self._zeige_win_screen,
+            on_verloren=self._zeige_lose_screen,
+            on_geschummelt=self._zeige_schummel_screen
+        )
+        self._timer = TimerHandler(self.view)
 
-    # Spielkonfiguration: einstellbarer Spielername, Anzahl der Farben 1 bis 8, Anzahl der Positionen vom Rate code 1 bis 9
-    def spielparameter_konfiguration(self, name: str, positionen: int, farben: int):
-        self.spielername = name
-        self.anzahl_farben = farben
-        self.anzahl_positionen = positionen
+        # Spielkonfiguration (UI-seitig)
+        self._anzahl_positionen: int = 5
+        self._anzahl_farben: int = 8
+        self._spielername: str = "Spieler"
+        self._anzahl_versuche: int = 10
+        self._zeitlimit: float = 0
 
-    # Brett initialisieren
-    def _init_brett(self) -> Brett:
-        return Brett(self.anzahl_positionen, self.anzahl_farben, self.anzahl_versuche)  # TODO - UI Anzahl Positionen, UI Anzahl Farben
+        # Netzwerk
+        self._ist_entfernt: bool = False
+        self._ip: str | None = None
+        self._port: int | None = None
 
-    # holt sich die eingestellte Verzögerung vom User Input und übergibt sie an den Zuschauer
-    def _rater_verzoegerung_ki_gegen_ki(self, verzoegerung_sekunden: float):
-        if self.zuschauer is not None:
-            self.zuschauer.verzoegerung_setzen(verzoegerung_sekunden)
+        # UI-State
+        self._geheimcode: list[str] = []
+        self._is_multiplayer: bool = False
 
-    # legt den ALgorithmus für den Zuschauer-Modus fest: Rater und Codierer sind beide der Computer
-    def _ki_gegen_ki(self):
-        self.rater = RaterKI(Farbe, self.anzahl_positionen)
-        if self.ist_entfernt:
-            self.codierer = EntfernterCodierer(self.ip, self.port, self.anzahl_farben, self.spielername, self.anzahl_positionen) # TODO IP und PORT von User Input holen
-        else:
-            self.codierer = CodiererKI(self.anzahl_positionen)
-        self.ist_ki_gegen_ki = True
+    # --- Konfiguration ---
 
-    # legt den ALgorithmus für den Rater gegen KI fest: Rater ist Mensch und Codierer ist der Computer
-    def _rater_gegen_ki(self):
-        self.rater = RaterMensch()
-        if self.ist_entfernt:
-            self.codierer = EntfernterCodierer(self.ip, self.port,
-                                                 self.anzahl_farben, self.spielername, self.anzahl_positionen)  # TODO IP und PORT von User Input holen
-        else:
-            self.codierer = CodiererKI(self.anzahl_positionen)
+    def _get_config(self) -> SpielConfig:
+        """Erstellt eine SpielConfig aus den aktuellen UI-Einstellungen."""
+        return SpielConfig(
+            anzahl_positionen=self._anzahl_positionen,
+            anzahl_farben=self._anzahl_farben,
+            anzahl_versuche=self._anzahl_versuche,
+            spielername=self._spielername,
+            ist_entfernt=self._ist_entfernt,
+            ip=self._ip,
+            port=self._port,
+        )
 
-    # legt den ALgorithmus für den Codierer gegen KI fest: Rater ist der Computer und Codierer ist Mensch
-    def _codierer_gegen_ki(self):
-        self.rater = RaterKI(Farbe, self.anzahl_positionen)
-        if self.ist_entfernt:
-            self.codierer = EntfernterCodierer(self.ip, self.port,
-                                                 self.anzahl_farben, self.spielername)  # TODO IP und PORT von User Input holen
-        else:
-            self.codierer = CodiererMensch(self.anzahl_positionen)
+    def _netzwerk_konfiguration(self, ip: str, port: int) -> None:
+        """Setzt die Netzwerkkonfiguration für Remote-Spiele."""
+        self._ip = ip
+        self._port = port
+        self._ist_entfernt = True
 
-    # falls beide Rollen vom Computer übernommen werden, wird zusätzlich ein Zuschauer angemeldet
-    def _zuschauer_anmelden(self, spiel: Spiel):
-        if self.ist_ki_gegen_ki:
-            self.zuschauer = spiel.zuschauer_anmelden(Zuschauer())
-
-    # startet ein Standard Spiel, entweder normal, Zeitlimit oder Verzögert
-    def _spiel_starten(self, spielmodus: Spielmodus):
-        print("test")
-        if self.rater is None or self.codierer is None:
-            raise Exception("Rater und Codierer müssen erst ausgewählt werden.")
-
-        spiel = Spiel(spielmodus, SpielZustand.HAUPTMENU, self.rater, self.codierer, self._init_brett())
-        self.spiel = spiel
-        spiel.starten()
-        self._zuschauer_anmelden(spiel)
-
-        # neues Spiel resetet alte Einstellungen, damit bei neuem Spiel wieder neu entschieden werden kann
-        self.ist_entfernt = False
-
-    # user bestaetigt seinen spielzug → spielzug
-    def _spielzug_bestaetigen(self):
-        if self.spiel is None:
-            raise Exception("Kein Spiel vorhanden.")
-
-        if len(self.current_guess) != self.anzahl_positionen:
-            return
-
-        self.view.add_guess_to_board(self.current_guess)
-
-        self.spiel.spielzug_ausfuehren()
-
-        self.current_guess = []
-        self.view.clear_active_slots()
-        self.view.set_confirm_button_enabled(False)
-
-    # UI RENDER SCREENS:
+    # --- Screen-Routing: Hauptmenü ---
 
     def zeige_hauptmenue(self) -> None:
+        """Zeigt das Hauptmenü an."""
         self.view.render_hauptmenue(
-            on_rater_click_callback=self.zeige_modus_auswahl_rater,
-            on_codierer_click_callback=self.zeige_modus_auswahl_codierer,
-            on_zuschauer_click_callback=self.zeige_modus_auswahl_zuschauer,
-            on_spiel_forsetzen_click_callback=self.zeige_spiel_vorsetzen,
-            on_toggle_mode_callback=self.toggle_game_mode,
-
-            on_create_game_callback=self.zeige_create_game_screen,
-            on_join_game_callback=self.zeige_join_game_screen,
-
-            is_multiplayer=self.is_multiplayer
+            on_rater_click_callback=self._zeige_modus_auswahl_rater,
+            on_codierer_click_callback=self._zeige_modus_auswahl_codierer,
+            on_zuschauer_click_callback=self._zeige_modus_auswahl_zuschauer,
+            on_spiel_forsetzen_click_callback=self._zeige_spiel_fortsetzen,
+            on_toggle_mode_callback=self._toggle_game_mode,
+            on_anleitung_click_callback=self._zeige_anleitung_screen,
+            on_create_game_callback=self._zeige_create_game_screen,
+            on_join_game_callback=self._zeige_join_game_screen,
+            is_multiplayer=self._is_multiplayer,
         )
 
-    def toggle_game_mode(self) -> None:
-        self.is_multiplayer = not self.is_multiplayer
+    # --- Screen-Routing: Modusauswahl ---
 
-        if self.is_multiplayer:
-            self.ist_entfernt = True
-        else:
-            self.ist_entfernt = False
-        self.zeige_hauptmenue()
-
-    # MODUS Screens
-
-    def zeige_modus_auswahl_rater(self) -> None:
+    def _zeige_modus_auswahl_rater(self) -> None:
+        """Zeigt die Modusauswahl für den Rater an."""
         self.view.render_modus_auswahl_rater(
             on_back_click_callback=self.zeige_hauptmenue,
-            on_standard_modus_click_callback=self.starte_rater_standard,
-            on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_rater,
-            on_feedback_modus_click_callback=self.starte_rater_feedback,
+            on_standard_modus_click_callback=self._starte_rater_standard,
+            on_zeitlimit_modus_click_callback=self._zeige_zeitlimit_screen_rater,
+            on_feedback_modus_click_callback=self._starte_rater_feedback,
         )
 
-    def zeige_modus_auswahl_codierer(self) -> None:
+    def _zeige_modus_auswahl_codierer(self) -> None:
+        """Zeigt die Modusauswahl für den Codierer an."""
         self.view.render_modus_auswahl_codierer(
             on_back_click_callback=self.zeige_hauptmenue,
-            on_standard_modus_click_callback=self.starte_codierer_standard,
-            on_zeitlimit_modus_click_callback=self.zeige_zeitlimit_screen_codierer,
-            on_feedback_modus_click_callback=self.starte_codierer_feedback
+            on_standard_modus_click_callback=self._starte_codierer_standard,
+            on_zeitlimit_modus_click_callback=self._zeige_zeitlimit_screen_codierer,
+            on_feedback_modus_click_callback=self._starte_codierer_feedback,
         )
 
-    def zeige_modus_auswahl_zuschauer(self) -> None:
+    def _zeige_modus_auswahl_zuschauer(self) -> None:
+        """Zeigt die Modusauswahl für den Zuschauer an."""
         self.view.render_modus_auswahl_zuschauer(
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_standard_modus_click_callback=self._starte_zuschauer_standard,
+            on_zeitlimit_modus_click_callback=self._zeige_zeitlimit_screen_zuschauer,
+            on_feedback_modus_click_callback=self._starte_zuschauer_feedback,
+        )
+
+    # --- Screen-Routing: Zeitlimit ---
+
+    def _zeige_zeitlimit_screen_rater(self) -> None:
+        """Zeigt den Zeitlimit-Screen für Rater."""
+        self.view.render_zeitlimit_screen(
+            rolle_text="Rater",
+            on_back_click_callback=self._zeige_modus_auswahl_rater,
+            on_spielen_click_callback=self._starte_rater_zeitlimit,
+        )
+
+    def _zeige_zeitlimit_screen_codierer(self) -> None:
+        """Zeigt den Zeitlimit-Screen für Codierer."""
+        self.view.render_zeitlimit_screen(
+            rolle_text="Codierer",
+            on_back_click_callback=self._zeige_modus_auswahl_codierer,
+            on_spielen_click_callback=self._starte_codierer_zeitlimit,
+        )
+
+    def _zeige_zeitlimit_screen_zuschauer(self) -> None:
+        self.view.render_zeitlimit_screen(
+            rolle_text="Zuschauer",
+            on_back_click_callback=self._zeige_modus_auswahl_zuschauer,
+            on_spielen_click_callback=self._starte_zuschauer_zeitlimit,
+        )
+
+    # --- Screen-Routing: Spielfeld ---
+
+    def _zeige_spielfeld_rater(self, modus: str) -> None:
+        """Zeigt das Spielfeld für den Rater-Modus."""
+        self._spielzug_handler.reset()
+        self.view.render_spielfeld_rater(
+            modus=modus,
+            on_back_zum_menu_click_callback=self._zeige_confirm_screen,
+            on_color_click_callback=lambda c: self._spielzug_handler.farbe_gewaehlt(c, self._anzahl_positionen),
+            on_confirm_click_callback=lambda: self._spielzug_handler.spielzug_bestaetigen(self._anzahl_positionen),
+            on_delete_click_callback=self._spielzug_handler.letzte_farbe_loeschen,
+            initial_time=self._timer.remaining_time if modus == "Zeitlimit" else None,
+        )
+
+    def _zeige_spielfeld_codierer(self, modus: str) -> None:
+        """Zeigt das Spielfeld für den Codierer-Modus."""
+        self.view.render_spielfeld_codierer(
+            modus=modus,
+            geheimcode=self._geheimcode,
+            on_back_zum_menu_click_callback=self._zeige_confirm_screen,
+            on_confirm_click_callback=self._bewertung_bestaetigen
+        )
+
+    def _zeige_spielfeld_zuschauer(self, modus):
+        """Zeigt das Spielfeld für den Zuschauer-Modus."""
+        self.view.render_spielfeld_zuschauer(
+            modus=modus,
+            geheimcode=self._service.get_geheimcode_hex(),
+            on_back_zum_menu_click_callback=self._zeige_confirm_screen,
+        )
+
+    def _bewertung_bestaetigen(self) -> None:
+        self._spielzug_handler.feedback_bestaetigen()
+
+    def _zeige_geheimcode_setting_screen(self, modus: str) -> None:
+        """Zeigt den Screen zur Geheimcode-Eingabe."""
+        self.view.render_set_geheimcode_screen(
+            modus=modus,
+            on_back_click_callback=self._zeige_modus_auswahl_codierer,
+            on_ok_click_callback=lambda code: self._geheimcode_bestaetigen(code, modus),
+        )
+
+    # --- Screen-Routing: Ergebnis ---
+
+    def _zeige_win_screen(self) -> None:
+        """Zeigt den Gewonnen-Screen."""
+        self._timer.stop()
+        self.view.render_result_screen(
+            title="YOU WIN!",
+            subtitle="Gut gemacht!\nDu hast den Code geknackt.",
+            color="#2dbf13",
+            geheimcode=self._service.get_geheimcode_hex(),
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_restart_click_callback=self._restart,
+        )
+
+    def _zeige_lose_screen(self) -> None:
+        """Zeigt den Verloren-Screen."""
+        self._timer.stop()
+        self.view.render_result_screen(
+            title="YOU LOSE!",
+            subtitle="Verloren!\nWillst du nochmal spielen?",
+            color="#b91c1c",
+            geheimcode=self._service.get_geheimcode_hex(),
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_restart_click_callback=self._restart,
+        )
+
+    def _zeige_schummel_screen(self) -> None:
+        """Zeigt den Geschummelt-Screen."""
+        self._timer.stop()
+        self.view.render_result_screen(
+            title="BUSTED!",
+            subtitle="Du hast geschummelt!\nWillst du nochmal spielen?",
+            color="#b91c1c",
+            geheimcode=self._service.get_geheimcode_hex(),
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_restart_click_callback=self._restart,
+        )
+
+    def _zeige_confirm_screen(self) -> None:
+        """Zeigt den Bestätigungsdialog zum Spiel verlassen."""
+        self.view.render_confirm_screen(
+            on_nein_click_callback=lambda: None,
+            on_ja_click_callback=self.zeige_hauptmenue,
+        )
+
+    def _zeige_spiel_fortsetzen(self) -> None:
+        """Zeigt den Screen zum Fortsetzen eines Spiels."""
+        pass  # TODO: SpielRepositoryPort implementieren
+
+    # --- Screen-Routing: Multiplayer ---
+
+    def _zeige_create_game_screen(self) -> None:
+        """Zeigt den Screen zum Erstellen eines Multiplayer-Spiels."""
+        self.view.render_multiplayer_create_screen(
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_create_click_callback=self._create_game,
+        )
+
+    def _zeige_join_game_screen(self) -> None:
+        """Zeigt den Screen zum Beitreten eines Multiplayer-Spiels."""
+        self.view.render_multiplayer_join_screen(
+            on_back_click_callback=self.zeige_hauptmenue,
+            on_join_click_callback=self._join_game,
+        )
+
+    # --- Anleitung Screen ---
+
+    def _zeige_anleitung_screen(self) -> None:
+        self.view.render_anleitung_screen(
             on_back_click_callback=self.zeige_hauptmenue
         )
 
-    # Zeitlimit Screens
+    # --- Spielstart (delegiert an Handler) ---
 
-    def zeige_zeitlimit_screen_rater(self) -> None:
-        self.view.render_zeitlimit_screen(
-            rolle_text="Rater",
-            on_back_click_callback=self.zeige_modus_auswahl_rater,
-            on_spielen_click_callback=self.starte_rater_zeitlimit
-        )
+    def _starte_rater_standard(self) -> None:
+        """Startet ein Standardspiel als Rater."""
+        self._cleanup()
+        self._start_handler.starte_rater("Standard", self._get_config())
+        self._zeige_spielfeld_rater("Standard")
 
-    def zeige_zeitlimit_screen_codierer(self) -> None:
-        self.view.render_zeitlimit_screen(
-            rolle_text="Codierer",
-            on_back_click_callback=self.zeige_modus_auswahl_codierer,
-            on_spielen_click_callback=self.starte_codierer_zeitlimit
-        )
+    def _starte_rater_feedback(self) -> None:
+        """Startet ein Feedbackspiel als Rater."""
+        self._cleanup()
+        self._start_handler.starte_rater("Feedback", self._get_config())
+        self._zeige_spielfeld_rater("Feedback")
 
-    # SPIEL Vorsetzen Screen
+    def _starte_rater_zeitlimit(self, zeitlimit: float) -> None:
+        """Startet ein Zeitlimitspiel als Rater."""
+        self._cleanup()
+        self._zeitlimit = zeitlimit
+        self._start_handler.starte_rater("Zeitlimit", self._get_config(), zeitlimit)
+        self._zeige_spielfeld_rater("Zeitlimit")
+        self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
 
-    def zeige_spiel_vorsetzen(self) -> None:
-        pass
+    def _starte_codierer_standard(self) -> None:
+        """Öffnet den Geheimcode-Screen für Standardspiel als Codierer."""
+        self._cleanup()
+        self._zeige_geheimcode_setting_screen(modus="Standard")
 
-    # SPIELFELD Screens
+    def _starte_codierer_feedback(self) -> None:
+        """Öffnet den Geheimcode-Screen für Feedbackspiel als Codierer."""
+        self._cleanup()
+        self._zeige_geheimcode_setting_screen(modus="Feedback")
 
-    def zeige_spielfeld_rater(self, modus: str) -> None:
-        self.current_guess = []
+    def _starte_codierer_zeitlimit(self, zeitlimit: float) -> None:
+        """Öffnet den Geheimcode-Screen für Zeitlimitspiel als Codierer."""
+        self._cleanup()
+        self._zeitlimit = zeitlimit
+        self._zeige_geheimcode_setting_screen(modus="Zeitlimit")
 
-        self.view.render_spielfeld_rater(
-            modus=modus,
-            on_back_zum_menu_click_callback=self.zeige_confirm_screen,
-            on_color_click_callback=self.farbe_gewaehlt,
-            on_confirm_click_callback=self._spielzug_bestaetigen,
-            initial_time=self.remaining_time if modus == "Zeitlimit" else None
-        )
+    def _starte_zuschauer_standard(self):
+        self._cleanup()
+        self._start_handler.starte_zuschauer("Standard", self._get_config())
+        self._zeige_spielfeld_zuschauer("Standard")
 
-    def zeige_spielfeld_codierer(self, modus: str) -> None:
-        self.view.render_spielfeld_codierer(
-            modus=modus,
-            geheimcode=self.geheimcode,
-            on_back_zum_menu_click_callback=self.zeige_confirm_screen,
-            on_confirm_click_callback=self._feedback_bestaetigen,
-        )
+    def _starte_zuschauer_feedback(self):
+        self._cleanup()
+        self._start_handler.starte_zuschauer("Feedback", self._get_config())
+        self._zeige_spielfeld_zuschauer("Feedback")
 
-    # Code Setting Screen
-    def zeige_geheimcode_setting_screen(self, modus: str) -> None:
-        self.view.render_set_geheimcode_screen(
-            modus=modus,
-            on_back_click_callback=self.zeige_modus_auswahl_codierer,
-            on_ok_click_callback=lambda code: self.geheimcode_bestaetigen(code, modus)
-        )
+    def _starte_zuschauer_zeitlimit(self, zeitlimit: float):
+        self._cleanup()
+        self._zeitlimit = zeitlimit
+        self._start_handler.starte_zuschauer("Zeitlimit", self._get_config(), zeitlimit)
+        self._zeige_spielfeld_zuschauer("Zeitlimit")
+        self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
 
-    def zeige_spielfeld_zuschauer(self) -> None:
-        pass
+    def _geheimcode_bestaetigen(self, code: list[str], modus: str) -> None:
+        """Verarbeitet den gewählten Geheimcode und startet das Spiel."""
+        self._geheimcode = code.copy()
+        self._start_handler.starte_codierer(modus, self._get_config(), self._geheimcode, self._zeitlimit,
+                                            self._spielzug_handler.on_ratecode_erhalten, )
+        self._zeige_spielfeld_codierer(modus)
+        self._spielzug_handler.ki_spielzug_schleife()
 
-    # Bestätigen Menü Screen
-    def zeige_confirm_screen(self) -> None:
-        self.view.render_confirm_screen(
-            on_nein_click_callback=lambda: None,
-            on_ja_click_callback=self.zeige_hauptmenue
-        )
+    # --- Multiplayer Events ---
 
-    def zeige_win_screen(self) -> None:
-        self._timer_stop()
-
-        self.view.render_result_screen(
-            title="YOU WIN!",
-            subtitle="Gut gemacht!\n Du hast den Code geknackt.",
-            color="#2dbf13",
-            on_back_click_callback=self.zeige_hauptmenue,
-            on_restart_click_callback=self._restart_current_mode
-        )
-
-    def zeige_lose_screen(self) -> None:
-        self._timer_stop()
-
-        self.view.render_result_screen(
-            title="YOU LOSE!",
-            subtitle="Verloren!\n Willst du nochmal spielen?",
-            color="#b91c1c",
-            on_back_click_callback=self.zeige_hauptmenue,
-            on_restart_click_callback=self._restart_current_mode
-        )
-
-    def _restart_current_mode(self):
-        self._cleanup_neues_spiel()
+    def _toggle_game_mode(self) -> None:
+        """Wechselt zwischen Singleplayer und Multiplayer."""
+        self._is_multiplayer = not self._is_multiplayer
+        self._ist_entfernt = self._is_multiplayer
         self.zeige_hauptmenue()
 
-    # MULTIPLAYER SCREENS
+    def _create_game(self, spielername: str, port: str) -> None:
+        """Erstellt ein Multiplayer-Spiel als Host."""
+        self._spielername = spielername
+        self._netzwerk_konfiguration("localhost", int(port))
+        self._zeige_modus_auswahl_rater()
 
-    def zeige_create_game_screen(self):
-        self.view.render_multiplayer_create_screen(
-            on_back_click_callback=self.zeige_hauptmenue,
-            on_create_click_callback=self.create_game
-        )
+    def _join_game(self, spielername: str, ip: str, port: str) -> None:
+        """Tritt einem Multiplayer-Spiel bei."""
+        self._spielername = spielername
+        self._netzwerk_konfiguration(ip, int(port))
+        self._zeige_modus_auswahl_rater()
 
-    def zeige_join_game_screen(self):
-        self.view.render_multiplayer_join_screen(
-            on_back_click_callback=self.zeige_hauptmenue,
-            on_join_click_callback=self.join_game
-        )
+    # --- Cleanup ---
 
-    def create_game(self, spielername, port):
-        self.spielername = spielername
-        self.netzwerk_konfiguration(
-            "localhost",
-            int(port)
-        )
+    def _cleanup(self) -> None:
+        """Räumt den State für ein neues Spiel auf."""
+        self._timer.reset()
+        self._service.spiel_abbrechen()
+        self._spielzug_handler.reset()
+        self._geheimcode = []
+        self._zeitlimit = 0
 
-        self.zeige_modus_auswahl_rater()
+    def _restart(self) -> None:
+        """Startet über das Hauptmenü neu."""
+        self._cleanup()
+        self.zeige_hauptmenue()
 
-    def join_game(self, spielername, ip, port):
-        self.spielername = spielername
+    # --- App starten ---
 
-        self.netzwerk_konfiguration(
-            ip,
-            int(port)
-        )
-
-        self.zeige_modus_auswahl_rater()
-
-
-    # Functions for game starting - RATER:
-
-    def starte_rater_standard(self):
-        self._cleanup_neues_spiel()
-        self._rater_gegen_ki()
-        self._spiel_starten(NormalesSpiel())
-        self.zeige_spielfeld_rater("Standard")
-
-    def starte_rater_feedback(self):
-        self._cleanup_neues_spiel()
-        self._rater_gegen_ki()
-        self._spiel_starten(VerzoegertesFeedbackSpiel())
-        self.zeige_spielfeld_rater("Feedback")
-
-    def starte_rater_zeitlimit(self, zeitlimit: float):
-        self._cleanup_neues_spiel()
-
-        self.zeitlimit = zeitlimit
-        self.remaining_time = int(zeitlimit)
-
-        self._rater_gegen_ki()
-        self._spiel_starten(ZeitlimitSpiel(zeitlimit))
-        self.zeige_spielfeld_rater("Zeitlimit")
-        self.start_timer_tick()
-
-    # Functions for game starting - Codierer:
-
-    def starte_codierer_standard(self):
-        self._cleanup_neues_spiel()
-        self.zeige_geheimcode_setting_screen(modus="Standard")
-
-    def starte_codierer_feedback(self):
-        self._cleanup_neues_spiel()
-        self.zeige_geheimcode_setting_screen(modus="Feedback")
-
-    def starte_codierer_zeitlimit(self, zeitlimit: float):
-        self._cleanup_neues_spiel()
-        self.zeitlimit = zeitlimit
-        self.remaining_time = int(zeitlimit)
-        self.zeige_geheimcode_setting_screen(modus="Zeitlimit")
-
-    # Help Functions for UI
-
-    def geheimcode_bestaetigen(self, code, modus):
-        self.geheimcode = code.copy()
-        farben = self.hex_to_enum_farben(self.geheimcode)
-
-        self._codierer_gegen_ki()
-
-        if isinstance(self.codierer, CodiererMensch):
-            self.codierer.manueller_geheimcode = Geheimcode(farben, self.anzahl_positionen)
-
-        if modus == "Standard":
-            self._spiel_starten(NormalesSpiel())
-        elif modus == "Feedback":
-            self._spiel_starten(VerzoegertesFeedbackSpiel())
-        elif modus == "Zeitlimit":
-            self._spiel_starten(ZeitlimitSpiel(self.zeitlimit))
-
-        self.zeige_spielfeld_codierer(modus)
-
-    def farbe_gewaehlt(self, color: str):
-
-        if len(self.current_guess) >= 5:
-            return
-
-        self.current_guess.append(color)
-
-        self.view.update_active_slot(
-            index=len(self.current_guess) - 1,
-            color=color
-        )
-
-        if len(self.current_guess) == 5:
-            self.view.set_confirm_button_enabled(True)
-
-    @staticmethod
-    def hex_to_enum_farben(hex_codes) -> list[Farbe]:
-        hex_to_enum_map = {
-            "#ef4444": Farbe.ROT,
-            "#22c55e": Farbe.GRUEN,
-            "#eab308": Farbe.GELB,
-            "#3b82f6": Farbe.BLAU,
-            "#f97316": Farbe.ORANGE,
-            "#78350f": Farbe.BRAUN,
-            "#ffffff": Farbe.WEISS,
-            "#000000": Farbe.SCHWARZ
-        }
-
-        return [hex_to_enum_map[hex_code] for hex_code in hex_codes]
-
-    def start_timer_tick(self):
-        if not self.spiel:
-            return
-
-        def tick():
-            if self.remaining_time > 0:
-                self.remaining_time -= 1
-
-                self.view.update_timer(self.remaining_time)
-
-                if hasattr(self.view, "lbl_timer"):
-                    if self.remaining_time <= 10:
-                        self.view.lbl_timer.config(fg="#ef4444")
-                    elif self.remaining_time <= 15:
-                        self.view.lbl_timer.config(fg="#f59e0b")
-                    else:
-                        self.view.lbl_timer.config(fg="#ffffff")
-
-                self.timer_after_id = self.view.root.after(1000, tick)
-            else:
-                self.timer_after_id = None
-                self.zeige_lose_screen() # IF KI LOSES ZEIT IT SHOWS THE SAME LOSE SCREEN! need fix after.
-                self.spiel.spiel_beenden()
-
-        tick()
-
-    def _timer_stop(self):
-        if self.timer_after_id is not None:
-            self.view.root.after_cancel(self.timer_after_id)
-            self.timer_after_id = None
-
-    def _cleanup_neues_spiel(self):
-        self._timer_stop()
-
-        self.spiel = None
-        self.rater = None
-        self.codierer = None
-        self.zuschauer = None
-
-        self.ist_ki_gegen_ki = False
-        self.current_guess = []
-        self.geheimcode = []
-
-        self.zeitlimit = 0
-        self.remaining_time = 0
-
-    def _feedback_bestaetigen(self):
-        if self.spiel is None:
-            return
-
-        self.view.current_feedback_pin = 0
-        self.view.current_feedback_row += 1
-
-        if hasattr(self.view, "btn_feedback_confirm") and self.view.btn_feedback_confirm:
-            self.view.btn_feedback_confirm.config(state="disabled")
-
-        print(self.view.current_feedback_pin, self.view.current_feedback_row)
-        self.spiel.spielzug_ausfuehren()
+    def starten(self) -> None:
+        """Startet die Applikation."""
+        self.zeige_hauptmenue()
+        self.view.root.mainloop()

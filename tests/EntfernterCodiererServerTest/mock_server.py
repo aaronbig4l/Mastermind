@@ -11,7 +11,7 @@ def move():
         "gamerid": daten["gamerid"],
         "positions": daten["positions"],
         "colors": daten["colors"],
-        "value": "8,8,8"
+        "value": "888"
     })
 
 if __name__ == '__main__':

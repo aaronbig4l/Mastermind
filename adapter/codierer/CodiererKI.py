@@ -41,4 +41,5 @@ class CodiererKI(CodiererPort):
                         geheim_temp[idx2] = None
                         break
 
-        return Bewertung(bewertung, self.anzahl_positionen)
+        print("ROHBEWERTUNG:", bewertung)
+        return Bewertung(bewertung)

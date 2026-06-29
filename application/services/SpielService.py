@@ -1,0 +1,135 @@
+from adapter.rater.RaterMensch import RaterMensch
+from application.SpielConfig import SpielConfig
+from application.factories.CodiererFactory import CodiererFactory
+from application.factories.RaterFactory import RaterFactory
+from application.factories.SpielFactory import SpielFactory
+from domain.Spiel import Spiel
+from domain.SpielZustand import SpielZustand
+from domain.Zuschauer import Zuschauer
+from domain.spielbrett.Bewertung import Bewertung
+from domain.spielbrett.Farbe import Farbe
+from domain.spielbrett.Geheimcode import Geheimcode
+from domain.spielmodus.Spielmodus import Spielmodus
+
+
+class SpielService:
+    """Application Service: Orchestriert Spielerstellung und Spielzüge."""
+
+    def __init__(self):
+        self.spiel: Spiel | None = None
+        self.zuschauer: Zuschauer | None = None
+
+    def neues_spiel_rater(self, spielmodus: Spielmodus, config: SpielConfig) -> None:
+        """Erstellt und startet ein Spiel wo der Mensch Rater ist.
+
+        Args:
+            spielmodus: Der gewählte Spielmodus.
+            config: Spielkonfiguration.
+        """
+        rater = RaterFactory.erstellen(config, ist_mensch=True)
+        codierer = CodiererFactory.erstellen(config, ist_mensch=False)
+        self._erstelle_und_starte(spielmodus, rater, codierer, config)
+
+    def neues_spiel_codierer(
+        self,
+        spielmodus: Spielmodus,
+        config: SpielConfig,
+        geheimcode: Geheimcode,
+        on_ratecode_callback=None,
+    ) -> None:
+        """Erstellt und startet ein Spiel wo der Mensch Codierer ist.
+
+        Args:
+            spielmodus: Der gewählte Spielmodus.
+            config: Spielkonfiguration.
+            geheimcode: Der vom Mensch gewählte Geheimcode.
+        """
+        rater = RaterFactory.erstellen(config, ist_mensch=False)
+        codierer = CodiererFactory.erstellen(config, ist_mensch=True, geheimcode=geheimcode)
+        codierer.geheim_erstellen()
+        if on_ratecode_callback is not None:
+            codierer.set_on_ratecode_erhalten(on_ratecode_callback)
+        self._erstelle_und_starte(spielmodus, rater, codierer, config)
+
+    def neues_spiel_zuschauer(self, spielmodus: Spielmodus, config: SpielConfig) -> None:
+        """Erstellt und startet ein Spiel wo beide Rollen von KI übernommen werden.
+
+        Args:
+            spielmodus: Der gewählte Spielmodus.
+            config: Spielkonfiguration.
+        """
+        rater = RaterFactory.erstellen(config, ist_mensch=False)
+        codierer = CodiererFactory.erstellen(config, ist_mensch=False)
+        self._erstelle_und_starte(spielmodus, rater, codierer, config)
+        self.zuschauer = self.spiel.zuschauer_anmelden(Zuschauer())
+
+    def spielzug(self, farben: list[Farbe] | None = None) -> SpielZustand:
+        """Führt einen Spielzug aus.
+
+        Bei menschlichem Rater werden die gewählten Farben übergeben.
+        Bei KI-Rater wird ohne Farben aufgerufen (KI wählt selbst).
+
+        Args:
+            farben: Liste der gewählten Farben (nur bei menschlichem Rater).
+
+        Returns:
+            Der neue SpielZustand nach dem Zug.
+        """
+        if self.spiel is None:
+            raise RuntimeError("Kein aktives Spiel.")
+        if farben is not None:
+            self.spiel.rater.farbe_hinzufuegen(farben)
+        return self.spiel.spielzug_ausfuehren()
+
+    def spiel_pausieren(self) -> None:
+        """Pausiert das aktuelle Spiel."""
+        if self.spiel is not None:
+            self.spiel.pausieren()
+
+    def spiel_fortsetzen(self) -> None:
+        """Setzt ein pausiertes Spiel fort."""
+        if self.spiel is not None:
+            self.spiel.fortsetzen()
+
+    def spiel_abbrechen(self) -> None:
+        """Bricht das aktuelle Spiel ab und räumt auf."""
+        if self.spiel is not None:
+            self.spiel.abbrechen()
+        self.spiel = None
+        self.zuschauer = None
+
+    def hat_aktives_spiel(self) -> bool:
+        """Prüft ob ein aktives Spiel existiert."""
+        return self.spiel is not None
+
+    def get_letzter_versuch(self):
+        """Gibt den letzten Rateversuch zurück für UI-Updates."""
+        if self.spiel is None or not self.spiel.brett.rate_versuche:
+            return None
+        return self.spiel.brett.rate_versuche[-1]
+
+    def get_zuschauer_verzoegerung(self) -> float:
+        """Gibt die Zuschauer-Verzögerung in Sekunden zurück."""
+        if self.zuschauer is not None:
+            return self.zuschauer.verzoegerung_in_sekunden
+        return 1.0
+
+    def _erstelle_und_starte(
+        self,
+        spielmodus: Spielmodus,
+        rater,
+        codierer,
+        config: SpielConfig,
+    ) -> None:
+        """Interne Hilfsmethode: Erstellt ein Spiel über die Factory und startet es."""
+        self.spiel = SpielFactory.erstellen(spielmodus, rater, codierer, config)
+        self.spiel.starten()
+
+    def get_geheimcode_hex(self) -> list[str]:
+        geheimcode = self.spiel.brett.geheimcode.get_farbcode()
+        return Farbe.enum_to_hex_farben(geheimcode)
+
+    def feedback_setzen(self, bewertung: Bewertung) -> None:
+        """Gibt die manuelle Bewertung an den Codierer weiter."""
+        if self.spiel is not None:
+            self.spiel.codierer.feedback_setzen(bewertung)

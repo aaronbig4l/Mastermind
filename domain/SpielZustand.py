@@ -8,3 +8,4 @@ class SpielZustand(Enum):
     PAUSE = 'PAUSE'
     GEWONNEN = 'GEWONNEN'
     VERLOREN = 'VERLOREN'
+    GESCHUMMELT = 'GESCHUMMELT'

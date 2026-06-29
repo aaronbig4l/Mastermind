@@ -1,0 +1,132 @@
+import threading
+from typing import Callable
+
+from adapter.ui.UIView import UIView
+from application.services.SpielService import SpielService
+from domain.SpielZustand import SpielZustand
+from domain.spielbrett.Bewertung import Bewertung
+from domain.spielbrett.Farbe import Farbe
+
+
+class SpielzugHandler:
+
+    def __init__(self, view: UIView, service: SpielService,
+                 on_gewonnen: Callable, on_verloren: Callable, on_geschummelt: Callable):
+        self._view = view
+        self._service = service
+        self._on_gewonnen = on_gewonnen
+        self._on_verloren = on_verloren
+        self._on_geschummelt = on_geschummelt
+        self.current_guess: list[str] = []
+        self._warte_auf_feedback: bool = False
+
+    # --- Mensch-Spielzug (Rater-Modus) ---
+
+    def farbe_gewaehlt(self, color: str, anzahl_positionen: int) -> None:
+        """Verarbeitet die Farbauswahl des menschlichen Raters.
+
+        Args:
+            color: Hex-Farbcode der gewählten Farbe.
+            anzahl_positionen: Maximale Anzahl Positionen im Ratecode.
+        """
+        if len(self.current_guess) >= anzahl_positionen:
+            return
+        self.current_guess.append(color)
+        self._view.update_active_slot(len(self.current_guess) - 1, color)
+        if len(self.current_guess) == anzahl_positionen:
+            self._view.set_confirm_button_enabled(True)
+
+    def spielzug_bestaetigen(self, anzahl_positionen: int) -> None:
+        """Verarbeitet den bestätigten Spielzug des menschlichen Raters.
+
+        Args:
+            anzahl_positionen: Erwartete Anzahl Farben im Ratecode.
+        """
+        if not self._service.hat_aktives_spiel():
+            return
+        if len(self.current_guess) != anzahl_positionen:
+            return
+
+        self._view.add_guess_to_board(self.current_guess)
+        farben = Farbe.hex_to_enum_farben(self.current_guess)
+        zustand = self._service.spielzug(farben)
+
+        letzter = self._service.get_letzter_versuch()
+        if letzter is not None:
+            self._zeige_feedback(letzter.bewertung)
+
+        self.current_guess = []
+        self._view.clear_active_slots()
+        self._view.set_confirm_button_enabled(False)
+
+        self._verarbeite_spielzustand(zustand)
+
+    def letzte_farbe_loeschen(self):
+        if not self.current_guess:
+            return
+        self.current_guess.pop()
+        canvas, circle = self._view.active_slots[len(self.current_guess)]
+        canvas.itemconfig(circle, fill="#cbd5e1")
+        self._view.set_confirm_button_enabled(False)
+
+    # --- KI-Rater (Codierer-Modus) ---
+
+    def ki_spielzug_schleife(self) -> None:
+        if not self._service.hat_aktives_spiel():
+            return
+        if self._service.spiel.spielzustand != SpielZustand.IMSPIEL:
+            self._verarbeite_spielzustand(self._service.spiel.spielzustand)
+            return
+
+        self._warte_auf_feedback = True
+
+        def _zug_in_thread():
+            zustand = self._service.spielzug()
+            self._view.root.after(0, lambda: self._nach_ki_spielzug(zustand))
+
+        threading.Thread(target=_zug_in_thread, daemon=True).start()
+
+    def on_ratecode_erhalten(self, rat) -> None:
+        ratecode_hex = Farbe.enum_to_hex_farben(rat.get_farbcode())
+        self._view.root.after(0, lambda: self._view.add_guess_to_board(ratecode_hex))
+
+    def _nach_ki_spielzug(self, zustand: SpielZustand) -> None:
+        print(f"📋 _nach_ki_spielzug() → zustand: {zustand}")
+        self._warte_auf_feedback = False
+        if zustand == SpielZustand.IMSPIEL:
+            self.ki_spielzug_schleife()
+        else:
+            self._verarbeite_spielzustand(zustand)
+
+    def feedback_bestaetigen(self) -> None:
+        if not self._warte_auf_feedback:
+            return
+
+        hex_farben = self._view.get_feedback_farben()
+        farben = Farbe.hex_to_enum_farben(hex_farben)
+        bewertung = Bewertung(farben)
+
+        self._view.feedback_zuruecksetzen()
+        self._service.feedback_setzen(bewertung)
+
+    def _zeige_feedback(self, bewertung):
+        """Zeigt die Bewertung als Feedback-Pins in der UI an."""
+        hex_farben = Farbe.enum_to_hex_farben(bewertung.farbcode)
+        for farbe in hex_farben:
+            self._view.add_feedback_pin(farbe)
+        self._view.feedback_zuruecksetzen()
+
+
+    def _verarbeite_spielzustand(self, zustand: SpielZustand) -> None:
+        """Leitet das Spielergebnis an den Controller weiter."""
+        if zustand == SpielZustand.GEWONNEN:
+            self._on_gewonnen()
+        elif zustand == SpielZustand.VERLOREN:
+            self._on_verloren()
+        elif zustand == SpielZustand.GESCHUMMELT:
+            self._on_geschummelt()
+
+    def reset(self) -> None:
+        """Setzt den Handler-State für ein neues Spiel zurück."""
+        self.current_guess = []
+        self._warte_auf_feedback = False

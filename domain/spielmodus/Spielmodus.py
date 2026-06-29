@@ -12,5 +12,3 @@ class Spielmodus(ABC):
         pass
 
 
-    def get_zeitlimit(self) -> float:
-        return 0

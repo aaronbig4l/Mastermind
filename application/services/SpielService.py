@@ -155,7 +155,7 @@ class SpielService:
         spielmodus = SpielmodusFactory.erstellen(modus, zeitlimit)
 
         rater, codierer = self._rollen_fuer_fortsetzen(rolle, config, brett)
-        self.spiel = SpielFactory.erstellen(spielmodus, rater, codierer, brett)
+        self.spiel = SpielFactory.erstellen_aus_speicherstand(spielmodus, rater, codierer, brett)
         self.spiel.spielzustand = SpielZustand.IMSPIEL
 
         return {"rolle": rolle, "modus": modus, "zeitlimit": zeitlimit, "brett": brett}

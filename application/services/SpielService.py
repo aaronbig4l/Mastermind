@@ -35,6 +35,7 @@ class SpielService:
         spielmodus: Spielmodus,
         config: SpielConfig,
         geheimcode: Geheimcode,
+        on_ratecode_callback=None,
     ) -> None:
         """Erstellt und startet ein Spiel wo der Mensch Codierer ist.
 
@@ -46,6 +47,8 @@ class SpielService:
         rater = RaterFactory.erstellen(config, ist_mensch=False)
         codierer = CodiererFactory.erstellen(config, ist_mensch=True, geheimcode=geheimcode)
         codierer.geheim_erstellen()
+        if on_ratecode_callback is not None:
+            codierer.set_on_ratecode_erhalten(on_ratecode_callback)
         self._erstelle_und_starte(spielmodus, rater, codierer, config)
 
     def neues_spiel_zuschauer(self, spielmodus: Spielmodus, config: SpielConfig) -> None:

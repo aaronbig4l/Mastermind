@@ -9,7 +9,7 @@ class RaterFactory:
     """Erstellt den passenden Rater-Adapter basierend auf der Spielkonfiguration."""
 
     @staticmethod
-    def erstellen(config: SpielConfig, ist_mensch: bool = True) -> RaterPort:
+    def erstellen(config: SpielConfig, ist_mensch: bool) -> RaterPort:
         """Erstellt einen Rater (Mensch oder KI).
 
         Args:

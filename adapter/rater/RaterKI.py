@@ -1,158 +1,145 @@
-"""Entropie-basierte KI-Implementierung des Raters (Koyama & Lai, numpy-optimiert)."""
+"""Entropie-basierte KI-Implementierung des Raters (Koyama & Lai)."""
 
 import itertools
+import math
+from collections import Counter
+import random
 
-import numpy as np
 
+from application.exceptions.inkonsistente_bewertung_fehler import InkonsistenteBewertungFehler
 from domain.spielbrett.Ratecode import Ratecode
 from ports.RaterPort import RaterPort
 
-
 class RaterKI(RaterPort):
-    """Entropie-basierte KI-Implementierung von RaterPort (numpy-optimiert)."""
+    """Entropie-basierte KI-Implementierung von RaterPort."""
 
-    def __init__(self, farben, code_laenge):
+    def __init__(self, farben, code_laenge: int):
         self._farben = list(farben)
         self._code_laenge = code_laenge
-        self._anzahl_farben = len(farben)
 
-        alle_codes_tupel = list(
-            itertools.product(range(self._anzahl_farben), repeat=code_laenge)
-        )
-        self._alle_codes_np = np.array(alle_codes_tupel, dtype=np.int8)
+        self._alle_codes = [
+            tuple(code)
+            for code in itertools.product(self._farben, repeat=code_laenge)
+        ]
+        self._noch_moegliche_codes = self._alle_codes.copy()
+        self._aktueller_rat: tuple | None = None
+        self._erster_zug: bool = True
 
-        self._int_zu_farbliste = {
-            i: [self._farben[c] for c in code]
-            for i, code in enumerate(alle_codes_tupel)
-        }
+    def bewertung_setzen(self, bewertung) -> None:
+        """Schränkt die möglichen Codes anhand der letzten Bewertung ein.
 
-        self._noch_moeglich = np.ones(len(alle_codes_tupel), dtype=bool)
-        self._aktueller_rat_idx = None
-        self._letzte_bewertung = None
+          Entfernt alle Codes die nicht zur erhaltenen Bewertung passen.
+          Bleibt kein Code übrig, ist die Bewertung inkonsistent → Codierer hat hoechstwahrscheinlich
+          eine inkonsistente Bewertung abgegeben.
 
-    def bewertung_setzen(self, bewertung):
-        """Speichert die Bewertung des letzten Zugs."""
-        self._letzte_bewertung = bewertung
+          Args:
+              bewertung: Die Bewertung des letzten Rateversuchs.
 
-    def raten(self):
-        """Filtert nicht mehr mögliche Codes heraus und gibt
-        den besten nächsten Zug zurück."""
-        if self._letzte_bewertung is not None:
-            self._moegliche_codes_filtern()
-        idx = self._besten_rat_waehlen()
-        self._aktueller_rat_idx = idx
-        farbliste = self._int_zu_farbliste[idx]
-        return Ratecode(farbliste, anzahl_positionen=self._code_laenge)
+          Raises:
+              InkonsistenteBewertungFehler: Wenn kein möglicher Code mehr übrig bleibt.
+          """
+        if self._aktueller_rat is None:
+            return
 
-    def _moegliche_codes_filtern(self):
-        """Entfernt Codes, die nicht zur letzten Bewertung passen."""
-        indices = np.where(self._noch_moeglich)[0]
-        schwarz, weiss = self._bewertungen_batch(self._aktueller_rat_idx, indices)
+        gefiltert = [
+            code for code in self._noch_moegliche_codes
+            if self._passt_zur_bewertung(self._aktueller_rat, code,
+                                         bewertung.anzahl_schwarz, bewertung.anzahl_weiss)
+        ]
 
-        passt = (
-            (schwarz == self._letzte_bewertung.anzahl_schwarz)
-            & (weiss == self._letzte_bewertung.anzahl_weiss)
-        )
-        neue_maske = np.zeros_like(self._noch_moeglich)
-        neue_maske[indices[passt]] = True
-        self._noch_moeglich = neue_maske
+        if not gefiltert:
+            raise InkonsistenteBewertungFehler("Bewertung passt zu keinem möglichen Code.")
 
-    def _besten_rat_waehlen(self):
-        """Wählt den Kandidaten mit der höchsten Entropie."""
-        indices = np.where(self._noch_moeglich)[0]
+        self._noch_moegliche_codes = gefiltert
 
-        if len(indices) == 0:
-            return self._chaos_modus()
-
-        if len(indices) == len(self._alle_codes_np):
-            return self._erster_versuch_idx()
-
-        if len(indices) == 1:
-            return indices[0]
-
-        return self._max_entropie_rat(indices)
-
-    def _chaos_modus(self):
-        """Gibt zufaellige Codes zurueck"""
-        return np.random.randint(0, len(self._alle_codes_np))
-
-    def _erster_versuch_idx(self):
-        """Gibt den Index eines heuristischen Startzugs zurück."""
-        f0, f1, f2 = 0, min(1, self._anzahl_farben - 1), min(2, self._anzahl_farben - 1)
-        if self._code_laenge == 5:
-            ziel = np.array([f0, f0, f1, f1, f2], dtype=np.int8)
+    def raten(self) -> Ratecode:
+        """Gibt den besten nächsten Zug zurück."""
+        if self._erster_zug:
+            self._erster_zug = False
+            self._aktueller_rat = self._fester_startzug()
         else:
-            return 0
+            self._aktueller_rat = self._besten_rat_waehlen()
 
-        treffer = np.where(np.all(self._alle_codes_np == ziel, axis=1))[0]
-        return treffer[0] if len(treffer) > 0 else 0
+        return Ratecode(list(self._aktueller_rat), anzahl_positionen=self._code_laenge)
 
-    # ── Entropie (Koyama & Lai) ─────────────────────────────────────────
+    # --- Startzug ---
 
-    def _max_entropie_rat(self, indices):
-        """Wählt den Kandidaten mit der höchsten Shannon-Entropie."""
-        best_idx = indices[0]
-        best_entropie = -1.0
-        n = len(indices)
-        max_bew_wert = (self._code_laenge + 1) ** 2
+    def _fester_startzug(self) -> tuple:
+        """Heuristischer Startzug ohne Berechnung."""
+        f0 = self._farben[0]
+        f1 = self._farben[1] if len(self._farben) > 1 else f0
+        haelfte = self._code_laenge // 2
+        startzug = [f0] * haelfte + [f1] * (self._code_laenge - haelfte)
+        return tuple(startzug)
 
-        for kandidat_idx in indices:
-            bewertungen = self._bewertungen_batch_encoded(kandidat_idx, indices)
-            zaehler = np.bincount(bewertungen, minlength=max_bew_wert)
-            entropie = self._berechne_entropie(zaehler, n)
+    # --- Entropie ---
 
-            if entropie > best_entropie:
-                best_entropie = entropie
-                best_idx = kandidat_idx
+    def _besten_rat_waehlen(self) -> tuple:
+        """Wählt einen guten Kandidaten mit hoher Entropie.
 
-        return best_idx
+        Prüft nur eine Stichprobe der möglichen Codes als Rate-Vorschlag,
+        statt alle, um die Laufzeit zu verbessern.
+        """
+        if len(self._noch_moegliche_codes) == 1:
+            return self._noch_moegliche_codes[0]
+
+        kandidaten = self._stichprobe_kandidaten()
+        return max(kandidaten, key=self._entropie_berechnen)
+
+    MAX_KANDIDATEN_FUER_ENTROPIE = 500
+
+    def _stichprobe_kandidaten(self) -> list[tuple]:
+        """Wählt eine Stichprobe der Kandidaten für die Entropie-Bewertung."""
+        if len(self._noch_moegliche_codes) <= self.MAX_KANDIDATEN_FUER_ENTROPIE:
+            return self._noch_moegliche_codes
+        return random.sample(self._noch_moegliche_codes, self.MAX_KANDIDATEN_FUER_ENTROPIE)
+
+    def _entropie_berechnen(self, kandidat: tuple) -> float:
+        """Berechnet die Shannon-Entropie eines Kandidaten.
+
+        Höhere Entropie → der Zug teilt die verbleibenden Codes
+        gleichmäßiger auf → mehr Information.
+        """
+        gesamt = len(self._noch_moegliche_codes)
+        if gesamt == 0:
+            return 0.0
+
+        verteilung = Counter(
+            self._bewerten(kandidat, code)
+            for code in self._noch_moegliche_codes
+        )
+
+        entropie = 0.0
+        for anzahl in verteilung.values():
+            p = anzahl / gesamt
+            entropie -= p * math.log2(p)
+        return entropie
+
+    # --- Bewertung (Tuple statt Objekt) ---
 
     @staticmethod
-    def _berechne_entropie(zaehler, n):
-        """
-        Berechnet die Shannon-Entropie für eine Bewertungsverteilung.
+    def _bewerten(rat: tuple, code: tuple) -> tuple[int, int]:
+        """Berechnet (schwarz, weiss) für einen Rat gegen einen Code."""
+        schwarz = 0
+        rest_rat = []
+        rest_code = []
 
-        H = - Σ (p_i * log2(p_i)) mit p_i = n_i / n
+        for r, c in zip(rat, code):
+            if r == c:
+                schwarz += 1
+            else:
+                rest_rat.append(r)
+                rest_code.append(c)
 
-        :param zaehler: numpy-Array mit Häufigkeiten (aus np.bincount)
-        :param n: Gesamtanzahl möglicher Codes
-        :return: Entropiewert
-        """
-        p = zaehler[zaehler > 0] / n
-        return -np.sum(p * np.log2(p))
+        weiss = 0
+        for farbe in rest_rat:
+            if farbe in rest_code:
+                weiss += 1
+                rest_code.remove(farbe)
 
-    # ── Vektorisierte Bewertung ─────────────────────────────────────────
-
-    def _bewertungen_batch(self, kandidat_idx, code_indices):
-        """
-        Berechnet schwarz/weiss-Pins eines Kandidaten gegen mehrere Codes.
-
-        :param kandidat_idx: Index des Kandidaten
-        :param code_indices: Array von Indizes der Gegencodes
-        :return: (schwarz, weiss) als numpy-Arrays der Länge len(code_indices)
-        """
-        kandidat = self._alle_codes_np[kandidat_idx]
-        codes = self._alle_codes_np[code_indices]
-
-        schwarz = np.sum(kandidat == codes, axis=1)
-
-        total = np.zeros(len(codes), dtype=np.int32)
-        for farbe in range(self._anzahl_farben):
-            k_anzahl = np.sum(kandidat == farbe)
-            c_anzahl = np.sum(codes == farbe, axis=1)
-            total += np.minimum(k_anzahl, c_anzahl)
-
-        weiss = total - schwarz
         return schwarz, weiss
 
-    def _bewertungen_batch_encoded(self, kandidat_idx, code_indices):
-        """
-        Wie _bewertungen_batch, aber als einzelner Int-Wert kodiert
-        für schnelles Zählen mit np.bincount.
-
-        Kodierung: schwarz * (code_laenge + 1) + weiss
-
-        :return: numpy-Array mit kodierten Bewertungen
-        """
-        schwarz, weiss = self._bewertungen_batch(kandidat_idx, code_indices)
-        return (schwarz * (self._code_laenge + 1) + weiss).astype(np.int32)
+    def _passt_zur_bewertung(self, rat, code, schwarz_soll, weiss_soll) -> bool:
+        """Prüft ob ein Code zur erhaltenen Bewertung konsistent ist."""
+        schwarz, weiss = self._bewerten(rat, code)
+        return schwarz == schwarz_soll and weiss == weiss_soll

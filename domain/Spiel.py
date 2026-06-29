@@ -29,7 +29,7 @@ class Spiel(SpielSteuerungPort):
         self.zuschauer: Zuschauer | None = None
 
     def starten(self) -> None:
-        """Startet das Spiel: Geheimcode erstellen, Zustand auf IMSPIEL."""
+        """Startet das Spiel: Geheimcode erstellen und setzt Zustand auf "IMSPIEL"."""
         if self.spielzustand != SpielZustand.HAUPTMENU:
             raise RuntimeError("Spiel kann nur aus dem Hauptmenü gestartet werden.")
         self.brett.geheimcode = self.codierer.geheim_erstellen()
@@ -43,7 +43,7 @@ class Spiel(SpielSteuerungPort):
 
     def abbrechen(self) -> None:
         """Bricht das laufende Spiel ab."""
-        self.spielzustand = SpielZustand.ABGEBROCHEN
+        pass
 
     def pausieren(self) -> None:
         """Pausiert das laufende Spiel."""
@@ -54,7 +54,7 @@ class Spiel(SpielSteuerungPort):
     def spielzug_ausfuehren(self) -> SpielZustand:
         """Führt einen Spielzug aus und gibt den neuen Zustand zurück.
 
-        Die Spielmodus-Klasse (NormalesSpiel, ZeitlimitSpiel etc.) enthält
+        Die Spielmodus-Klassen: NormalesSpiel, ZeitlimitSpiel und VerzoegertesFeedback enthalten
         die konkrete Spielzug-Logik (raten, vergleichen, Versuch speichern).
         """
         if self.spielzustand != SpielZustand.IMSPIEL:

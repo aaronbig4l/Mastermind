@@ -36,11 +36,12 @@ class SpielStartHandler:
         self._service.neues_spiel_rater(spielmodus, config)
 
     def starte_codierer(
-        self,
-        modus_name: str,
-        config: SpielConfig,
-        geheimcode_hex: list[str],
-        zeitlimit: float = 0,
+            self,
+            modus_name: str,
+            config: SpielConfig,
+            geheimcode_hex: list[str],
+            zeitlimit: float = 0,
+            on_ratecode_callback=None
     ) -> None:
         """Startet ein Spiel als Codierer (KI rät, Mensch codiert).
 
@@ -53,7 +54,7 @@ class SpielStartHandler:
         farben = Farbe.hex_to_enum_farben(geheimcode_hex)
         geheimcode = Geheimcode(farben, config.anzahl_positionen)
         spielmodus = self._modus_erstellen(modus_name, zeitlimit)
-        self._service.neues_spiel_codierer(spielmodus, config, geheimcode)
+        self._service.neues_spiel_codierer(spielmodus, config, geheimcode, on_ratecode_callback)
 
     def starte_zuschauer(self, modus_name: str, config: SpielConfig, zeitlimit: float = 0) -> None:
         """Startet ein Zuschauer-Spiel (KI vs KI).
@@ -66,7 +67,8 @@ class SpielStartHandler:
         spielmodus = self._modus_erstellen(modus_name, zeitlimit)
         self._service.neues_spiel_zuschauer(spielmodus, config)
 
-    def _modus_erstellen(self, modus_name: str, zeitlimit: float):
+    def _modus_erstellen(self, modus_name: str,
+                         zeitlimit: float) -> NormalesSpiel | VerzoegertesFeedbackSpiel | ZeitlimitSpiel:
         """Erstellt den Spielmodus anhand des Namens.
 
         Args:
@@ -76,5 +78,4 @@ class SpielStartHandler:
         Returns:
             Die passende Spielmodus-Instanz.
         """
-        factory = self.SPIELMODI.get(modus_name, self.SPIELMODI["Standard"])
-        return factory(zeitlimit)
+        return self.SPIELMODI[modus_name](zeitlimit)

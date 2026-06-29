@@ -10,7 +10,7 @@ class CodiererFactory:
     """Erstellt den passenden Codierer-Adapter basierend auf der Spielkonfiguration."""
 
     @staticmethod
-    def erstellen(config: SpielConfig, ist_mensch: bool = False, geheimcode: Geheimcode | None = None) -> CodiererPort:
+    def erstellen(config: SpielConfig, ist_mensch: bool, geheimcode: Geheimcode | None = None) -> CodiererPort:
         """Erstellt einen Codierer (KI, Mensch oder Entfernt).
 
         Args:

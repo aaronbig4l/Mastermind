@@ -351,7 +351,7 @@ class UIView:
             relief="raised",
         )
 
-        mode_text = "[ MULTIPLAYER ]" if is_multiplayer else "[ SINGLEPLAYER ]"
+        mode_text = "[ MULTIPLAYER ]" if is_multiplayer else "[ SINGLEPLAYER]"
         mode_bg = "#b91c1c" if is_multiplayer else "#2dbf13"
 
         btn_toggle_mode = tk.Button(
@@ -1061,3 +1061,16 @@ class UIView:
 
         if self.btn_feedback_confirm is not None:
             self.btn_feedback_confirm.config(state="normal")
+
+    def get_feedback_farben(self) -> list[str]:
+        """Gibt die gesetzten Feedback-Pin-Farben als Hex-Strings zurück."""
+        row_index = len(self.feedback_rows) - 1 - self.current_feedback_row
+        row_dots = self.feedback_rows[row_index]
+        return [dot["fg"] for dot in row_dots if dot["fg"] != "#cbd5e1"]
+
+    def feedback_zuruecksetzen(self) -> None:
+        """Bereitet die Feedback-Row für den nächsten Zug vor."""
+        self.current_feedback_pin = 0
+        self.current_feedback_row += 1
+        if hasattr(self, "btn_feedback_confirm") and self.btn_feedback_confirm:
+            self.btn_feedback_confirm.config(state="disabled")

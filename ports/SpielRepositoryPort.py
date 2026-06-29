@@ -17,4 +17,3 @@ class SpielRepositoryPort(ABC):
     @abstractmethod
     def laden(self) -> dict:
         pass
-

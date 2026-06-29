@@ -330,6 +330,7 @@ class UIView:
             on_create_game_callback=None,
             on_join_game_callback=None,
             is_multiplayer=False,
+            hat_speicherstand: bool = False
     ):
         frame = self._create_main_frame()
         self.root.geometry("450x550")
@@ -392,26 +393,20 @@ class UIView:
         self._create_title(frame, title_text, pady=(25, 25))
 
         if not is_multiplayer:
-            self._pack_menu_button(frame, "SPIEL FORTSETZEN", on_spiel_forsetzen_click_callback, state="disabled",
-                                   pady=8)
-            self._pack_menu_button(frame, "START SPIEL [RATER]", on_rater_click_callback, pady=8)
-            self._pack_menu_button(frame, "START SPIEL [CODIERER]", on_codierer_click_callback, pady=8)
-            self._pack_menu_button(frame, "START SPIEL [ZUSCHAUER]", on_zuschauer_click_callback, pady=8)
+            self._pack_menu_button(
+                frame,
+                "SPIEL FORTSETZEN",
+                on_spiel_forsetzen_click_callback,
+                state="normal" if hat_speicherstand else "disabled",
+                pady=8)
+            self._pack_menu_button(frame, "START SPIEL - RATER", on_rater_click_callback, pady=8)
+            self._pack_menu_button(frame, "START SPIEL - CODIERER", on_codierer_click_callback, pady=8)
+            self._pack_menu_button(frame, "PC VS PC (ZUSCHAUER)", on_zuschauer_click_callback, pady=8)
 
         else:
-            self._pack_menu_button(
-                frame,
-                "SPIEL ERSTELLEN",
-                on_create_game_callback,
-                pady=8
-            )
+            self._pack_menu_button(frame, "ALS ZUSCHAUER BEITRETEN", on_create_game_callback, pady=8)
+            self._pack_menu_button(frame, "ALS RATER BEITRETEN", on_join_game_callback, pady=8)
 
-            self._pack_menu_button(
-                frame,
-                "SPIEL BEITRETEN",
-                on_join_game_callback,
-                pady=8
-            )
     def _render_modus_auswahl(
             self,
             rolle_text,
@@ -799,7 +794,7 @@ class UIView:
         )
         btn_ok.pack(side="right", fill="x", expand=True, padx=(10, 0), ipady=10)
 
-    def render_confirm_screen(self, on_nein_click_callback, on_ja_click_callback):
+    def render_confirm_screen(self, on_nein_click_callback, on_ja_click_callback, on_speichern_click_callback=None):
         confirm_window = tk.Toplevel(self.root)
         confirm_window.title("Bestätigung")
         confirm_window.geometry("420x300")
@@ -856,7 +851,7 @@ class UIView:
         tk.Button(
             button_frame,
             text="SPEICHERN!",
-            command=lambda: (confirm_window.destroy(), on_ja_click_callback()),
+            command=lambda: (confirm_window.destroy(), on_speichern_click_callback() if on_speichern_click_callback else on_ja_click_callback()),
             bg="#2dbf13",
             fg="#ffffff",
             font=(self.pixel_font_btn[0], 7, "bold"),
@@ -937,64 +932,44 @@ class UIView:
 
     # MULTIPLAYER SCREENS
 
-    def render_multiplayer_create_screen(
-            self,
-            on_back_click_callback,
-            on_create_click_callback
-    ):
-        frame = self._create_main_frame()
-        self.root.geometry("450x500")
-
-        self._create_title(frame, "SPIEL\nERSTELLEN")
-
-        tk.Label(frame, text="SPIELERNAME").pack()
-        entry_name = tk.Entry(frame)
-        entry_name.pack(pady=5)
-
-        tk.Label(frame, text="PORT").pack()
-        entry_port = tk.Entry(frame)
-        entry_port.insert(0, "8080")
-        entry_port.pack(pady=5)
-
-        tk.Button(
-            frame,
-            text="ERSTELLEN",
-            command=lambda: on_create_click_callback(
-                entry_name.get(),
-                entry_port.get()
-            ),
-            **self.spielen_btn_style
-        ).pack(fill="x", padx=25, pady=15)
-
-        tk.Button(
-            frame,
-            text="ZURÜCK",
-            command=on_back_click_callback,
-            **self.back_btn_style
-        ).pack(fill="x", padx=25)
-
     def render_multiplayer_join_screen(
             self,
             on_back_click_callback,
-            on_join_click_callback
+            on_join_click_callback,
+            title="SPIEL\nBEITRETEN"
     ):
         frame = self._create_main_frame()
         self.root.geometry("450x550")
 
-        self._create_title(frame, "SPIEL\nBEITRETEN")
+        self._create_title(frame, title)
 
-        tk.Label(frame, text="SPIELERNAME").pack()
-        entry_name = tk.Entry(frame)
+        tk.Label(frame, text="SPIELERNAME", bg=frame["bg"], fg="#0f172a",
+                 font=("Courier New", 9, "bold")).pack()
+        entry_name = tk.Entry(frame, justify="center")
         entry_name.pack(pady=5)
 
-        tk.Label(frame, text="SERVER IP").pack()
-        entry_ip = tk.Entry(frame)
+        tk.Label(frame, text="SERVER IP", bg=frame["bg"], fg="#0f172a",
+                 font=("Courier New", 9, "bold")).pack()
+        entry_ip = tk.Entry(frame, justify="center")
         entry_ip.pack(pady=5)
 
-        tk.Label(frame, text="PORT").pack()
-        entry_port = tk.Entry(frame)
+        tk.Label(frame, text="PORT", bg=frame["bg"], fg="#0f172a",
+                 font=("Courier New", 9, "bold")).pack()
+        entry_port = tk.Entry(frame, justify="center")
         entry_port.insert(0, "8080")
         entry_port.pack(pady=5)
+
+        tk.Label(frame, text="ANZAHL POSITIONEN", bg=frame["bg"], fg="#0f172a",
+                 font=("Courier New", 9, "bold")).pack()
+        entry_positionen = tk.Entry(frame, justify="center")
+        entry_positionen.insert(0, "5")
+        entry_positionen.pack(pady=5)
+
+        tk.Label(frame, text="ANZAHL FARBEN", bg=frame["bg"], fg="#0f172a",
+                 font=("Courier New", 9, "bold")).pack()
+        entry_farben = tk.Entry(frame, justify="center")
+        entry_farben.insert(0, "8")
+        entry_farben.pack(pady=5)
 
         tk.Button(
             frame,
@@ -1002,7 +977,9 @@ class UIView:
             command=lambda: on_join_click_callback(
                 entry_name.get(),
                 entry_ip.get(),
-                entry_port.get()
+                entry_port.get(),
+                int(entry_positionen.get()),
+                int(entry_farben.get()),
             ),
             **self.spielen_btn_style
         ).pack(fill="x", padx=25, pady=15)
@@ -1069,6 +1046,9 @@ class UIView:
             return
 
         if self.current_feedback_pin >= 5:
+            return
+
+        if self.current_feedback_row >= len(self.feedback_rows):
             return
 
         row_index = len(self.feedback_rows) - 1 - self.current_feedback_row

@@ -33,3 +33,13 @@ class SpielFactory:
             config.anzahl_versuche,
         )
         return Spiel(spielmodus, rater, codierer, brett)
+
+    @staticmethod
+    def erstellen_aus_speicherstand(
+            spielmodus: Spielmodus,
+            rater: RaterPort,
+            codierer: CodiererPort,
+            brett: Brett,
+    ) -> Spiel:
+        """Erstellt ein Spiel aus einem gespeicherten Spielstand."""
+        return Spiel(spielmodus, rater, codierer, brett)

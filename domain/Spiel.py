@@ -43,7 +43,7 @@ class Spiel(SpielSteuerungPort):
 
     def abbrechen(self) -> None:
         """Bricht das laufende Spiel ab."""
-        self.spielzustand = SpielZustand.ABGEBROCHEN
+        pass
 
     def pausieren(self) -> None:
         """Pausiert das laufende Spiel."""

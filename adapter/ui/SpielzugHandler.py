@@ -4,6 +4,7 @@ from typing import Callable
 from adapter.ui.UIView import UIView
 from application.services.SpielService import SpielService
 from domain.SpielZustand import SpielZustand
+from domain.spielbrett.Bewertung import Bewertung
 from domain.spielbrett.Farbe import Farbe
 
 
@@ -70,28 +71,21 @@ class SpielzugHandler:
     # --- KI-Rater (Codierer-Modus) ---
 
     def ki_spielzug_schleife(self) -> None:
-        print("🚀 ki_spielzug_schleife() angefangen!")
         if not self._service.hat_aktives_spiel():
             return
         if self._service.spiel.spielzustand != SpielZustand.IMSPIEL:
             self._verarbeite_spielzustand(self._service.spiel.spielzustand)
             return
 
-        from adapter.codierer.CodiererMensch import CodiererMensch
-        codierer = self._service.spiel.codierer
-        if isinstance(codierer, CodiererMensch):
-            codierer.set_on_ratecode_erhalten(self._on_ratecode_erhalten)
-
         self._warte_auf_feedback = True
 
         def _zug_in_thread():
             zustand = self._service.spielzug()
-            # spielzug done (feedback given, NormalesSpiel ende)
             self._view.root.after(0, lambda: self._nach_ki_spielzug(zustand))
 
         threading.Thread(target=_zug_in_thread, daemon=True).start()
 
-    def _on_ratecode_erhalten(self, rat) -> None:
+    def on_ratecode_erhalten(self, rat) -> None:
         ratecode_hex = Farbe.enum_to_hex_farben(rat.get_farbcode())
         self._view.root.after(0, lambda: self._view.add_guess_to_board(ratecode_hex))
 
@@ -104,52 +98,32 @@ class SpielzugHandler:
             self._verarbeite_spielzustand(zustand)
 
     def feedback_bestaetigen(self) -> None:
-        """CALL WHEN OK IS CLICKED IN FEEDBACK SCREEN."""
         if not self._warte_auf_feedback:
-            print("⚠️ Warte auf Feedback ist nicht aktiv!")
             return
 
-        from adapter.codierer.CodiererMensch import CodiererMensch
-        from domain.spielbrett.Bewertung import Bewertung
+        hex_farben = self._view.get_feedback_farben()
+        farben = Farbe.hex_to_enum_farben(hex_farben)
+        bewertung = Bewertung(farben)
 
-        print("🖱️ feedback_bestaetigen() angerufen")
-
-        row_index = len(self._view.feedback_rows) - 1 - self._view.current_feedback_row
-        row_dots = self._view.feedback_rows[row_index]
-
-        farben = []
-        for dot in row_dots:
-            fg = dot["fg"]
-            if fg == "#000000":
-                farben.append(Farbe.SCHWARZ)
-            elif fg.lower() == "#ffffff":
-                farben.append(Farbe.WEISS)
-
-        bewertung = Bewertung(farben, self._service.spiel.brett.anzahl_positionen)
-        print(f"✅ feedback: S={bewertung.anzahl_schwarz} W={bewertung.anzahl_weiss}")
-
-        self._view.current_feedback_pin = 0
-        self._view.current_feedback_row += 1
-
-        codierer = self._service.spiel.codierer
-        if isinstance(codierer, CodiererMensch):
-            codierer.feedback_setzen(bewertung)
+        self._view.feedback_zuruecksetzen()
+        self._service.feedback_setzen(bewertung)
 
     def _zeige_feedback(self, bewertung):
-        for farbe in bewertung.farbcode:
-            if farbe == Farbe.SCHWARZ:
-                self._view.add_feedback_pin("#000000")
-            elif farbe == Farbe.WEISS:
-                self._view.add_feedback_pin("#FFFFFF")
-        self._view.current_feedback_pin = 0
-        self._view.current_feedback_row += 1
+        """Zeigt die Bewertung als Feedback-Pins in der UI an."""
+        hex_farben = Farbe.enum_to_hex_farben(bewertung.farbcode)
+        for farbe in hex_farben:
+            self._view.add_feedback_pin(farbe)
+        self._view.feedback_zuruecksetzen()
+
 
     def _verarbeite_spielzustand(self, zustand: SpielZustand) -> None:
+        """Leitet das Spielergebnis an den Controller weiter."""
         if zustand == SpielZustand.GEWONNEN:
             self._on_gewonnen()
         elif zustand == SpielZustand.VERLOREN:
             self._on_verloren()
 
     def reset(self) -> None:
+        """Setzt den Handler-State für ein neues Spiel zurück."""
         self.current_guess = []
         self._warte_auf_feedback = False

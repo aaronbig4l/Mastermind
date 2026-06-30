@@ -107,6 +107,8 @@ class SpielzugHandler:
         self._aktuelle_feedback_row = self._view.current_feedback_row
         self._warte_auf_feedback = True
         self._view.set_feedback_eingabe_aktiv(True)
+        if self._on_zug_erfolgreich:
+            self._view.root.after(0, self._on_zug_erfolgreich)
 
     def _nach_ki_spielzug(self, zustand: SpielZustand) -> None:
         if not self._aktiv:
@@ -197,6 +199,8 @@ class SpielzugHandler:
 
                 def _zeige_und_weiter(z=zustand, b=letzter.bewertung, r=ratecode_hex):
                     if not self._aktiv:
+                        return
+                    if not self._service.hat_aktives_spiel():
                         return
                     self._view.add_guess_to_board(r)
                     self._zeige_feedback(b)

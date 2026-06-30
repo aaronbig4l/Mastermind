@@ -84,7 +84,8 @@ class UIController:
 
     def zeige_hauptmenue(self) -> None:
         """Zeigt das Hauptmenü an."""
-        from adapter.repository.SpielRepository import SpielRepository
+        print(
+            f"Spielzustand beim Hauptmenü: {self._service.spiel.spielzustand if self._service.hat_aktives_spiel() else 'kein Spiel'}")
         hat_speicherstand = bool(SpielRepository().laden())
         self.view.render_hauptmenue(
             on_rater_click_callback=self._zeige_modus_auswahl_rater,
@@ -272,15 +273,21 @@ class UIController:
     def _zeige_confirm_screen(self) -> None:
         """Zeigt den Bestätigungsdialog zum Spiel verlassen."""
         self._spielzug_handler.reset()
+        self._timer.reset()
         self.view.render_confirm_screen(
             on_nein_click_callback=lambda: None,
-            on_ja_click_callback=self.zeige_hauptmenue,
+            on_ja_click_callback=self._nicht_speichern_und_zurueck,
             on_speichern_click_callback=self._speichern_und_zurueck,
         )
 
     def _schleife_fortsetzen(self) -> None:
         """Bei 'Zurück'-Klick im Dialog: Zuschauer-Schleife weiterlaufen lassen."""
         self._spielzug_handler.zuschauer_spielzug_schleife_starten()
+
+    def _nicht_speichern_und_zurueck(self) -> None:
+        """Bricht das laufende Spiel ohne Speichern ab und kehrt zum Hauptmenü zurück."""
+        self._cleanup()
+        self.zeige_hauptmenue()
 
     def _speichern_und_zurueck(self) -> None:
         """Speichert das laufende Spiel und kehrt zum Hauptmenü zurück."""
@@ -289,6 +296,7 @@ class UIController:
             modus=self._aktuelle_modus,
             zeitlimit=self._zeitlimit,
         )
+        self._cleanup()
         self.zeige_hauptmenue()
 
     def _zeige_spiel_fortsetzen(self) -> None:
@@ -322,7 +330,7 @@ class UIController:
         self._geheimcode = Farbe.enum_to_hex_farben(brett.geheimcode.get_farbcode())
         self._zeige_spielfeld_codierer(modus)
         self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
-        self._spielzug_handler.ki_spielzug_schleife()
+        self._spielzug_handler.ki_spielzug_schleife_starten()
         if zeitlimit > 0:
             self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
 
@@ -382,6 +390,7 @@ class UIController:
         self._cleanup()
         self._zeitlimit = zeitlimit
         self._zeige_geheimcode_setting_screen(modus="Zeitlimit")
+        self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
 
     def _starte_zuschauer_standard(self):
         self._cleanup()
@@ -409,7 +418,7 @@ class UIController:
         self._start_handler.starte_codierer(modus, self._get_config(), self._geheimcode, self._zeitlimit,
                                             self._spielzug_handler.on_ratecode_erhalten)
         self._zeige_spielfeld_codierer(modus)
-        self._spielzug_handler.ki_spielzug_schleife()
+        self._spielzug_handler.ki_spielzug_schleife_starten()
 
     # --- Multiplayer Events ---
 

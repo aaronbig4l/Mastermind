@@ -204,6 +204,7 @@ class UIController:
             geheimcode=self._geheimcode,
             on_back_zum_menu_click_callback=self._zeige_confirm_screen,
             on_confirm_click_callback=self._bewertung_bestaetigen,
+            on_delete_click_callback=self._spielzug_handler.letzten_feedback_pin_loeschen,
             on_black_click=lambda: self._spielzug_handler.on_feedback_pin_klick("#000000"),
             on_white_click=lambda: self._spielzug_handler.on_feedback_pin_klick("#ffffff"),
             initial_time=self._zeitlimit if modus == "Zeitlimit" else None,
@@ -286,7 +287,7 @@ class UIController:
             color = "#3b82f6"
         elif self._aktuelle_rolle == "Codierer":
             title = "YOU WIN!"
-            subtitle = "Großartig!\nDie KI konnte deinen Code nicht knacken."
+            subtitle = "Großartig!\nDie KI konnte deinen\nCode nicht knacken."
             color = "#2dbf13"
         else:
             title = "YOU LOSE!"
@@ -370,7 +371,7 @@ class UIController:
         self._zeige_spielfeld_rater(modus)
         self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
         if zeitlimit > 0:
-            self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+            self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
 
     def _fortsetzen_als_codierer(self, modus, brett, zeitlimit) -> None:
         self._geheimcode = Farbe.enum_to_hex_farben(brett.geheimcode.get_farbcode())
@@ -378,7 +379,7 @@ class UIController:
         self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
         self._spielzug_handler.ki_spielzug_schleife_starten()
         if zeitlimit > 0:
-            self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+            self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
 
     # --- Anleitung Screen ---
 
@@ -413,7 +414,7 @@ class UIController:
         self._zeitlimit = zeitlimit
         self._start_handler.starte_rater("Zeitlimit", self._get_config(), zeitlimit)
         self._zeige_spielfeld_rater("Zeitlimit")
-        self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+        self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
 
     def _starte_codierer_standard(self) -> None:
         """Öffnet den Geheimcode-Screen für Standardspiel als Codierer."""
@@ -460,7 +461,7 @@ class UIController:
         self._zeitlimit = zeitlimit
         self._start_handler.starte_zuschauer("Zeitlimit", self._get_config(), zeitlimit)
         self._zeige_spielfeld_zuschauer("Zeitlimit")
-        self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+        self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
         self._spielzug_handler.zuschauer_spielzug_schleife_starten()
 
     def _geheimcode_bestaetigen(self, code: list[str], modus: str) -> None:
@@ -508,4 +509,4 @@ class UIController:
         """Callback für den Timer-Reset nach einem erfolgreichen Spielzug."""
         if self._aktuelle_modus == "Zeitlimit" and self._zeitlimit > 0:
             self._timer.stop()
-            self._timer.starten(int(self._zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+            self._timer.starten(self._zeitlimit, on_abgelaufen=self._zeige_lose_screen)

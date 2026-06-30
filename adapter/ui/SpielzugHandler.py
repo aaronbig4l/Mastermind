@@ -217,6 +217,8 @@ class SpielzugHandler:
 
         threading.Thread(target=_zug_in_thread, daemon=True).start()
 
-    def on_ratecode_erhalten(self, rat) -> None:
-        ratecode_hex = Farbe.enum_to_hex_farben(rat.get_farbcode())
-        self._view.root.after(0, lambda: self._view.add_guess_to_board(ratecode_hex))
+    def letzten_feedback_pin_loeschen(self) -> None:
+        """Löscht den zuletzt gesetzten Feedback-Pin im Codierer-Modus."""
+        if not self._warte_auf_feedback:
+            return
+        self._view.remove_last_feedback_pin(self._aktuelle_feedback_row)

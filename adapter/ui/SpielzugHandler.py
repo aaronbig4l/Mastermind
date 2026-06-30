@@ -139,6 +139,7 @@ class SpielzugHandler:
     def _zeige_feedback(self, bewertung):
         """Zeigt die Bewertung als Feedback-Pins in der UI an."""
         hex_farben = Farbe.enum_to_hex_farben(bewertung.farbcode)
+        print("UI:", bewertung.farbcode)
         for farbe in hex_farben:
             self._view.add_feedback_pin(farbe)
         self._view.feedback_zuruecksetzen()

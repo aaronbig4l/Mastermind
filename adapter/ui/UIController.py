@@ -197,6 +197,8 @@ class UIController:
             initial_time=self._timer.remaining_time if modus == "Zeitlimit" else None,
         )
 
+        print(Farbe.hex_to_enum_farben(self._service.get_geheimcode_hex()))
+
     def _zeige_spielfeld_codierer(self, modus: str) -> None:
         """Zeigt das Spielfeld für den Codierer-Modus."""
         self.view.render_spielfeld_codierer(

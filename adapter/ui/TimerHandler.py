@@ -22,6 +22,7 @@ class TimerHandler:
             sekunden: Startzeit in Sekunden.
             on_abgelaufen: Callback wenn die Zeit abgelaufen ist.
         """
+        self.stop()
         self._remaining = sekunden
         self._on_abgelaufen = on_abgelaufen
         self._tick()

@@ -1133,3 +1133,15 @@ class UIView:
         dot.config(fg="#cbd5e1")
 
         print(f"remove_last_feedback_pin: Pin bei Index {self.current_feedback_pin} gelöscht.")
+
+    def feedback_pins_aktualisieren(self, row: int, farben: list[str]) -> None:
+        """Überschreibt die ersten N Feedback-Pins einer bestimmten Reihe."""
+        print(f"feedback_pins_aktualisieren: row={row}, farben={farben}")
+
+        if row >= len(self.feedback_rows):
+            return
+        row_index = len(self.feedback_rows) - 1 - row
+        row_dots = self.feedback_rows[row_index]
+        for i, farbe in enumerate(farben):
+            if i < len(row_dots):
+                row_dots[i].config(fg=farbe)

@@ -9,19 +9,7 @@ from domain.spielbrett.Farbe import Farbe
 
 
 class UIController:
-    """Adapter: Reines Screen-Routing und Event-Binding.
-
-    Zuständigkeiten:
-    - Screen-Routing (welcher Bildschirm wird wann angezeigt)
-    - UI-Events an die passenden Handler delegieren
-    - Spielkonfiguration aus UI-Eingaben zusammenstellen
-
-    Nicht zuständig für:
-    - Spiellogik → SpielService
-    - Spielerstellung → SpielStartHandler
-    - Spielzug-Verarbeitung → SpielzugHandler
-    - Timer-Verwaltung → TimerHandler
-    """
+    """Adapter: Reines Screen-Routing und Event-Binding."""
 
     def __init__(self):
         self.view = UIView()
@@ -31,15 +19,16 @@ class UIController:
 
         # Handler (Adapter Layer)
         self._start_handler = SpielStartHandler(self._service)
+        self._timer = TimerHandler(self.view)
         self._spielzug_handler = SpielzugHandler(
             view=self.view,
             service=self._service,
             on_gewonnen=self._zeige_win_screen,
             on_verloren=self._zeige_lose_screen,
             on_geschummelt=self._zeige_schummel_screen,
-            on_zug_erfolgreich=self._handle_timer_reset
+            on_zug_erfolgreich=self._handle_timer_reset,
+            on_feedback_abgegeben=self._timer_reset_und_stop,
         )
-        self._timer = TimerHandler(self.view)
 
         # Spielkonfiguration (UI-seitig)
         self._anzahl_positionen: int = 5
@@ -56,7 +45,6 @@ class UIController:
         # UI-State
         self._geheimcode: list[str] = []
         self._is_multiplayer: bool = False
-
         self._aktuelle_rolle: str = "Rater"
         self._aktuelle_modus: str = "Standard"
 
@@ -128,7 +116,6 @@ class UIController:
         self._netzwerk_konfiguration(ip, int(port))
         self._zeige_modus_auswahl_zuschauer()
 
-
     # --- Screen-Routing: Modusauswahl ---
 
     def _zeige_modus_auswahl_rater(self) -> None:
@@ -177,6 +164,7 @@ class UIController:
         )
 
     def _zeige_zeitlimit_screen_zuschauer(self) -> None:
+        """Zeigt den Zeitlimit-Screen für Zuschauer."""
         self.view.render_zeitlimit_screen(
             rolle_text="Zuschauer",
             on_back_click_callback=self._zeige_modus_auswahl_zuschauer,
@@ -187,6 +175,7 @@ class UIController:
 
     def _zeige_spielfeld_rater(self, modus: str) -> None:
         """Zeigt das Spielfeld für den Rater-Modus."""
+        print(f"Geheimcode: {Farbe.hex_to_enum_farben(self._service.get_geheimcode_hex())}")  # ← hier
         self._spielzug_handler.reset()
         self.view.render_spielfeld_rater(
             modus=modus,
@@ -194,10 +183,8 @@ class UIController:
             on_color_click_callback=lambda c: self._spielzug_handler.farbe_gewaehlt(c, self._anzahl_positionen),
             on_confirm_click_callback=lambda: self._spielzug_handler.spielzug_bestaetigen(self._anzahl_positionen),
             on_delete_click_callback=self._spielzug_handler.letzte_farbe_loeschen,
-            initial_time=self._timer.remaining_time if modus == "Zeitlimit" else None,
+            initial_time=self._zeitlimit if modus == "Zeitlimit" else None,
         )
-
-        print(Farbe.hex_to_enum_farben(self._service.get_geheimcode_hex()))
 
     def _zeige_spielfeld_codierer(self, modus: str) -> None:
         """Zeigt das Spielfeld für den Codierer-Modus."""
@@ -214,7 +201,7 @@ class UIController:
         if self.view.btn_feedback_confirm:
             self.view.btn_feedback_confirm.config(state="normal")
 
-    def _zeige_spielfeld_zuschauer(self, modus):
+    def _zeige_spielfeld_zuschauer(self, modus: str) -> None:
         """Zeigt das Spielfeld für den Zuschauer-Modus."""
         self.view.render_spielfeld_zuschauer(
             modus=modus,
@@ -224,6 +211,7 @@ class UIController:
         )
 
     def _bewertung_bestaetigen(self) -> None:
+        """Leitet Bewertungsbestätigung an Handler weiter."""
         self._spielzug_handler.feedback_bestaetigen()
         if self.view.btn_feedback_confirm:
             self.view.btn_feedback_confirm.config(state="normal")
@@ -237,12 +225,9 @@ class UIController:
         )
 
     # --- Screen-Routing: Ergebnis ---
-    def _spiel_beenden(self) -> list[str] | None:
-        """Stoppt Timer und Handler, gibt Geheimcode zurück, bricht Spiel ab.
 
-        Returns:
-            Geheimcode als Hex-Liste, oder None wenn kein aktives Spiel.
-        """
+    def _spiel_beenden(self) -> list[str] | None:
+        """Stoppt Timer und Handler, gibt Geheimcode zurück, bricht Spiel ab."""
         if not self._service.hat_aktives_spiel():
             return None
         self._timer.stop()
@@ -252,55 +237,39 @@ class UIController:
         return geheimcode
 
     def _zeige_win_screen(self) -> None:
-        """Zeigt den Gewonnen-Screen (Rater gewinnt / Codierer verliert / Zuschauer fertig)."""
-        self._timer.stop()
-        print(self._aktuelle_rolle)
+        """Zeigt den Gewonnen-Screen."""
+        geheimcode = self._spiel_beenden()
+        if geheimcode is None:
+            return
 
         if self._aktuelle_rolle == "Zuschauer":
-            title = "SPIEL BEENDET"
-            subtitle = "Der Rater (KI)\nhat den Code geknackt!"
-            color = "#3b82f6"
+            title, subtitle, color = "SPIEL BEENDET", "Der Rater (KI)\nhat den Code geknackt!", "#3b82f6"
         elif self._aktuelle_rolle == "Codierer":
-            title = "YOU LOSE!"
-            subtitle = "Die KI hat\ndeinen Code geknackt!\nVersuch es nochmal."
-            color = "#b91c1c"
+            title, subtitle, color = "YOU LOSE!", "Die KI hat\ndeinen Code geknackt!\nVersuch es nochmal.", "#b91c1c"
         else:
-            title = "YOU WIN!"
-            subtitle = "Gut gemacht!\nDu hast den Code geknackt."
-            color = "#2dbf13"
+            title, subtitle, color = "YOU WIN!", "Gut gemacht!\nDu hast den Code geknackt.", "#2dbf13"
 
         self.view.render_result_screen(
-            title=title,
-            subtitle=subtitle,
-            color=color,
-            geheimcode=self._service.get_geheimcode_hex(),
+            title=title, subtitle=subtitle, color=color, geheimcode=geheimcode,
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
         )
 
     def _zeige_lose_screen(self) -> None:
-        """Zeigt den Verloren-Screen (Rater verliert / Codierer gewinnt / Zuschauer fertig)."""
-        self._timer.stop()
-        print(self._aktuelle_rolle)
+        """Zeigt den Verloren-Screen."""
+        geheimcode = self._spiel_beenden()
+        if geheimcode is None:
+            return
 
         if self._aktuelle_rolle == "Zuschauer":
-            title = "SPIEL BEENDET"
-            subtitle = "Der Codierer (KI)\nhat gewonnen!\nDer Rater hat\nes nicht geschafft."
-            color = "#3b82f6"
+            title, subtitle, color = "SPIEL BEENDET", "Der Codierer (KI)\nhat gewonnen!\nDer Rater hat\nes nicht geschafft.", "#3b82f6"
         elif self._aktuelle_rolle == "Codierer":
-            title = "YOU WIN!"
-            subtitle = "Großartig!\nDie KI konnte deinen\nCode nicht knacken."
-            color = "#2dbf13"
+            title, subtitle, color = "YOU WIN!", "Großartig!\nDie KI konnte deinen\nCode nicht knacken.", "#2dbf13"
         else:
-            title = "YOU LOSE!"
-            subtitle = "Verloren!\nWillst du nochmal spielen?"
-            color = "#b91c1c"
+            title, subtitle, color = "YOU LOSE!", "Verloren!\nWillst du nochmal spielen?", "#b91c1c"
 
         self.view.render_result_screen(
-            title=title,
-            subtitle=subtitle,
-            color=color,
-            geheimcode=self._service.get_geheimcode_hex(),
+            title=title, subtitle=subtitle, color=color, geheimcode=geheimcode,
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
         )
@@ -313,7 +282,7 @@ class UIController:
         self.view.render_result_screen(
             title="BUSTED!",
             subtitle="Du hast geschummelt!\nWillst du nochmal spielen?",
-            color="#b91c1c",
+            color="#f97316",
             geheimcode=geheimcode,
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
@@ -329,12 +298,8 @@ class UIController:
             on_speichern_click_callback=self._speichern_und_zurueck,
         )
 
-    def _schleife_fortsetzen(self) -> None:
-        """Bei 'Zurück'-Klick im Dialog: Zuschauer-Schleife weiterlaufen lassen."""
-        self._spielzug_handler.zuschauer_spielzug_schleife_starten()
-
     def _nicht_speichern_und_zurueck(self) -> None:
-        """Bricht das laufende Spiel ohne Speichern ab und kehrt zum Hauptmenü zurück."""
+        """Bricht das laufende Spiel ohne Speichern ab."""
         self._cleanup()
         self.zeige_hauptmenue()
 
@@ -352,15 +317,16 @@ class UIController:
         """Lädt ein gespeichertes Spiel und zeigt das passende Spielfeld."""
         self._cleanup()
         daten = self._service.spiel_fortsetzen()
-
         if daten is None:
-            return  # kein Spielstand – optional: Hinweis anzeigen
+            return
 
         rolle = daten["rolle"]
         modus = daten["modus"]
         zeitlimit = daten["zeitlimit"]
         brett = daten["brett"]
 
+        self._aktuelle_rolle = rolle
+        self._aktuelle_modus = modus
         if zeitlimit > 0:
             self._zeitlimit = zeitlimit
 
@@ -369,28 +335,32 @@ class UIController:
         elif rolle == "Codierer":
             self._fortsetzen_als_codierer(modus, brett, zeitlimit)
 
-    def _fortsetzen_als_rater(self, modus, brett, zeitlimit) -> None:
+    def _fortsetzen_als_rater(self, modus: str, brett, zeitlimit: float) -> None:
+        """Stellt Rater-Spielfeld wieder her."""
         self._zeige_spielfeld_rater(modus)
         self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
         if zeitlimit > 0:
             self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
 
-    def _fortsetzen_als_codierer(self, modus, brett, zeitlimit) -> None:
+    def _fortsetzen_als_codierer(self, modus: str, brett, zeitlimit: float) -> None:
+        """Stellt Codierer-Spielfeld wieder her."""
         self._geheimcode = Farbe.enum_to_hex_farben(brett.geheimcode.get_farbcode())
         self._zeige_spielfeld_codierer(modus)
         self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
+        ##self._service.rater_verlauf_wiederherstellen(brett.rate_versuche)
         self._spielzug_handler.ki_spielzug_schleife_starten()
         if zeitlimit > 0:
             self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
 
-    # --- Anleitung Screen ---
+    # --- Anleitung ---
 
     def _zeige_anleitung_screen(self) -> None:
+        """Zeigt den Anleitungs-Screen."""
         self.view.render_anleitung_screen(
-            on_back_click_callback=self.zeige_hauptmenue
+            on_back_click_callback=self.zeige_hauptmenue,
         )
 
-    # --- Spielstart (delegiert an Handler) ---
+    # --- Spielstart Rater ---
 
     def _starte_rater_standard(self) -> None:
         """Startet ein Standardspiel als Rater."""
@@ -407,6 +377,7 @@ class UIController:
         self._cleanup()
         self._start_handler.starte_rater("Feedback", self._get_config())
         self._zeige_spielfeld_rater("Feedback")
+        self._spielzug_handler.modus_setzen(ist_verzoegert=True)
 
     def _starte_rater_zeitlimit(self, zeitlimit: float) -> None:
         """Startet ein Zeitlimitspiel als Rater."""
@@ -417,6 +388,8 @@ class UIController:
         self._start_handler.starte_rater("Zeitlimit", self._get_config(), zeitlimit)
         self._zeige_spielfeld_rater("Zeitlimit")
         self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
+
+    # --- Spielstart Codierer ---
 
     def _starte_codierer_standard(self) -> None:
         """Öffnet den Geheimcode-Screen für Standardspiel als Codierer."""
@@ -430,6 +403,7 @@ class UIController:
         self._aktuelle_rolle = "Codierer"
         self._aktuelle_modus = "Feedback"
         self._cleanup()
+        self._spielzug_handler.modus_setzen(ist_verzoegert=True)
         self._zeige_geheimcode_setting_screen(modus="Feedback")
 
     def _starte_codierer_zeitlimit(self, zeitlimit: float) -> None:
@@ -440,7 +414,22 @@ class UIController:
         self._zeitlimit = zeitlimit
         self._zeige_geheimcode_setting_screen(modus="Zeitlimit")
 
-    def _starte_zuschauer_standard(self):
+    def _geheimcode_bestaetigen(self, code: list[str], modus: str) -> None:
+        """Verarbeitet den gewählten Geheimcode und startet das Spiel."""
+        self._geheimcode = code.copy()
+        self._start_handler.starte_codierer(
+            modus, self._get_config(), self._geheimcode, self._zeitlimit,
+            self._spielzug_handler.on_ratecode_erhalten,
+        )
+        self._zeige_spielfeld_codierer(modus)
+        self._spielzug_handler.ki_spielzug_schleife_starten()
+        if self._zeitlimit > 0:
+            self._timer.starten(int(self._zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+
+    # --- Spielstart Zuschauer ---
+
+    def _starte_zuschauer_standard(self) -> None:
+        """Startet ein Standardspiel als Zuschauer."""
         self._aktuelle_rolle = "Zuschauer"
         self._aktuelle_modus = "Standard"
         self._cleanup()
@@ -448,42 +437,47 @@ class UIController:
         self._zeige_spielfeld_zuschauer("Standard")
         self._spielzug_handler.zuschauer_spielzug_schleife_starten()
 
-    def _starte_zuschauer_feedback(self):
+    def _starte_zuschauer_feedback(self) -> None:
+        """Startet ein Feedbackspiel als Zuschauer."""
         self._aktuelle_rolle = "Zuschauer"
         self._aktuelle_modus = "Feedback"
         self._cleanup()
         self._start_handler.starte_zuschauer("Feedback", self._get_config())
+        self._spielzug_handler.modus_setzen(ist_verzoegert=True)
         self._zeige_spielfeld_zuschauer("Feedback")
         self._spielzug_handler.zuschauer_spielzug_schleife_starten()
 
-    def _starte_zuschauer_zeitlimit(self, zeitlimit: float):
+    def _starte_zuschauer_zeitlimit(self, zeitlimit: float) -> None:
+        """Startet ein Zeitlimitspiel als Zuschauer."""
         self._aktuelle_rolle = "Zuschauer"
         self._aktuelle_modus = "Zeitlimit"
         self._cleanup()
         self._zeitlimit = zeitlimit
         self._start_handler.starte_zuschauer("Zeitlimit", self._get_config(), zeitlimit)
         self._zeige_spielfeld_zuschauer("Zeitlimit")
-        self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
         self._spielzug_handler.zuschauer_spielzug_schleife_starten()
+        self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
 
-    def _geheimcode_bestaetigen(self, code: list[str], modus: str) -> None:
-        """Verarbeitet den gewählten Geheimcode und startet das Spiel."""
-        self._geheimcode = code.copy()
-        self._start_handler.starte_codierer(modus, self._get_config(), self._geheimcode, self._zeitlimit,
-                                            self._spielzug_handler.on_ratecode_erhalten)
-        self._zeige_spielfeld_codierer(modus)
-        self._spielzug_handler.ki_spielzug_schleife_starten()
-        if modus == "Zeitlimit":
-            self._timer.starten(int(self._zeitlimit), on_abgelaufen=self._zeige_lose_screen)
-
-
-    # --- Multiplayer Events ---
+    # --- Multiplayer ---
 
     def _toggle_game_mode(self) -> None:
         """Wechselt zwischen Singleplayer und Multiplayer."""
         self._is_multiplayer = not self._is_multiplayer
         self._ist_entfernt = self._is_multiplayer
         self.zeige_hauptmenue()
+
+    # --- Timer ---
+
+    def _handle_timer_reset(self) -> None:
+        """Startet den Timer nach einem erfolgreichen Spielzug neu."""
+        if self._aktuelle_modus == "Zeitlimit" and self._zeitlimit > 0:
+            self._timer.starten(self._zeitlimit, on_abgelaufen=self._zeige_lose_screen)
+
+    def _timer_reset_und_stop(self) -> None:
+        """Setzt den Timer zurück und stoppt ihn (zeigt Ausgangswert an)."""
+        if self._zeitlimit > 0:
+            self._timer.stop()
+            self.view.update_timer(int(self._zeitlimit))
 
     # --- Cleanup ---
 
@@ -506,9 +500,3 @@ class UIController:
         """Startet die Applikation."""
         self.zeige_hauptmenue()
         self.view.root.mainloop()
-
-    def _handle_timer_reset(self):
-        """Callback für den Timer-Reset nach einem erfolgreichen Spielzug."""
-        if self._aktuelle_modus == "Zeitlimit" and self._zeitlimit > 0:
-            self._timer.stop()
-            self._timer.starten(self._zeitlimit, on_abgelaufen=self._zeige_lose_screen)

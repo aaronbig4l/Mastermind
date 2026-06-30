@@ -7,15 +7,16 @@ class TimerHandler:
     def __init__(self, view: UIView):
         self._view = view
         self._after_id = None
-        self._remaining: int = 0
+        self._current_time: float = 0.0
+        self._max_time: float = 0.0
         self._on_abgelaufen = None
 
     @property
-    def remaining_time(self) -> int:
+    def remaining_time(self) -> float:
         """Gibt die verbleibende Zeit in Sekunden zurück."""
-        return self._remaining
+        return max(0.0, round(self._max_time - self._current_time, 1))
 
-    def starten(self, sekunden: int, on_abgelaufen) -> None:
+    def starten(self, ms_sekunden: float, on_abgelaufen) -> None:
         """Startet den Countdown-Timer.
 
         Args:
@@ -23,7 +24,8 @@ class TimerHandler:
             on_abgelaufen: Callback wenn die Zeit abgelaufen ist.
         """
         self.stop()
-        self._remaining = sekunden
+        self._max_time = float(ms_sekunden)
+        self._current_time = 0.0
         self._on_abgelaufen = on_abgelaufen
         self._tick()
 
@@ -36,28 +38,41 @@ class TimerHandler:
     def reset(self) -> None:
         """Stoppt den Timer und setzt die Zeit zurück."""
         self.stop()
-        self._remaining = 0
+        self._current_time = 0.0
+        self._max_time = 0.0
         self._on_abgelaufen = None
 
     def _tick(self) -> None:
-        """Interner Timer-Tick: aktualisiert UI und prüft Ablauf."""
-        if self._remaining > 0:
-            self._remaining -= 1
-            self._view.update_timer(self._remaining)
+        """Interner Timer-Tick: aktualisiert UI alle 100ms und prüft Limit."""
+        if self._current_time < self._max_time:
+            if hasattr(self._view, "lbl_timer") and self._view.lbl_timer is None:
+                self._view.lbl_timer.config(text=f"{self._current_time:.1f}s / {self._max_time:.1f}s")
+
+            if hasattr(self._view, "update_timer"):
+                self._view.update_timer(self.remaining_time)
+
             self._farbe_aktualisieren()
-            self._after_id = self._view.root.after(1000, self._tick)
+
+            self._current_time = round(self._current_time + 0.1, 1)
+
+            self._after_id = self._view.root.after(100, self._tick)
         else:
             self._after_id = None
-            if self._on_abgelaufen:
+            if hasattr(self._view, "lbl_timer") and self._view.lbl_timer is not None:
+                self._view.lbl_timer.config(text=f"{self._current_time:.1f}s / {self._max_time:.1f}s")
+
+            if self._on_abgelaufen and callable(self._on_abgelaufen):
                 self._on_abgelaufen()
 
     def _farbe_aktualisieren(self) -> None:
         """Aktualisiert die Timer-Farbe basierend auf der verbleibenden Zeit."""
         if not hasattr(self._view, "lbl_timer") or self._view.lbl_timer is None:
             return
-        if self._remaining <= 10:
+
+        left_time = self.remaining_time
+        if left_time <= 5.0:
             self._view.lbl_timer.config(fg="#ef4444")
-        elif self._remaining <= 15:
+        elif left_time <= 10.0:
             self._view.lbl_timer.config(fg="#f59e0b")
         else:
             self._view.lbl_timer.config(fg="#ffffff")

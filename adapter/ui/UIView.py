@@ -270,10 +270,12 @@ class UIView:
                 fg="#ffffff",
             ).pack(pady=(4, 0))
 
+            display_time = f"0.0s / {float(initial_time or 0):.1f}s"
+
             self.lbl_timer = tk.Label(
                 info_frame,
-                text=str(initial_time),
-                font=("Courier New", 18, "bold"),
+                text=display_time,
+                font=("Courier New", 12, "bold"),
                 bg="#64748b",
                 fg="#f59e0b",
             )
@@ -479,7 +481,7 @@ class UIView:
         self.root.geometry("450x500")
 
         self._create_title(frame, f"ZEITLIMIT\n({rolle_text.upper()})")
-        self.zeit_var = tk.IntVar(value=15)
+        self.zeit_var = tk.DoubleVar(value=15.0)
 
         counter_container = tk.Frame(frame, bg="#64748b")
         counter_container.pack(pady=30)
@@ -487,8 +489,8 @@ class UIView:
         entry_zeit = tk.Entry(
             counter_container,
             textvariable=self.zeit_var,
-            font=(self.pixel_font_btn[0], 16, "bold"),
-            width=5,
+            font=(self.pixel_font_btn[0], 14, "bold"),
+            width=6,
             justify="center",
             bd=3,
             relief="sunken",
@@ -503,13 +505,13 @@ class UIView:
 
         def _increase_time():
             current = self.zeit_var.get()
-            if current < 60:
-                self.zeit_var.set(current + 1)
+            if current < 60.0:
+                self.zeit_var.set(round(current + 0.1, 1))
 
         def _decrease_time():
             current = self.zeit_var.get()
-            if current > 1:
-                self.zeit_var.set(current - 1)
+            if current > 0.5:
+                self.zeit_var.set(round(current - 0.1, 1))
 
         tk.Button(arrow_container, text="▲", command=_increase_time, **self.arrow_btn_style).pack(side="top",
                                                                                                   pady=(0, 2))
@@ -619,9 +621,7 @@ class UIView:
             modus,
             geheimcode,
             on_back_zum_menu_click_callback,
-            on_confirm_click_callback=None,
-            on_black_click=None,
-            on_white_click=None,
+            on_confirm_click_callback,
             initial_time=None
     ):
         left_board, right_board, bottom_frame = self._create_game_layout()
@@ -1099,4 +1099,3 @@ class UIView:
             self.btn_white.config(state=state)
         if hasattr(self, "btn_feedback_confirm") and self.btn_feedback_confirm:
             self.btn_feedback_confirm.config(state=state)
-

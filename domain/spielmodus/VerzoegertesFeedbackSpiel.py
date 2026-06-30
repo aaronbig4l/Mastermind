@@ -8,6 +8,9 @@ from domain.SpielZustand import SpielZustand
 
 class VerzoegertesFeedbackSpiel(Spielmodus):
 
+    def __init__(self):
+        self._letzte_schwarze = 0
+
     def spielzug(self, brett, codierer, rater) -> SpielZustand:
         if len(brett.rate_versuche) >= brett.anzahl_versuche:
             return SpielZustand.VERLOREN
@@ -19,8 +22,7 @@ class VerzoegertesFeedbackSpiel(Spielmodus):
         except InkonsistenteBewertungFehler:
             return SpielZustand.GESCHUMMELT
 
-        alle_richtig = echte_bewertung.anzahl_schwarz == brett.anzahl_positionen
-        if alle_richtig:
+        if echte_bewertung.anzahl_schwarz == brett.anzahl_positionen:
             rater.bewertung_setzen(echte_bewertung)
             brett.versuch_hinzufuegen(Rateversuch(ratecode, echte_bewertung))
             return SpielZustand.GEWONNEN
@@ -30,15 +32,16 @@ class VerzoegertesFeedbackSpiel(Spielmodus):
         except InkonsistenteBewertungFehler:
             return SpielZustand.GESCHUMMELT
 
-        schwarze_vom_vorherigen = self._schwarze_vom_vorherigen_versuch(brett)
-        weisse_vom_aktuellen = echte_bewertung.anzahl_weiss
-
         verzoegerte_bewertung = Bewertung(
-            [Farbe.SCHWARZ] * schwarze_vom_vorherigen
-            + [Farbe.WEISS] * weisse_vom_aktuellen,
+            [Farbe.SCHWARZ] * self._letzte_schwarze +
+            [Farbe.WEISS] * echte_bewertung.anzahl_weiss
         )
 
-        brett.versuch_hinzufuegen(Rateversuch(ratecode, verzoegerte_bewertung))
+        self._letzte_schwarze = echte_bewertung.anzahl_schwarz
+
+        brett.versuch_hinzufuegen(
+            Rateversuch(ratecode, verzoegerte_bewertung)
+        )
 
         if len(brett.rate_versuche) >= brett.anzahl_versuche:
             return SpielZustand.VERLOREN

@@ -206,7 +206,7 @@ class UIController:
             on_confirm_click_callback=self._bewertung_bestaetigen,
             on_black_click=lambda: self._spielzug_handler.on_feedback_pin_klick("#000000"),
             on_white_click=lambda: self._spielzug_handler.on_feedback_pin_klick("#ffffff"),
-            initial_time=self._zeitlimit
+            initial_time=self._zeitlimit if modus == "Zeitlimit" else None,
         )
         if self.view.btn_feedback_confirm:
             self.view.btn_feedback_confirm.config(state="normal")
@@ -217,6 +217,7 @@ class UIController:
             modus=modus,
             geheimcode=self._service.get_geheimcode_hex(),
             on_back_zum_menu_click_callback=self._zeige_confirm_screen,
+            initial_time=self._zeitlimit if modus == "Zeitlimit" else None,
         )
 
     def _bewertung_bestaetigen(self) -> None:
@@ -233,39 +234,58 @@ class UIController:
         )
 
     # --- Screen-Routing: Ergebnis ---
+    def _spiel_beenden(self) -> list[str] | None:
+        """Stoppt Timer und Handler, gibt Geheimcode zurück, bricht Spiel ab.
+
+        Returns:
+            Geheimcode als Hex-Liste, oder None wenn kein aktives Spiel.
+        """
+        if not self._service.hat_aktives_spiel():
+            return None
+        self._timer.stop()
+        self._spielzug_handler.reset()
+        geheimcode = self._service.get_geheimcode_hex()
+        self._service.spiel_abbrechen()
+        return geheimcode
 
     def _zeige_win_screen(self) -> None:
         """Zeigt den Gewonnen-Screen."""
-        self._timer.stop()
+        geheimcode = self._spiel_beenden()
+        if geheimcode is None:
+            return
         self.view.render_result_screen(
             title="YOU WIN!",
             subtitle="Gut gemacht!\nDu hast den Code geknackt.",
             color="#2dbf13",
-            geheimcode=self._service.get_geheimcode_hex(),
+            geheimcode=geheimcode,
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
         )
 
     def _zeige_lose_screen(self) -> None:
         """Zeigt den Verloren-Screen."""
-        self._timer.stop()
+        geheimcode = self._spiel_beenden()
+        if geheimcode is None:
+            return
         self.view.render_result_screen(
             title="YOU LOSE!",
             subtitle="Verloren!\nWillst du nochmal spielen?",
             color="#b91c1c",
-            geheimcode=self._service.get_geheimcode_hex(),
+            geheimcode=geheimcode,
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
         )
 
     def _zeige_schummel_screen(self) -> None:
         """Zeigt den Geschummelt-Screen."""
-        self._timer.stop()
+        geheimcode = self._spiel_beenden()
+        if geheimcode is None:
+            return
         self.view.render_result_screen(
             title="BUSTED!",
             subtitle="Du hast geschummelt!\nWillst du nochmal spielen?",
             color="#b91c1c",
-            geheimcode=self._service.get_geheimcode_hex(),
+            geheimcode=geheimcode,
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
         )
@@ -390,7 +410,6 @@ class UIController:
         self._cleanup()
         self._zeitlimit = zeitlimit
         self._zeige_geheimcode_setting_screen(modus="Zeitlimit")
-        self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
 
     def _starte_zuschauer_standard(self):
         self._cleanup()
@@ -419,6 +438,9 @@ class UIController:
                                             self._spielzug_handler.on_ratecode_erhalten)
         self._zeige_spielfeld_codierer(modus)
         self._spielzug_handler.ki_spielzug_schleife_starten()
+        if modus == "Zeitlimit":
+            self._timer.starten(int(self._zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+
 
     # --- Multiplayer Events ---
 

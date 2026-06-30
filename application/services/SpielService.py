@@ -1,21 +1,23 @@
-from adapter.rater.RaterMensch import RaterMensch
 from application.SpielConfig import SpielConfig
+from application.factories.SpielmodusFactory import SpielmodusFactory
 from application.factories.CodiererFactory import CodiererFactory
 from application.factories.RaterFactory import RaterFactory
 from application.factories.SpielFactory import SpielFactory
 from domain.Spiel import Spiel
 from domain.SpielZustand import SpielZustand
 from domain.Zuschauer import Zuschauer
-from domain.spielbrett.Brett import Brett
+from domain.spielbrett.Bewertung import Bewertung
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Geheimcode import Geheimcode
 from domain.spielmodus.Spielmodus import Spielmodus
+from ports.SpielRepositoryPort import SpielRepositoryPort
 
 
 class SpielService:
     """Application Service: Orchestriert Spielerstellung und Spielzüge."""
 
-    def __init__(self):
+    def __init__(self, repository: SpielRepositoryPort | None = None):
+        self._repository = repository
         self.spiel: Spiel | None = None
         self.zuschauer: Zuschauer | None = None
 
@@ -86,11 +88,6 @@ class SpielService:
         if self.spiel is not None:
             self.spiel.pausieren()
 
-    def spiel_fortsetzen(self) -> None:
-        """Setzt ein pausiertes Spiel fort."""
-        if self.spiel is not None:
-            self.spiel.fortsetzen()
-
     def spiel_abbrechen(self) -> None:
         """Bricht das aktuelle Spiel ab und räumt auf."""
         if self.spiel is not None:
@@ -129,13 +126,72 @@ class SpielService:
         geheimcode = self.spiel.brett.geheimcode.get_farbcode()
         return Farbe.enum_to_hex_farben(geheimcode)
 
-    def spiel_laden_und_fortsetzen(
-            self,
-            spielmodus: Spielmodus,
-            rater,
-            codierer,
-            brett: Brett,
-    ) -> None:
-        """Setzt ein gespeichertes Spiel fort."""
+    def feedback_setzen(self, bewertung: Bewertung) -> None:
+        """Gibt die manuelle Bewertung an den Codierer weiter."""
+        if self.spiel is not None:
+            self.spiel.codierer.feedback_setzen(bewertung)
+
+    def spiel_fortsetzen(self) -> dict | None:
+        """Lädt einen gespeicherten Spielstand und stellt das Spiel wieder her.
+
+        Returns:
+            Dict mit 'rolle', 'modus', 'zeitlimit', 'brett' für die UI,
+            oder None wenn kein Spielstand existiert.
+        """
+        daten = self._repository.laden()
+        if not daten:
+            return None
+
+        brett = daten["brett"]
+        rolle = daten["rolle"]
+        modus = daten["modus"]
+        zeitlimit = daten["einstellungen"].get("zeitlimit_sekunden", 0)
+
+        config = SpielConfig(
+            anzahl_positionen=brett.anzahl_positionen,
+            anzahl_farben=brett.anzahl_farben,
+            anzahl_versuche=brett.anzahl_versuche,
+        )
+        spielmodus = SpielmodusFactory.erstellen(modus, zeitlimit)
+
+        rater, codierer = self._rollen_fuer_fortsetzen(rolle, config, brett)
         self.spiel = SpielFactory.erstellen_aus_speicherstand(spielmodus, rater, codierer, brett)
         self.spiel.spielzustand = SpielZustand.IMSPIEL
+
+        return {"rolle": rolle, "modus": modus, "zeitlimit": zeitlimit, "brett": brett}
+
+    def spiel_speichern(self, rolle: str, modus: str, zeitlimit: float = 0) -> bool:
+        """Speichert den aktuellen Spielstand über das Repository.
+
+        Args:
+            rolle: Die Rolle des Spielers ("Rater" oder "Codierer").
+            modus: Der Spielmodus ("Standard", "Feedback", "Zeitlimit").
+            zeitlimit: Zeitlimit in Sekunden, 0 wenn keins.
+
+        Returns:
+            True wenn gespeichert wurde, False wenn kein aktives Spiel existiert.
+        """
+        if self.spiel is None:
+            return False
+
+        self._repository.speichern(
+            brett=self.spiel.brett,
+            rolle=rolle,
+            modus=modus,
+            zeitlimit=int(zeitlimit) if zeitlimit > 0 else None,
+        )
+        return True
+
+    def _rollen_fuer_fortsetzen(self, rolle, config, brett):
+        """Erstellt Rater und Codierer passend zur gespeicherten Rolle."""
+        if rolle == "Rater":
+            return (
+                RaterFactory.erstellen(config, ist_mensch=True),
+                CodiererFactory.erstellen(config, ist_mensch=False),
+            )
+        if rolle == "Codierer":
+            return (
+                RaterFactory.erstellen(config, ist_mensch=False),
+                CodiererFactory.erstellen(config, ist_mensch=True, geheimcode=brett.geheimcode),
+            )
+        raise ValueError(f"Fortsetzen für Rolle '{rolle}' nicht unterstützt.")

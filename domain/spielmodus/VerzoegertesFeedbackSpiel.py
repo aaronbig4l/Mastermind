@@ -26,7 +26,6 @@ class VerzoegertesFeedbackSpiel(Spielmodus):
         verzoegerte_bewertung = Bewertung(
             [Farbe.SCHWARZ] * schwarze_vom_vorherigen
             + [Farbe.WEISS] * weisse_vom_aktuellen,
-            brett.anzahl_positionen,
         )
 
         rater.bewertung_setzen(verzoegerte_bewertung)

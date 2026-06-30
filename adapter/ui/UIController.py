@@ -36,7 +36,8 @@ class UIController:
             service=self._service,
             on_gewonnen=self._zeige_win_screen,
             on_verloren=self._zeige_lose_screen,
-            on_geschummelt=self._zeige_schummel_screen
+            on_geschummelt=self._zeige_schummel_screen,
+            on_zug_erfolgreich=self._handle_timer_reset
         )
         self._timer = TimerHandler(self.view)
 
@@ -202,8 +203,12 @@ class UIController:
             geheimcode=self._geheimcode,
             on_back_zum_menu_click_callback=self._zeige_confirm_screen,
             on_confirm_click_callback=self._bewertung_bestaetigen,
+            on_black_click=lambda: self._spielzug_handler.on_feedback_pin_klick("#000000"),
+            on_white_click=lambda: self._spielzug_handler.on_feedback_pin_klick("#ffffff"),
             initial_time=self._zeitlimit
         )
+        if self.view.btn_feedback_confirm:
+            self.view.btn_feedback_confirm.config(state="normal")
 
     def _zeige_spielfeld_zuschauer(self, modus):
         """Zeigt das Spielfeld für den Zuschauer-Modus."""
@@ -215,6 +220,8 @@ class UIController:
 
     def _bewertung_bestaetigen(self) -> None:
         self._spielzug_handler.feedback_bestaetigen()
+        if self.view.btn_feedback_confirm:
+            self.view.btn_feedback_confirm.config(state="normal")
 
     def _zeige_geheimcode_setting_screen(self, modus: str) -> None:
         """Zeigt den Screen zur Geheimcode-Eingabe."""
@@ -264,11 +271,16 @@ class UIController:
 
     def _zeige_confirm_screen(self) -> None:
         """Zeigt den Bestätigungsdialog zum Spiel verlassen."""
+        self._spielzug_handler.reset()
         self.view.render_confirm_screen(
             on_nein_click_callback=lambda: None,
             on_ja_click_callback=self.zeige_hauptmenue,
             on_speichern_click_callback=self._speichern_und_zurueck,
         )
+
+    def _schleife_fortsetzen(self) -> None:
+        """Bei 'Zurück'-Klick im Dialog: Zuschauer-Schleife weiterlaufen lassen."""
+        self._spielzug_handler.zuschauer_spielzug_schleife_starten()
 
     def _speichern_und_zurueck(self) -> None:
         """Speichert das laufende Spiel und kehrt zum Hauptmenü zurück."""
@@ -375,13 +387,13 @@ class UIController:
         self._cleanup()
         self._start_handler.starte_zuschauer("Standard", self._get_config())
         self._zeige_spielfeld_zuschauer("Standard")
-        self._spielzug_handler.zuschauer_spielzug_schleife()
+        self._spielzug_handler.zuschauer_spielzug_schleife_starten()
 
     def _starte_zuschauer_feedback(self):
         self._cleanup()
         self._start_handler.starte_zuschauer("Feedback", self._get_config())
         self._zeige_spielfeld_zuschauer("Feedback")
-        self._spielzug_handler.zuschauer_spielzug_schleife()
+        self._spielzug_handler.zuschauer_spielzug_schleife_starten()
 
     def _starte_zuschauer_zeitlimit(self, zeitlimit: float):
         self._cleanup()
@@ -389,7 +401,7 @@ class UIController:
         self._start_handler.starte_zuschauer("Zeitlimit", self._get_config(), zeitlimit)
         self._zeige_spielfeld_zuschauer("Zeitlimit")
         self._timer.starten(int(zeitlimit), on_abgelaufen=self._zeige_lose_screen)
-        self._spielzug_handler.zuschauer_spielzug_schleife()
+        self._spielzug_handler.zuschauer_spielzug_schleife_starten()
 
     def _geheimcode_bestaetigen(self, code: list[str], modus: str) -> None:
         """Verarbeitet den gewählten Geheimcode und startet das Spiel."""
@@ -428,3 +440,9 @@ class UIController:
         """Startet die Applikation."""
         self.zeige_hauptmenue()
         self.view.root.mainloop()
+
+    def _handle_timer_reset(self):
+        """Callback für den Timer-Reset nach einem erfolgreichen Spielzug."""
+        if self._aktuelle_modus == "Zeitlimit" and self._zeitlimit > 0:
+            self._timer.stop()
+            self._timer.starten(int(self._zeitlimit), on_abgelaufen=self._zeige_lose_screen)

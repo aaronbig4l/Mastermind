@@ -72,6 +72,11 @@ class UIView:
         self.current_feedback_pin = 0
         self.btn_feedback_confirm = None
 
+        self.btn_confirm = None
+        self.lbl_timer = None
+        self.btn_black = None
+        self.btn_white = None
+
     def _load_pixel_font(self):
         current_file_path = Path(__file__).resolve()
         font_path = current_file_path.parent / "fonts" / "PressStart2P-Regular.ttf"
@@ -615,6 +620,8 @@ class UIView:
             geheimcode,
             on_back_zum_menu_click_callback,
             on_confirm_click_callback=None,
+            on_black_click=None,
+            on_white_click=None,
             initial_time=None
     ):
         left_board, right_board, bottom_frame = self._create_game_layout()
@@ -625,7 +632,7 @@ class UIView:
         feedback_controls = tk.Frame(left_board, bg="#64748b", pady=6)
         feedback_controls.pack(fill="x", pady=(12, 0))
 
-        btn_black = tk.Button(
+        self.btn_black = tk.Button(
             feedback_controls,
             bg="#000000",
             width=4,
@@ -633,11 +640,12 @@ class UIView:
             bd=2,
             relief="raised",
             activebackground="#000000",
-            command=lambda: self.add_feedback_pin("#000000")
+            state="disabled",
+            command=on_black_click,
         )
-        btn_black.pack(side="left", padx=8, expand=True)
+        self.btn_black.pack(side="left", padx=8, expand=True)
 
-        btn_white = tk.Button(
+        self.btn_white = tk.Button(
             feedback_controls,
             bg="#ffffff",
             width=4,
@@ -645,9 +653,10 @@ class UIView:
             bd=2,
             relief="raised",
             activebackground="#ffffff",
-            command=lambda: self.add_feedback_pin("#ffffff")
+            state="disabled",
+            command=on_white_click,
         )
-        btn_white.pack(side="left", padx=8, expand=True)
+        self.btn_white.pack(side="left", padx=8, expand=True)
 
         self.btn_feedback_confirm = tk.Button(
             feedback_controls,
@@ -851,7 +860,8 @@ class UIView:
         tk.Button(
             button_frame,
             text="SPEICHERN!",
-            command=lambda: (confirm_window.destroy(), on_speichern_click_callback() if on_speichern_click_callback else on_ja_click_callback()),
+            command=lambda: (confirm_window.destroy(),
+                             on_speichern_click_callback() if on_speichern_click_callback else on_ja_click_callback()),
             bg="#2dbf13",
             fg="#ffffff",
             font=(self.pixel_font_btn[0], 7, "bold"),
@@ -1042,6 +1052,7 @@ class UIView:
             self.lbl_timer.config(text=str(value))
 
     def add_feedback_pin(self, color):
+        print(f"add_feedback_pin: row {self.current_feedback_row} → {self.current_feedback_row + 1}")
         if not self.feedback_rows:
             return
 
@@ -1062,15 +1073,30 @@ class UIView:
         if self.btn_feedback_confirm is not None:
             self.btn_feedback_confirm.config(state="normal")
 
-    def get_feedback_farben(self) -> list[str]:
+    def get_feedback_farben(self, row: int) -> list[str]:
         """Gibt die gesetzten Feedback-Pin-Farben als Hex-Strings zurück."""
-        row_index = len(self.feedback_rows) - 1 - self.current_feedback_row
+        row_index = len(self.feedback_rows) - 1 - row
         row_dots = self.feedback_rows[row_index]
         return [dot["fg"] for dot in row_dots if dot["fg"] != "#cbd5e1"]
 
     def feedback_zuruecksetzen(self) -> None:
         """Bereitet die Feedback-Row für den nächsten Zug vor."""
+        print(f"feedback_zuruecksetzen: row {self.current_feedback_row} → {self.current_feedback_row + 1}")
         self.current_feedback_pin = 0
         self.current_feedback_row += 1
         if hasattr(self, "btn_feedback_confirm") and self.btn_feedback_confirm:
             self.btn_feedback_confirm.config(state="disabled")
+
+
+    def set_feedback_eingabe_aktiv(self, aktiv: bool) -> None:
+        """Aktiviert/deaktiviert alle Feedback-Buttons."""
+        print(f"set_feedback_eingabe_aktiv({aktiv})")
+
+        state = "normal" if aktiv else "disabled"
+        if hasattr(self, "btn_black") and self.btn_black:
+            self.btn_black.config(state=state)
+        if hasattr(self, "btn_white") and self.btn_white:
+            self.btn_white.config(state=state)
+        if hasattr(self, "btn_feedback_confirm") and self.btn_feedback_confirm:
+            self.btn_feedback_confirm.config(state=state)
+

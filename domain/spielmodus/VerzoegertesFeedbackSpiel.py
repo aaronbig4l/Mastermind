@@ -33,8 +33,8 @@ class VerzoegertesFeedbackSpiel(Spielmodus):
             return SpielZustand.GESCHUMMELT
 
         verzoegerte_bewertung = Bewertung(
-            [Farbe.SCHWARZ] * self._letzte_schwarze +
-            [Farbe.WEISS] * echte_bewertung.anzahl_weiss
+            [Farbe.SCHWARZ] * self._letzte_schwarze
+            + [Farbe.WEISS] * (echte_bewertung.anzahl_schwarz + echte_bewertung.anzahl_weiss)
         )
 
         self._letzte_schwarze = echte_bewertung.anzahl_schwarz

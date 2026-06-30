@@ -1,3 +1,4 @@
+from application.exceptions.inkonsistente_bewertung_fehler import InkonsistenteBewertungFehler
 from domain.spielbrett.Bewertung import Bewertung
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Rateversuch import Rateversuch
@@ -12,13 +13,22 @@ class VerzoegertesFeedbackSpiel(Spielmodus):
             return SpielZustand.VERLOREN
 
         ratecode = rater.raten()
-        echte_bewertung = codierer.vergleichen(ratecode, brett.geheimcode)
+
+        try:
+            echte_bewertung = codierer.vergleichen(ratecode, brett.geheimcode)
+        except InkonsistenteBewertungFehler:
+            return SpielZustand.GESCHUMMELT
 
         alle_richtig = echte_bewertung.anzahl_schwarz == brett.anzahl_positionen
         if alle_richtig:
             rater.bewertung_setzen(echte_bewertung)
             brett.versuch_hinzufuegen(Rateversuch(ratecode, echte_bewertung))
             return SpielZustand.GEWONNEN
+
+        try:
+            rater.bewertung_setzen(echte_bewertung)
+        except InkonsistenteBewertungFehler:
+            return SpielZustand.GESCHUMMELT
 
         schwarze_vom_vorherigen = self._schwarze_vom_vorherigen_versuch(brett)
         weisse_vom_aktuellen = echte_bewertung.anzahl_weiss
@@ -28,7 +38,6 @@ class VerzoegertesFeedbackSpiel(Spielmodus):
             + [Farbe.WEISS] * weisse_vom_aktuellen,
         )
 
-        rater.bewertung_setzen(verzoegerte_bewertung)
         brett.versuch_hinzufuegen(Rateversuch(ratecode, verzoegerte_bewertung))
 
         if len(brett.rate_versuche) >= brett.anzahl_versuche:

@@ -621,7 +621,10 @@ class UIView:
             modus,
             geheimcode,
             on_back_zum_menu_click_callback,
-            on_confirm_click_callback,
+            on_confirm_click_callback=None,
+            on_delete_click_callback=None,
+            on_black_click=None,
+            on_white_click=None,
             initial_time=None
     ):
         left_board, right_board, bottom_frame = self._create_game_layout()
@@ -657,6 +660,22 @@ class UIView:
             command=on_white_click,
         )
         self.btn_white.pack(side="left", padx=8, expand=True)
+
+        self.btn_feedback_delete = tk.Button(
+            feedback_controls,
+            text="DEL",
+            command=on_delete_click_callback,
+            font=("Courier New", 8, "bold"),
+            bg="#b91c1c",
+            fg="#ffffff",
+            activebackground="#991b1b",
+            activeforeground="#ffffff",
+            width=4,
+            height=2,
+            bd=2,
+            relief="raised",
+        )
+        self.btn_feedback_delete.pack(side="left", padx=5, expand=True)
 
         self.btn_feedback_confirm = tk.Button(
             feedback_controls,
@@ -1099,3 +1118,18 @@ class UIView:
             self.btn_white.config(state=state)
         if hasattr(self, "btn_feedback_confirm") and self.btn_feedback_confirm:
             self.btn_feedback_confirm.config(state=state)
+
+    def remove_last_feedback_pin(self, row: int) -> None:
+        """Löscht den zuletzt gesetzten Feedback-Pin und korrigiert den Index."""
+        if self.current_feedback_pin <= 0:
+            return
+
+        row_index = len(self.feedback_rows) - 1 - row
+        row_dots = self.feedback_rows[row_index]
+
+        self.current_feedback_pin -= 1
+
+        dot = row_dots[self.current_feedback_pin]
+        dot.config(fg="#cbd5e1")
+
+        print(f"remove_last_feedback_pin: Pin bei Index {self.current_feedback_pin} gelöscht.")

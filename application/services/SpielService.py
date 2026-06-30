@@ -7,6 +7,7 @@ from domain.Spiel import Spiel
 from domain.SpielZustand import SpielZustand
 from domain.Zuschauer import Zuschauer
 from domain.spielbrett.Bewertung import Bewertung
+from domain.spielbrett.Brett import Brett
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Geheimcode import Geheimcode
 from domain.spielmodus.Spielmodus import Spielmodus
@@ -110,6 +111,12 @@ class SpielService:
         if self.zuschauer is not None:
             return self.zuschauer.verzoegerung_in_sekunden
         return 1.0
+
+    def feedback_setzen(self, bewertung: Bewertung) -> None:
+        """Gibt die manuelle Bewertung an den Codierer weiter."""
+        if self.spiel is not None:
+            self.spiel.codierer.feedback_setzen(bewertung)
+
 
     def _erstelle_und_starte(
         self,

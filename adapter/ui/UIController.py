@@ -234,24 +234,54 @@ class UIController:
     # --- Screen-Routing: Ergebnis ---
 
     def _zeige_win_screen(self) -> None:
-        """Zeigt den Gewonnen-Screen."""
+        """Zeigt den Gewonnen-Screen (Rater gewinnt / Codierer verliert / Zuschauer fertig)."""
         self._timer.stop()
+        print(self._aktuelle_rolle)
+
+        if self._aktuelle_rolle == "Zuschauer":
+            title = "SPIEL BEENDET"
+            subtitle = "Der Rater (KI)\nhat den Code geknackt!"
+            color = "#3b82f6"
+        elif self._aktuelle_rolle == "Codierer":
+            title = "YOU LOSE!"
+            subtitle = "Die KI hat\ndeinen Code geknackt!\nVersuch es nochmal."
+            color = "#b91c1c"
+        else:
+            title = "YOU WIN!"
+            subtitle = "Gut gemacht!\nDu hast den Code geknackt."
+            color = "#2dbf13"
+
         self.view.render_result_screen(
-            title="YOU WIN!",
-            subtitle="Gut gemacht!\nDu hast den Code geknackt.",
-            color="#2dbf13",
+            title=title,
+            subtitle=subtitle,
+            color=color,
             geheimcode=self._service.get_geheimcode_hex(),
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
         )
 
     def _zeige_lose_screen(self) -> None:
-        """Zeigt den Verloren-Screen."""
+        """Zeigt den Verloren-Screen (Rater verliert / Codierer gewinnt / Zuschauer fertig)."""
         self._timer.stop()
+        print(self._aktuelle_rolle)
+
+        if self._aktuelle_rolle == "Zuschauer":
+            title = "SPIEL BEENDET"
+            subtitle = "Der Codierer (KI)\nhat gewonnen!\nDer Rater hat\nes nicht geschafft."
+            color = "#3b82f6"
+        elif self._aktuelle_rolle == "Codierer":
+            title = "YOU WIN!"
+            subtitle = "Großartig!\nDie KI konnte deinen Code nicht knacken."
+            color = "#2dbf13"
+        else:
+            title = "YOU LOSE!"
+            subtitle = "Verloren!\nWillst du nochmal spielen?"
+            color = "#b91c1c"
+
         self.view.render_result_screen(
-            title="YOU LOSE!",
-            subtitle="Verloren!\nWillst du nochmal spielen?",
-            color="#b91c1c",
+            title=title,
+            subtitle=subtitle,
+            color=color,
             geheimcode=self._service.get_geheimcode_hex(),
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
@@ -384,18 +414,24 @@ class UIController:
         self._zeige_geheimcode_setting_screen(modus="Zeitlimit")
 
     def _starte_zuschauer_standard(self):
+        self._aktuelle_rolle = "Zuschauer"
+        self._aktuelle_modus = "Standard"
         self._cleanup()
         self._start_handler.starte_zuschauer("Standard", self._get_config())
         self._zeige_spielfeld_zuschauer("Standard")
         self._spielzug_handler.zuschauer_spielzug_schleife_starten()
 
     def _starte_zuschauer_feedback(self):
+        self._aktuelle_rolle = "Zuschauer"
+        self._aktuelle_modus = "Feedback"
         self._cleanup()
         self._start_handler.starte_zuschauer("Feedback", self._get_config())
         self._zeige_spielfeld_zuschauer("Feedback")
         self._spielzug_handler.zuschauer_spielzug_schleife_starten()
 
     def _starte_zuschauer_zeitlimit(self, zeitlimit: float):
+        self._aktuelle_rolle = "Zuschauer"
+        self._aktuelle_modus = "Zeitlimit"
         self._cleanup()
         self._zeitlimit = zeitlimit
         self._start_handler.starte_zuschauer("Zeitlimit", self._get_config(), zeitlimit)

@@ -507,6 +507,7 @@ class UIView:
         on_back_click_callback,
         title="ZEITLIMIT",
         initial_value=15.0,
+        max_value=None,
     ):
         frame = self._create_main_frame()
         self.root.geometry("450x500")
@@ -534,10 +535,12 @@ class UIView:
         arrow_container = tk.Frame(counter_container, bg="#64748b")
         arrow_container.pack(side="left")
 
+        obere_grenze = max_value if max_value is not None else 60.0
+
         def _increase_time():
             current = self.zeit_var.get()
-            if current < 60.0:
-                self.zeit_var.set(round(current + 0.1, 1))
+            if current < obere_grenze:
+                self.zeit_var.set(round(min(current + 0.1, obere_grenze), 1))
 
         def _decrease_time():
             current = self.zeit_var.get()

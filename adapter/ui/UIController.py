@@ -552,10 +552,21 @@ class UIController:
 
     def _zeige_verzoegerung_screen_zuschauer(self, modus: str) -> None:
         """Zeigt den Zugverzögerung-Screen für den gewählten Zuschauer-Modus."""
+        MIN_PUFFER = 3.0
+        initial_value = self._zugverzoegerung
+        max_value = None
+
+        if modus == "Zeitlimit":
+            # Verzögerung darf das Zeitlimit nicht "auffressen" –
+            # mindestens 3 Sekunden Puffer für den eigentlichen Zug.
+            max_value = max(0.5, round(self._zeitlimit - MIN_PUFFER, 1))
+            initial_value = min(initial_value, max_value)
+
         self.view.render_zeitlimit_screen(
             rolle_text="Zuschauer",
             title="ZUGVERZÖGERUNG",
-            initial_value=self._zugverzoegerung,
+            initial_value=initial_value,
+            max_value=max_value,
             on_back_click_callback=self._zeige_modus_auswahl_zuschauer,
             on_spielen_click_callback=lambda delay: self._verzoegerung_gewaehlt_zuschauer(delay, modus),
         )

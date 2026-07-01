@@ -27,21 +27,21 @@ class VerzoegertesFeedbackSpiel(Spielmodus):
             brett.versuch_hinzufuegen(Rateversuch(ratecode, echte_bewertung))
             return SpielZustand.GEWONNEN
 
-        try:
-            rater.bewertung_setzen(echte_bewertung)
-        except InkonsistenteBewertungFehler:
-            return SpielZustand.GESCHUMMELT
+        schwarze_vom_vorherigen = self._letzte_schwarze
+        weisse_vom_aktuellen = echte_bewertung.anzahl_schwarz + echte_bewertung.anzahl_weiss
 
         verzoegerte_bewertung = Bewertung(
-            [Farbe.SCHWARZ] * self._letzte_schwarze
-            + [Farbe.WEISS] * (echte_bewertung.anzahl_schwarz + echte_bewertung.anzahl_weiss)
+            [Farbe.SCHWARZ] * schwarze_vom_vorherigen
+            + [Farbe.WEISS] * weisse_vom_aktuellen
         )
-
         self._letzte_schwarze = echte_bewertung.anzahl_schwarz
 
-        brett.versuch_hinzufuegen(
-            Rateversuch(ratecode, verzoegerte_bewertung)
-        )
+        brett.versuch_hinzufuegen(Rateversuch(ratecode, verzoegerte_bewertung))
+
+        try:
+            rater.verzoegerte_bewertung_setzen(verzoegerte_bewertung)  # ← geändert
+        except InkonsistenteBewertungFehler:
+            return SpielZustand.GESCHUMMELT
 
         if len(brett.rate_versuche) >= brett.anzahl_versuche:
             return SpielZustand.VERLOREN

@@ -290,13 +290,23 @@ class UIController:
 
     def _zeige_confirm_screen(self) -> None:
         """Zeigt den Bestätigungsdialog zum Spiel verlassen."""
-        self._spielzug_handler.reset()
-        self._timer.reset()
+        print(f"_zeige_confirm_screen: timer.remaining={self._timer.remaining_time}")
+
+        self._timer.pause()
+        self._spielzug_handler.pausieren()
         self.view.render_confirm_screen(
-            on_nein_click_callback=lambda: None,
+            on_nein_click_callback= self._nach_confirm_zurueck,
             on_ja_click_callback=self._nicht_speichern_und_zurueck,
             on_speichern_click_callback=self._speichern_und_zurueck,
         )
+
+    def _nach_confirm_zurueck(self) -> None:
+        """Kehrt zum Spiel zurück und setzt Timer + Schleife fort."""
+        self._timer.resume()
+        if self._aktuelle_rolle == "Zuschauer":
+            self._spielzug_handler.zuschauer_spielzug_schleife_starten()
+        elif self._aktuelle_rolle == "Codierer":
+            self._spielzug_handler.ki_spielzug_schleife_starten()
 
     def _nicht_speichern_und_zurueck(self) -> None:
         """Bricht das laufende Spiel ohne Speichern ab."""
@@ -487,7 +497,7 @@ class UIController:
         self._service.spiel_abbrechen()
         self._spielzug_handler.reset()
         self._geheimcode = []
-        self._zeitlimit = 0
+        self._zeitlimit = 0.0
 
     def _restart(self) -> None:
         """Startet über das Hauptmenü neu."""

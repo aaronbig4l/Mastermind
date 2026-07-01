@@ -5,6 +5,7 @@ class TimerHandler:
     """Verwaltet den Countdown-Timer für Zeitlimit-Spiele."""
 
     def __init__(self, view: UIView):
+        self._remaining: float = 0.0
         self._view = view
         self._after_id = None
         self._current_time: float = 0.0
@@ -29,6 +30,17 @@ class TimerHandler:
         self._on_abgelaufen = on_abgelaufen
         self._tick()
 
+    def pause(self) -> None:
+        """Pausiert den Timer, behält die verbleibende Zeit."""
+
+        if self._after_id is not None:
+            self._view.root.after_cancel(self._after_id)
+            self._after_id = None
+
+    def resume(self) -> None:
+        if self._current_time > 0 and self._on_abgelaufen is not None:
+            self._tick()
+
     def stop(self) -> None:
         """Stoppt den Timer falls aktiv."""
         if self._after_id is not None:
@@ -45,7 +57,7 @@ class TimerHandler:
     def _tick(self) -> None:
         """Interner Timer-Tick: aktualisiert UI alle 100ms und prüft Limit."""
         if self._current_time < self._max_time:
-            if hasattr(self._view, "lbl_timer") and self._view.lbl_timer is None:
+            if hasattr(self._view, "lbl_timer") and self._view.lbl_timer is not None:
                 self._view.lbl_timer.config(text=f"{self._current_time:.1f}s / {self._max_time:.1f}s")
 
             if hasattr(self._view, "update_timer"):

@@ -889,7 +889,8 @@ class UIView:
             width=11,
             height=3,
         ).pack(side="left", padx=4, expand=True, fill="x")
-
+        confirm_window.protocol("WM_DELETE_WINDOW",
+                                lambda: (confirm_window.destroy(), on_nein_click_callback()))
         confirm_window.update_idletasks()
         x = self.root.winfo_x() + (self.root.winfo_width() // 2) - (confirm_window.winfo_width() // 2)
         y = self.root.winfo_y() + (self.root.winfo_height() // 2) - (confirm_window.winfo_height() // 2)

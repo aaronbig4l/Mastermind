@@ -258,3 +258,10 @@ class SpielzugHandler:
         if self._after_id is not None:
             self._view.root.after_cancel(self._after_id)
             self._after_id = None
+
+    def pausieren(self) -> None:
+        """Pausiert die KI-Schleife ohne State zu löschen."""
+        self._aktiv = False
+        if self._after_id is not None:
+            self._view.root.after_cancel(self._after_id)
+            self._after_id = None

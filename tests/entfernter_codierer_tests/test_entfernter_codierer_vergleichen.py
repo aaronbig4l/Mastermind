@@ -27,6 +27,7 @@ GAME_ID = 42
 
 # --- Mock Server ---
 
+
 def _bewerten(ratecode: str, geheimcode: str) -> str:
     schwarz = 0
     rest_rat = []
@@ -86,6 +87,7 @@ def starte_mock_server(port: int) -> HTTPServer:
 
 # --- Tests ---
 
+
 class TestEntfernterCodiererVergleichen(unittest.TestCase):
     PORT = 19998
 
@@ -136,13 +138,15 @@ class TestEntfernterCodiererVergleichen(unittest.TestCase):
 
         class UngueltigerHandler(BaseHTTPRequestHandler):
             def do_POST(self):
-                response = json.dumps({
-                    "gameid": 1,
-                    "gamerid": "test",
-                    "positions": 5,
-                    "colors": 8,
-                    "value": "GEWONNEN",
-                }).encode()
+                response = json.dumps(
+                    {
+                        "gameid": 1,
+                        "gamerid": "test",
+                        "positions": 5,
+                        "colors": 8,
+                        "value": "GEWONNEN",
+                    }
+                ).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.end_headers()

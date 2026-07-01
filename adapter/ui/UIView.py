@@ -716,7 +716,7 @@ class UIView:
         )
         self.btn_black.pack(side="left", padx=8, expand=True)
         self._lock_black = tk.Label(
-            self.btn_black, text="🔒", font=("Courier New", 14, "bold"),
+            self.btn_black, text=" X ", font=("Courier New", 18, "bold"),
             bg="#dc2626", fg="#ffffff",
         )
         self._lock_black.place(relx=0.5, rely=0.5, anchor="center")
@@ -734,7 +734,7 @@ class UIView:
         )
         self.btn_white.pack(side="left", padx=8, expand=True)
         self._lock_white = tk.Label(
-            self.btn_white, text="🔒", font=("Courier New", 14, "bold"),
+            self.btn_white, text=" X ", font=("Courier New", 18, "bold"),
             bg="#dc2626", fg="#ffffff",
         )
         self._lock_white.place(relx=0.5, rely=0.5, anchor="center")

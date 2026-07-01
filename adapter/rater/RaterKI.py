@@ -5,8 +5,8 @@ import math
 from collections import Counter
 import random
 
-
 from application.exceptions.inkonsistente_bewertung_fehler import InkonsistenteBewertungFehler
+from domain.spielbrett.Bewertung import Bewertung
 from domain.spielbrett.Ratecode import Ratecode
 from ports.RaterPort import RaterPort
 
@@ -23,9 +23,10 @@ class RaterKI(RaterPort):
         ]
         self._noch_moegliche_codes = self._alle_codes.copy()
         self._aktueller_rat: tuple | None = None
+        self._vorheriger_rat: tuple | None = None
         self._erster_zug: bool = True
 
-    def bewertung_setzen(self, bewertung) -> None:
+    def bewertung_setzen(self, bewertung: Bewertung) -> None:
         """Schränkt die möglichen Codes anhand der letzten Bewertung ein.
 
           Entfernt alle Codes die nicht zur erhaltenen Bewertung passen.
@@ -52,25 +53,87 @@ class RaterKI(RaterPort):
 
         self._noch_moegliche_codes = gefiltert
 
+    def verzoegerte_bewertung_setzen(self, bewertung: Bewertung) -> None:
+        """Filtert mit verzögerter Bewertung über zwei Züge."""
+        if self._aktueller_rat is None:
+            return
+
+        # schwarze Pins = echte schwarze vom VORHERIGEN Zug (jetzt confirmed)
+        # weiße Pins = alle Treffer (schwarz+weiß) vom AKTUELLEN Zug
+        schwarze_confirmed = bewertung.anzahl_schwarz
+        treffer_aktuell = bewertung.anzahl_weiss
+
+        gefiltert = []
+        for code in self._noch_moegliche_codes:
+            # Prüfe aktuellen Zug: gesamt_treffer muss stimmen
+            s_aktuell, w_aktuell = self._bewerten(self._aktueller_rat, code)
+            gesamt_aktuell = s_aktuell + w_aktuell
+            if gesamt_aktuell != treffer_aktuell:
+                continue
+
+            # Prüfe vorherigen Zug: schwarze müssen stimmen
+            if self._vorheriger_rat is not None:
+                s_vorgaenger, _ = self._bewerten(self._vorheriger_rat, code)
+                if s_vorgaenger != schwarze_confirmed:
+                    continue
+
+            gefiltert.append(code)
+
+        if gefiltert:
+            self._noch_moegliche_codes = gefiltert
+
+        self._vorheriger_rat = self._aktueller_rat
+
+    def verlauf_einspeisen(self, ratecode, bewertung) -> None:
+        """Stellt den KI-Zustand aus einem gespeicherten Zug wieder her."""
+        self._vorheriger_rat = self._aktueller_rat
+        self._aktueller_rat = tuple(ratecode.get_farbcode())
+        self._erster_zug = False
+        self.verzoegerte_bewertung_setzen(bewertung)
+
     def raten(self) -> Ratecode:
-        """Gibt den besten nächsten Zug zurück."""
         if self._erster_zug:
             self._erster_zug = False
             self._aktueller_rat = self._fester_startzug()
+        elif len(self._noch_moegliche_codes) == len(self._alle_codes):
+            # Zweiter Zug wenn noch nichts gefiltert wurde
+            self._aktueller_rat = self._fester_zweiter_zug()
         else:
             self._aktueller_rat = self._besten_rat_waehlen()
-
         return Ratecode(list(self._aktueller_rat), anzahl_positionen=self._code_laenge)
 
-    # --- Startzug ---
+    # --- Feste Züge ---
 
     def _fester_startzug(self) -> tuple:
-        """Heuristischer Startzug ohne Berechnung."""
-        f0 = self._farben[0]
-        f1 = self._farben[1] if len(self._farben) > 1 else f0
+        """Heuristischer Startzug mit zufälliger Farbauswahl und Verteilung."""
+        farben_gemischt = random.sample(self._farben, len(self._farben))
+        f0 = farben_gemischt[0]
+        f1 = farben_gemischt[1] if len(farben_gemischt) > 1 else f0
         haelfte = self._code_laenge // 2
-        startzug = [f0] * haelfte + [f1] * (self._code_laenge - haelfte)
-        return tuple(startzug)
+
+        if random.random() < 0.5:
+            return tuple([f0] * haelfte + [f1] * (self._code_laenge - haelfte))
+        else:
+            return tuple([f1] * (self._code_laenge - haelfte) + [f0] * haelfte)
+
+    def _fester_zweiter_zug(self) -> tuple:
+        """Zweiter heuristischer Zug für maximale Differenzierung."""
+        verwendete = set(self._aktueller_rat) if self._aktueller_rat else set()
+        verfuegbare = [f for f in self._farben if f not in verwendete]
+
+        if len(verfuegbare) >= 2:
+            f2, f3 = verfuegbare[0], verfuegbare[1]
+        elif len(verfuegbare) == 1:
+            f2 = verfuegbare[0]
+            f3 = random.choice(self._farben)
+        else:
+            f2, f3 = random.sample(self._farben, 2)
+
+        haelfte = self._code_laenge // 2
+        if random.random() < 0.5:
+            return tuple([f2] * haelfte + [f3] * (self._code_laenge - haelfte))
+        else:
+            return tuple([f3] * (self._code_laenge - haelfte) + [f2] * haelfte)
 
     # --- Entropie ---
 

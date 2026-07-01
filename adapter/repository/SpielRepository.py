@@ -30,7 +30,7 @@ class SpielRepository(SpielRepositoryPort):
             json.dump(spielstand, datei, indent=4)
 
     def laden(self) -> dict:
-        """Lädt den gespeicherten Spielstand. Gibt leeres Dict zurück wenn keiner existiert."""
+        """Lädt den gespeicherten Spielstand. Gibt leeres Dict zurück, wenn keiner existiert."""
         try:
             with open(self.DATEINAME, "r", encoding="utf-8") as datei:
                 spielstand = json.load(datei)
@@ -81,11 +81,14 @@ class SpielRepository(SpielRepositoryPort):
             anzahl_versuche=konfig["anzahl_versuche"],
         )
         brett.geheimcode = Geheimcode.from_string(
-            spielstand["geheimcode"], brett.anzahl_positionen,
+            spielstand["geheimcode"],
+            brett.anzahl_positionen,
         )
 
         for versuch in spielstand["verlauf_rateversuche"]:
-            ratecode = Ratecode.from_string(versuch["rate_code"], brett.anzahl_positionen)
+            ratecode = Ratecode.from_string(
+                versuch["rate_code"], brett.anzahl_positionen
+            )
             bewertung = Bewertung.from_string(versuch["bewertung"])
             brett.versuch_hinzufuegen(Rateversuch(ratecode, bewertung))
 

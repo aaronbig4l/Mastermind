@@ -5,3 +5,4 @@
 *.pyc
 builds
 /savegame.json
+/tests/entfernter_codierer_tests

@@ -47,13 +47,17 @@ class SpielService:
             geheimcode: Der vom Mensch gewählte Geheimcode.
         """
         rater = RaterFactory.erstellen(config, ist_mensch=False)
-        codierer = CodiererFactory.erstellen(config, ist_mensch=True, geheimcode=geheimcode)
+        codierer = CodiererFactory.erstellen(
+            config, ist_mensch=True, geheimcode=geheimcode
+        )
         codierer.geheim_erstellen()
         if on_ratecode_callback is not None:
             codierer.set_on_ratecode_erhalten(on_ratecode_callback)
         self._erstelle_und_starte(spielmodus, rater, codierer, config)
 
-    def neues_spiel_zuschauer(self, spielmodus: Spielmodus, config: SpielConfig) -> None:
+    def neues_spiel_zuschauer(
+        self, spielmodus: Spielmodus, config: SpielConfig
+    ) -> None:
         """Erstellt und startet ein Spiel wo beide Rollen von KI übernommen werden.
 
         Args:
@@ -116,7 +120,6 @@ class SpielService:
         if self.spiel is not None:
             self.spiel.codierer.feedback_setzen(bewertung)
 
-
     def _erstelle_und_starte(
         self,
         spielmodus: Spielmodus,
@@ -161,7 +164,9 @@ class SpielService:
         spielmodus = SpielmodusFactory.erstellen(modus, zeitlimit)
 
         rater, codierer = self._rollen_fuer_fortsetzen(rolle, config, brett)
-        self.spiel = SpielFactory.erstellen_aus_speicherstand(spielmodus, rater, codierer, brett)
+        self.spiel = SpielFactory.erstellen_aus_speicherstand(
+            spielmodus, rater, codierer, brett
+        )
         self.spiel.spielzustand = SpielZustand.IMSPIEL
 
         return {"rolle": rolle, "modus": modus, "zeitlimit": zeitlimit, "brett": brett}
@@ -198,16 +203,20 @@ class SpielService:
         if rolle == "Codierer":
             return (
                 RaterFactory.erstellen(config, ist_mensch=False),
-                CodiererFactory.erstellen(config, ist_mensch=True, geheimcode=brett.geheimcode),
+                CodiererFactory.erstellen(
+                    config, ist_mensch=True, geheimcode=brett.geheimcode
+                ),
             )
-        if rolle =="Zuschauer":
+        if rolle == "Zuschauer":
             return (
                 RaterFactory.erstellen(config, ist_mensch=False),
                 CodiererFactory.erstellen(config, ist_mensch=False),
             )
         raise ValueError(f"Fortsetzen für Rolle '{rolle}' nicht unterstützt.")
 
-    def rater_verlauf_wiederherstellen(self, rate_versuche, ist_verzoegert: bool = False) -> None:
+    def rater_verlauf_wiederherstellen(
+        self, rate_versuche, ist_verzoegert: bool = False
+    ) -> None:
         """Bringt die KI auf den Stand vor dem Speichern."""
         if self.spiel is None:
             return

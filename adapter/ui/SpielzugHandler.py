@@ -188,7 +188,9 @@ class SpielzugHandler:
             zustand = self._service.spielzug()
             letzter = self._service.get_letzter_versuch()
             if letzter is not None:
-                ratecode_hex = Farbe.enum_to_hex_farben(letzter.rate_code.get_farbcode())
+                ratecode_hex = Farbe.enum_to_hex_farben(
+                    letzter.rate_code.get_farbcode()
+                )
 
                 def _zeige_und_weiter(z=zustand, b=letzter.bewertung, r=ratecode_hex):
                     if not self._aktiv:
@@ -200,9 +202,13 @@ class SpielzugHandler:
                     if self._on_zug_erfolgreich:
                         self._view.root.after(0, self._on_zug_erfolgreich)
                     if z == SpielZustand.IMSPIEL:
-                        self._after_id = self._view.root.after(1500, self._zuschauer_spielzug_schleife)
+                        self._after_id = self._view.root.after(
+                            1500, self._zuschauer_spielzug_schleife
+                        )
                     else:
-                        self._after_id = self._view.root.after(1500, lambda: self._verarbeite_spielzustand(z))
+                        self._after_id = self._view.root.after(
+                            1500, lambda: self._verarbeite_spielzustand(z)
+                        )
 
                 self._view.root.after(0, _zeige_und_weiter)
             else:
@@ -214,7 +220,7 @@ class SpielzugHandler:
 
     def _zeige_feedback(self, bewertung) -> None:
         if self._ist_verzoegert:
-            # Vorherige Reihe aktualisieren mit schwarzen Pins aus dem aktualisierten Rateversuch
+            # Vorherige Reihe mit schwarzen Pins aktualisieren
             versuche = self._service.spiel.brett.rate_versuche
             if len(versuche) >= 2:
                 vorheriger_versuch = versuche[-2]
@@ -227,13 +233,14 @@ class SpielzugHandler:
                             ["#000000"] * schwarze,
                         )
 
-            # Aktuelle Reihe: nur weiße Pins
+            # Aktuelle Reihe: weiße Pins
             for _ in range(bewertung.anzahl_weiss):
                 self._view.add_feedback_pin("#ffffff")
         else:
             hex_farben = Farbe.enum_to_hex_farben(bewertung.farbcode)
             for farbe in hex_farben:
                 self._view.add_feedback_pin(farbe)
+
         self._view.feedback_zuruecksetzen()
 
     def _verarbeite_spielzustand(self, zustand: SpielZustand) -> None:

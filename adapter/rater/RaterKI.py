@@ -5,10 +5,13 @@ import math
 from collections import Counter
 import random
 
-from application.exceptions.inkonsistente_bewertung_fehler import InkonsistenteBewertungFehler
+from application.exceptions.inkonsistente_bewertung_fehler import (
+    InkonsistenteBewertungFehler,
+)
 from domain.spielbrett.Bewertung import Bewertung
 from domain.spielbrett.Ratecode import Ratecode
 from ports.RaterPort import RaterPort
+
 
 class RaterKI(RaterPort):
     """Entropie-basierte KI-Implementierung von RaterPort."""
@@ -18,8 +21,7 @@ class RaterKI(RaterPort):
         self._code_laenge = code_laenge
 
         self._alle_codes = [
-            tuple(code)
-            for code in itertools.product(self._farben, repeat=code_laenge)
+            tuple(code) for code in itertools.product(self._farben, repeat=code_laenge)
         ]
         self._noch_moegliche_codes = self._alle_codes.copy()
         self._aktueller_rat: tuple | None = None
@@ -29,37 +31,54 @@ class RaterKI(RaterPort):
     def bewertung_setzen(self, bewertung: Bewertung) -> None:
         """Schränkt die möglichen Codes anhand der letzten Bewertung ein.
 
-          Entfernt alle Codes die nicht zur erhaltenen Bewertung passen.
-          Bleibt kein Code übrig, ist die Bewertung inkonsistent → Codierer hat hoechstwahrscheinlich
-          eine inkonsistente Bewertung abgegeben.
+        Entfernt alle Codes die nicht zur erhaltenen Bewertung passen.
+        Bleibt kein Code übrig, ist die Bewertung inkonsistent → Codierer hat hoechstwahrscheinlich
+        eine inkonsistente Bewertung abgegeben.
 
-          Args:
-              bewertung: Die Bewertung des letzten Rateversuchs.
+        Args:
+            bewertung: Die Bewertung des letzten Rateversuchs.
 
-          Raises:
-              InkonsistenteBewertungFehler: Wenn kein möglicher Code mehr übrig bleibt.
-          """
+        Raises:
+            InkonsistenteBewertungFehler: Wenn kein möglicher Code mehr übrig bleibt.
+        """
         if self._aktueller_rat is None:
             return
 
         gefiltert = [
-            code for code in self._noch_moegliche_codes
-            if self._passt_zur_bewertung(self._aktueller_rat, code,
-                                         bewertung.anzahl_schwarz, bewertung.anzahl_weiss)
+            code
+            for code in self._noch_moegliche_codes
+            if self._passt_zur_bewertung(
+                self._aktueller_rat,
+                code,
+                bewertung.anzahl_schwarz,
+                bewertung.anzahl_weiss,
+            )
         ]
 
         if not gefiltert:
-            raise InkonsistenteBewertungFehler("Bewertung passt zu keinem möglichen Code.")
+            raise InkonsistenteBewertungFehler(
+                "Bewertung passt zu keinem möglichen Code."
+            )
 
         self._noch_moegliche_codes = gefiltert
 
-    def verzoegerte_bewertung_setzen(self, bewertung: Bewertung, echte_treffer: int = -1,
-                                     schwarze_vorheriger_zug: int = -1) -> None:
+    def verzoegerte_bewertung_setzen(
+        self,
+        bewertung: Bewertung,
+        echte_treffer: int = -1,
+        schwarze_vorheriger_zug: int = -1,
+    ) -> None:
         if self._aktueller_rat is None:
             return
 
-        schwarze_confirmed = schwarze_vorheriger_zug if schwarze_vorheriger_zug >= 0 else bewertung.anzahl_schwarz
-        treffer_aktuell = echte_treffer if echte_treffer >= 0 else bewertung.anzahl_weiss
+        schwarze_confirmed = (
+            schwarze_vorheriger_zug
+            if schwarze_vorheriger_zug >= 0
+            else bewertung.anzahl_schwarz
+        )
+        treffer_aktuell = (
+            echte_treffer if echte_treffer >= 0 else bewertung.anzahl_weiss
+        )
 
         gefiltert = []
         for code in self._noch_moegliche_codes:
@@ -77,7 +96,9 @@ class RaterKI(RaterPort):
             self._noch_moegliche_codes = gefiltert
         self._vorheriger_rat = self._aktueller_rat
 
-    def verlauf_einspeisen(self, ratecode, bewertung, ist_verzoegert: bool = False) -> None:
+    def verlauf_einspeisen(
+        self, ratecode, bewertung, ist_verzoegert: bool = False
+    ) -> None:
         """Stellt den KI-Zustand aus einem gespeicherten Zug wieder her."""
         self._vorheriger_rat = self._aktueller_rat
         self._aktueller_rat = tuple(ratecode.get_farbcode())
@@ -129,7 +150,9 @@ class RaterKI(RaterPort):
         """Wählt eine Stichprobe der Kandidaten für die Entropie-Bewertung."""
         if len(self._noch_moegliche_codes) <= self.MAX_KANDIDATEN_FUER_ENTROPIE:
             return self._noch_moegliche_codes
-        return random.sample(self._noch_moegliche_codes, self.MAX_KANDIDATEN_FUER_ENTROPIE)
+        return random.sample(
+            self._noch_moegliche_codes, self.MAX_KANDIDATEN_FUER_ENTROPIE
+        )
 
     def _entropie_berechnen(self, kandidat: tuple) -> float:
         """Berechnet die Shannon-Entropie eines Kandidaten.
@@ -142,8 +165,7 @@ class RaterKI(RaterPort):
             return 0.0
 
         verteilung = Counter(
-            self._bewerten(kandidat, code)
-            for code in self._noch_moegliche_codes
+            self._bewerten(kandidat, code) for code in self._noch_moegliche_codes
         )
 
         entropie = 0.0

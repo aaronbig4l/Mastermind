@@ -2,8 +2,8 @@ import threading
 from typing import Callable
 
 from domain.spielbrett.Bewertung import Bewertung
-from domain.spielbrett.Code import Code
 from domain.spielbrett.Geheimcode import Geheimcode
+from domain.spielbrett.Ratecode import Ratecode
 from ports.CodiererPort import CodiererPort
 
 
@@ -34,7 +34,7 @@ class CodiererMensch(CodiererPort):
         """
         self._on_ratecode_erhalten = callback
 
-    def vergleichen(self, rat: Code, geheim: Code) -> Bewertung:
+    def vergleichen(self, rat: Ratecode, geheim: Geheimcode) -> Bewertung:
         """Wartet bis der Mensch die Bewertung über die UI gesetzt hat.
 
         1. Benachrichtigt die UI über den neuen Ratecode (Callback).

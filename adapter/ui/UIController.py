@@ -149,9 +149,13 @@ class UIController:
         """Zeigt die Modusauswahl für den Zuschauer an."""
         self.view.render_modus_auswahl_zuschauer(
             on_back_click_callback=self.zeige_hauptmenue,
-            on_standard_modus_click_callback=lambda: self._zeige_verzoegerung_screen_zuschauer("Standard"),
+            on_standard_modus_click_callback=lambda: (
+                self._zeige_verzoegerung_screen_zuschauer("Standard")
+            ),
             on_zeitlimit_modus_click_callback=self._zeige_zeitlimit_screen_zuschauer,
-            on_feedback_modus_click_callback=lambda: self._zeige_verzoegerung_screen_zuschauer("Feedback"),
+            on_feedback_modus_click_callback=lambda: (
+                self._zeige_verzoegerung_screen_zuschauer("Feedback")
+            ),
         )
 
     # --- Screen-Routing: Zeitlimit ---
@@ -184,7 +188,7 @@ class UIController:
         """Speichert das gewählte Zeitlimit und fragt danach die Zugverzögerung ab."""
         self._zeitlimit = zeitlimit
         self._zeige_verzoegerung_screen_zuschauer("Zeitlimit")
-        
+
     # --- Screen-Routing: Spielfeld ---
 
     def _zeige_spielfeld_rater(self, modus: str) -> None:
@@ -568,7 +572,9 @@ class UIController:
             initial_value=initial_value,
             max_value=max_value,
             on_back_click_callback=self._zeige_modus_auswahl_zuschauer,
-            on_spielen_click_callback=lambda delay: self._verzoegerung_gewaehlt_zuschauer(delay, modus),
+            on_spielen_click_callback=lambda delay: (
+                self._verzoegerung_gewaehlt_zuschauer(delay, modus)
+            ),
         )
 
     def _verzoegerung_gewaehlt_zuschauer(self, delay: float, modus: str) -> None:

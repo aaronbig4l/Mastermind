@@ -715,8 +715,11 @@ class UIView:
         )
         self.btn_black.pack(side="left", padx=8, expand=True)
         self._lock_black = tk.Label(
-            self.btn_black, text=" X ", font=("Courier New", 18, "bold"),
-            bg="#dc2626", fg="#ffffff",
+            self.btn_black,
+            text=" X ",
+            font=("Courier New", 18, "bold"),
+            bg="#dc2626",
+            fg="#ffffff",
         )
         self._lock_black.place(relx=0.5, rely=0.5, anchor="center")
 
@@ -734,8 +737,11 @@ class UIView:
 
         self.btn_white.pack(side="left", padx=8, expand=True)
         self._lock_white = tk.Label(
-            self.btn_white, text=" X ", font=("Courier New", 18, "bold"),
-            bg="#dc2626", fg="#ffffff",
+            self.btn_white,
+            text=" X ",
+            font=("Courier New", 18, "bold"),
+            bg="#dc2626",
+            fg="#ffffff",
         )
         self._lock_white.place(relx=0.5, rely=0.5, anchor="center")
 
@@ -1160,12 +1166,12 @@ class UIView:
     # Anleitung Screen
 
     def render_anleitung_screen(
-            self,
-            page,
-            total_pages,
-            on_prev_click_callback,
-            on_next_click_callback,
-            on_back_click_callback,
+        self,
+        page,
+        total_pages,
+        on_prev_click_callback,
+        on_next_click_callback,
+        on_back_click_callback,
     ):
         frame = self._create_main_frame()
         self.root.geometry("800x750")
@@ -1183,9 +1189,7 @@ class UIView:
         # ---------- Anleitung laden ----------
 
         text_path = (
-                Path(__file__).resolve().parent
-                / "texts"
-                / f"anleitung_{page + 1}.txt"
+            Path(__file__).resolve().parent / "texts" / f"anleitung_{page + 1}.txt"
         )
 
         with open(text_path, "r", encoding="utf-8") as file:
@@ -1325,15 +1329,21 @@ class UIView:
         else:
             lock_label.place(relx=0.5, rely=0.5, anchor="center")
 
-    def set_feedback_eingabe_aktiv(self, aktiv: bool, nur_schwarz: bool = False, nur_weiss: bool = False) -> None:
+    def set_feedback_eingabe_aktiv(
+        self, aktiv: bool, nur_schwarz: bool = False, nur_weiss: bool = False
+    ) -> None:
         """Aktiviert/deaktiviert die Feedback-Buttons, optional nur eine Farbe."""
-        print(f"set_feedback_eingabe_aktiv({aktiv}, nur_schwarz={nur_schwarz}, nur_weiss={nur_weiss})")
+        print(
+            f"set_feedback_eingabe_aktiv({aktiv}, nur_schwarz={nur_schwarz}, nur_weiss={nur_weiss})"
+        )
 
         schwarz_erlaubt = aktiv and not nur_weiss
         weiss_erlaubt = aktiv and not nur_schwarz
 
         if self.btn_black:
-            self._set_pin_button_state(self.btn_black, self._lock_black, schwarz_erlaubt)
+            self._set_pin_button_state(
+                self.btn_black, self._lock_black, schwarz_erlaubt
+            )
         if self.btn_white:
             self._set_pin_button_state(self.btn_white, self._lock_white, weiss_erlaubt)
 

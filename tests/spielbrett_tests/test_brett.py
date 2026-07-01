@@ -27,7 +27,7 @@ class TestBrett(unittest.TestCase):
         rate_code = Ratecode(
             [Farbe.ROT, Farbe.GRUEN, Farbe.GELB, Farbe.BLAU], anzahl_positionen=4
         )
-        bewertung = Bewertung([Farbe.SCHWARZ, Farbe.WEISS], anzahl_positionen=4)
+        bewertung = Bewertung([Farbe.SCHWARZ, Farbe.WEISS])
         versuch = Rateversuch(rate_code=rate_code, bewertung=bewertung)
 
         self.assertEqual(len(brett.rate_versuche), 0)

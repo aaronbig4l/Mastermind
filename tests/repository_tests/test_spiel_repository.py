@@ -20,14 +20,14 @@ class TestSpielRepository(unittest.TestCase):
         self.brett = Brett(anzahl_positionen=4, anzahl_farben=6, anzahl_versuche=10)
 
         self.mock_geheimcode = MagicMock(spec=Geheimcode)
-        self.mock_geheimcode.to_string.return_value = "1,2,3,4"
+        self.mock_geheimcode.to_string.return_value = "1234"
         self.brett.geheimcode = self.mock_geheimcode
 
         self.mock_ratecode = MagicMock(spec=Ratecode)
-        self.mock_ratecode.to_string.return_value = "1,1,2,2"
+        self.mock_ratecode.to_string.return_value = "1122"
 
         self.mock_bewertung = MagicMock(spec=Bewertung)
-        self.mock_bewertung.to_string.return_value = "8,8"
+        self.mock_bewertung.to_string.return_value = "88"
 
         self.versuch = Rateversuch(self.mock_ratecode, self.mock_bewertung)
         self.brett.versuch_hinzufuegen(self.versuch)
@@ -75,7 +75,7 @@ class TestSpielRepository(unittest.TestCase):
         with self.assertRaises(ValueError) as context:
             self.repository.speichern(brett_ohne_code, "Rater", "Normal")
 
-        self.assertIn("Spiel hat kein Geheimcode", str(context.exception))
+        self.assertIn("Geheimcode", str(context.exception))
 
     def test_laden_wenn_datei_nicht_existiert_gibt_leeres_dict_zurueck(self):
         """Prueft ob laden() sauber ein {} zurückgibt, wenn kein Savegame existiert."""

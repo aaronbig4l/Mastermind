@@ -16,8 +16,8 @@ class TestEntfernterCodierer(unittest.TestCase):
     def test_verbindung(self):
         import requests
 
-        ip = ""
-        port = ...
+        ip = "127.0.0.1"
+        port = 8080
         response = requests.post(
             f"http://{ip}:{port}",
             json={

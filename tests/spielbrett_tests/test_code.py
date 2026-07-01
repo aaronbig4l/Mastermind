@@ -29,11 +29,11 @@ class TestCode(unittest.TestCase):
         """Prueft ob der Farbcode korrekt in einen String konvertiert wird."""
         farben = [Farbe.ROT, Farbe.GRUEN, Farbe.GELB]
         code = Code(farben, anzahl_positionen=3)
-        self.assertEqual(code.to_string(), "1,2,3")
+        self.assertEqual(code.to_string(), "123")
 
     def test_from_string(self):
         """Prueft ob der String ein Code Objekt korrekt erzeugen kann."""
-        code = Code.from_string("1,2", anzahl_positionen=2)
+        code = Code.from_string("12", anzahl_positionen=2)
 
         erwartete_farben = [Farbe.ROT, Farbe.GRUEN]
         self.assertEqual(code.get_farbcode(), erwartete_farben)

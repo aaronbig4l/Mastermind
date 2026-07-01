@@ -36,6 +36,7 @@ class UIController:
         self._spielername: str = "Spieler"
         self._anzahl_versuche: int = 10
         self._zeitlimit: float = 0
+        self._zugverzoegerung = 1.5
 
         # Netzwerk
         self._ist_entfernt: bool = False
@@ -48,6 +49,7 @@ class UIController:
         self._aktuelle_rolle: str = "Rater"
         self._aktuelle_modus: str = "Standard"
 
+        # Anleitung
         self._anleitung_page = 0
 
     # --- Konfiguration ---
@@ -147,9 +149,9 @@ class UIController:
         """Zeigt die Modusauswahl für den Zuschauer an."""
         self.view.render_modus_auswahl_zuschauer(
             on_back_click_callback=self.zeige_hauptmenue,
-            on_standard_modus_click_callback=self._starte_zuschauer_standard,
+            on_standard_modus_click_callback=self._zeige_verzoegerung_screen_zuschauer,
             on_zeitlimit_modus_click_callback=self._zeige_zeitlimit_screen_zuschauer,
-            on_feedback_modus_click_callback=self._starte_zuschauer_feedback,
+            on_feedback_modus_click_callback=self._zeige_verzoegerung_screen_zuschauer,
         )
 
     # --- Screen-Routing: Zeitlimit ---
@@ -175,9 +177,36 @@ class UIController:
         self.view.render_zeitlimit_screen(
             rolle_text="Zuschauer",
             on_back_click_callback=self._zeige_modus_auswahl_zuschauer,
-            on_spielen_click_callback=self._starte_zuschauer_zeitlimit,
+            on_spielen_click_callback=self._zeitlimit_gewaehlt_zuschauer,
         )
 
+    def _zeitlimit_gewaehlt_zuschauer(self, zeitlimit: float) -> None:
+        """Speichert das gewählte Zeitlimit und fragt danach die Zugverzögerung ab."""
+        self._zeitlimit = zeitlimit
+        self.view.render_zeitlimit_screen(
+            rolle_text="Zuschauer",
+            title="ZUGVERZÖGERUNG",
+            initial_value=self._zugverzoegerung,
+            on_back_click_callback=self._zeige_zeitlimit_screen_zuschauer,
+            on_spielen_click_callback=self._starte_zuschauer_zeitlimit_mit_delay,
+        )
+
+    def _starte_zuschauer_zeitlimit_mit_delay(self, delay: float) -> None:
+        """Startet ein Zeitlimitspiel als Zuschauer mit gewählter Zugverzögerung."""
+        self._zugverzoegerung = delay
+        self._aktuelle_rolle = "Zuschauer"
+        self._aktuelle_modus = "Zeitlimit"
+
+        zeitlimit = self._zeitlimit
+        self._cleanup()
+        self._zeitlimit = zeitlimit
+
+        self._start_handler.starte_zuschauer("Zeitlimit", self._get_config(), zeitlimit)
+        self._spielzug_handler.zugverzoegerung_setzen(delay)
+        self._zeige_spielfeld_zuschauer("Zeitlimit")
+        self._spielzug_handler.zuschauer_spielzug_schleife_starten()
+        self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
+        
     # --- Screen-Routing: Spielfeld ---
 
     def _zeige_spielfeld_rater(self, modus: str) -> None:
@@ -537,6 +566,36 @@ class UIController:
         self._zeige_spielfeld_zuschauer("Zeitlimit")
         self._spielzug_handler.zuschauer_spielzug_schleife_starten()
         self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
+
+    # --- Screen-Routing: Verzögerung ---
+
+    def _zeige_verzoegerung_screen_zuschauer(self) -> None:
+        self.view.render_zeitlimit_screen(
+            rolle_text="Zuschauer",
+            title="ZUGVERZÖGERUNG",
+            initial_value=self._zugverzoegerung,
+            on_back_click_callback=self._zeige_modus_auswahl_zuschauer,
+            on_spielen_click_callback=self._starte_zuschauer_standard_mit_delay,
+        )
+
+    def _starte_zuschauer_standard_mit_delay(self, delay: float) -> None:
+        self._zugverzoegerung = delay
+
+        self._aktuelle_rolle = "Zuschauer"
+        self._aktuelle_modus = "Standard"
+
+        self._cleanup()
+
+        self._start_handler.starte_zuschauer(
+            "Standard",
+            self._get_config(),
+        )
+
+        self._spielzug_handler.zugverzoegerung_setzen(delay)
+
+        self._zeige_spielfeld_zuschauer("Standard")
+
+        self._spielzug_handler.zuschauer_spielzug_schleife_starten()
 
     # --- Multiplayer ---
 

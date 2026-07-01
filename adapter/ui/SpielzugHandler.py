@@ -38,6 +38,7 @@ class SpielzugHandler:
         self.current_guess: list[str] = []
         self._warte_auf_feedback: bool = False
         self._ist_verzoegert: bool = False
+        self._zugverzoegerung_ms = 1500
 
     # --- Modus ---
 
@@ -203,11 +204,11 @@ class SpielzugHandler:
                         self._view.root.after(0, self._on_zug_erfolgreich)
                     if z == SpielZustand.IMSPIEL:
                         self._after_id = self._view.root.after(
-                            1500, self._zuschauer_spielzug_schleife
+                            self._zugverzoegerung_ms, self._zuschauer_spielzug_schleife
                         )
                     else:
                         self._after_id = self._view.root.after(
-                            1500, lambda: self._verarbeite_spielzustand(z)
+                            self._zugverzoegerung_ms, lambda: self._verarbeite_spielzustand(z)
                         )
 
                 self._view.root.after(0, _zeige_und_weiter)
@@ -272,3 +273,8 @@ class SpielzugHandler:
         if self._after_id is not None:
             self._view.root.after_cancel(self._after_id)
             self._after_id = None
+
+
+    def zugverzoegerung_setzen(self, sekunden: float) -> None:
+        """Setzt die Zugverzögerung."""
+        self._zugverzoegerung_ms = int(sekunden * 1000)

@@ -501,13 +501,18 @@ class UIView:
         )
 
     def render_zeitlimit_screen(
-        self, rolle_text, on_spielen_click_callback, on_back_click_callback
+        self,
+        rolle_text,
+        on_spielen_click_callback,
+        on_back_click_callback,
+        title="ZEITLIMIT",
+        initial_value=15.0,
     ):
         frame = self._create_main_frame()
         self.root.geometry("450x500")
 
-        self._create_title(frame, f"ZEITLIMIT\n({rolle_text.upper()})")
-        self.zeit_var = tk.DoubleVar(value=15.0)
+        self._create_title(frame, f"{title}\n({rolle_text.upper()})")
+        self.zeit_var = tk.DoubleVar(value=initial_value)
 
         counter_container = tk.Frame(frame, bg="#64748b")
         counter_container.pack(pady=30)

@@ -84,20 +84,20 @@ class RaterKI(RaterPort):
 
         self._vorheriger_rat = self._aktueller_rat
 
-    def verlauf_einspeisen(self, ratecode, bewertung) -> None:
+    def verlauf_einspeisen(self, ratecode, bewertung, ist_verzoegert: bool = False) -> None:
         """Stellt den KI-Zustand aus einem gespeicherten Zug wieder her."""
         self._vorheriger_rat = self._aktueller_rat
         self._aktueller_rat = tuple(ratecode.get_farbcode())
         self._erster_zug = False
-        self.verzoegerte_bewertung_setzen(bewertung)
+        if ist_verzoegert:
+            self.verzoegerte_bewertung_setzen(bewertung)
+        else:
+            self.bewertung_setzen(bewertung)
 
     def raten(self) -> Ratecode:
         if self._erster_zug:
             self._erster_zug = False
             self._aktueller_rat = self._fester_startzug()
-        elif len(self._noch_moegliche_codes) == len(self._alle_codes):
-            # Zweiter Zug wenn noch nichts gefiltert wurde
-            self._aktueller_rat = self._fester_zweiter_zug()
         else:
             self._aktueller_rat = self._besten_rat_waehlen()
         return Ratecode(list(self._aktueller_rat), anzahl_positionen=self._code_laenge)
@@ -116,25 +116,6 @@ class RaterKI(RaterPort):
         else:
             return tuple([f1] * (self._code_laenge - haelfte) + [f0] * haelfte)
 
-    def _fester_zweiter_zug(self) -> tuple:
-        """Zweiter heuristischer Zug für maximale Differenzierung."""
-        verwendete = set(self._aktueller_rat) if self._aktueller_rat else set()
-        verfuegbare = [f for f in self._farben if f not in verwendete]
-
-        if len(verfuegbare) >= 2:
-            f2, f3 = verfuegbare[0], verfuegbare[1]
-        elif len(verfuegbare) == 1:
-            f2 = verfuegbare[0]
-            f3 = random.choice(self._farben)
-        else:
-            f2, f3 = random.sample(self._farben, 2)
-
-        haelfte = self._code_laenge // 2
-        if random.random() < 0.5:
-            return tuple([f2] * haelfte + [f3] * (self._code_laenge - haelfte))
-        else:
-            return tuple([f3] * (self._code_laenge - haelfte) + [f2] * haelfte)
-
     # --- Entropie ---
 
     def _besten_rat_waehlen(self) -> tuple:
@@ -149,7 +130,7 @@ class RaterKI(RaterPort):
         kandidaten = self._stichprobe_kandidaten()
         return max(kandidaten, key=self._entropie_berechnen)
 
-    MAX_KANDIDATEN_FUER_ENTROPIE = 500
+    MAX_KANDIDATEN_FUER_ENTROPIE = 750
 
     def _stichprobe_kandidaten(self) -> list[tuple]:
         """Wählt eine Stichprobe der Kandidaten für die Entropie-Bewertung."""

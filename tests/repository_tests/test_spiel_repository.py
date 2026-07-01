@@ -32,11 +32,10 @@ class TestSpielRepository(unittest.TestCase):
         self.versuch = Rateversuch(self.mock_ratecode, self.mock_bewertung)
         self.brett.versuch_hinzufuegen(self.versuch)
 
-
     def tearDown(self):
-       """Loescht die eventuel erzeugte Datei nach jedem Test."""
-       if os.path.exists(self.test_datei):
-           os.remove(self.test_datei)
+        """Loescht die eventuel erzeugte Datei nach jedem Test."""
+        if os.path.exists(self.test_datei):
+            os.remove(self.test_datei)
 
     def test_speichern_und_laden_erfolgreich(self):
         """Prueft ob die Daten korrekt schreibt und fehlerfrei wieder liest."""
@@ -46,14 +45,16 @@ class TestSpielRepository(unittest.TestCase):
             rolle="Zuschauer",
             modus="Zeitlimit",
             verzoegerung=1.5,
-            zeitlimit=60
+            zeitlimit=60,
         )
 
         self.assertTrue(os.path.exists(self.test_datei))
 
-        with patch.object(Geheimcode, 'from_string', return_value=self.mock_geheimcode), \
-                patch.object(Ratecode, 'from_string', return_value=self.mock_ratecode), \
-                patch.object(Bewertung, 'from_string', return_value=self.mock_bewertung):
+        with (
+            patch.object(Geheimcode, "from_string", return_value=self.mock_geheimcode),
+            patch.object(Ratecode, "from_string", return_value=self.mock_ratecode),
+            patch.object(Bewertung, "from_string", return_value=self.mock_bewertung),
+        ):
             geladene_daten = self.repository.laden()
 
         self.assertEqual(geladene_daten["rolle"], "Zuschauer")
@@ -68,7 +69,9 @@ class TestSpielRepository(unittest.TestCase):
 
     def test_speichern_ohne_geheimcode_wirft_fehler(self):
         """Prueft ob ein ValueError geworfen wird, wenn der Geheimcode fehlt."""
-        brett_ohne_code = Brett(anzahl_positionen=4, anzahl_farben=6, anzahl_versuche=10)
+        brett_ohne_code = Brett(
+            anzahl_positionen=4, anzahl_farben=6, anzahl_versuche=10
+        )
         with self.assertRaises(ValueError) as context:
             self.repository.speichern(brett_ohne_code, "Rater", "Normal")
 
@@ -86,5 +89,6 @@ class TestSpielRepository(unittest.TestCase):
         ergebnis = self.repository.laden()
         self.assertEqual(ergebnis, {})
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

@@ -36,10 +36,10 @@ class SpielFactory:
 
     @staticmethod
     def erstellen_aus_speicherstand(
-            spielmodus: Spielmodus,
-            rater: RaterPort,
-            codierer: CodiererPort,
-            brett: Brett,
+        spielmodus: Spielmodus,
+        rater: RaterPort,
+        codierer: CodiererPort,
+        brett: Brett,
     ) -> Spiel:
         """Erstellt ein Spiel aus einem gespeicherten Spielstand."""
         return Spiel(spielmodus, rater, codierer, brett)

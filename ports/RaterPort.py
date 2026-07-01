@@ -4,7 +4,6 @@ from domain.spielbrett.Farbe import Farbe
 
 
 class RaterPort(ABC):
-
     @abstractmethod
     def bewertung_setzen(self, bewertung):
         """Speichert die Bewertung des letzten Zugs."""

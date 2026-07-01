@@ -53,8 +53,10 @@ class Bewertung:
     def __eq__(self, other):
         if not isinstance(other, Bewertung):
             return False
-        return (self.anzahl_schwarz == other.anzahl_schwarz
-                and self.anzahl_weiss == other.anzahl_weiss)
+        return (
+            self.anzahl_schwarz == other.anzahl_schwarz
+            and self.anzahl_weiss == other.anzahl_weiss
+        )
 
     def __hash__(self):
         return hash((self.anzahl_schwarz, self.anzahl_weiss))

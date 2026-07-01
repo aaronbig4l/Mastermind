@@ -6,9 +6,6 @@ from ports.RaterPort import RaterPort
 
 
 class Spielmodus(ABC):
-
     @abstractmethod
     def spielzug(self, brett: Brett, codierer: CodiererPort, rater: RaterPort):
         pass
-
-

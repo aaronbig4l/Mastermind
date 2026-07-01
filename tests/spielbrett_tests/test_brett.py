@@ -24,7 +24,9 @@ class TestBrett(unittest.TestCase):
         """Prueft ob ein Rateversuch erfolgreich in die Liste hinzugefuegt wird."""
         brett = Brett(anzahl_positionen=4, anzahl_farben=6, anzahl_versuche=10)
 
-        rate_code = Ratecode([Farbe.ROT, Farbe.GRUEN, Farbe.GELB, Farbe.BLAU], anzahl_positionen=4)
+        rate_code = Ratecode(
+            [Farbe.ROT, Farbe.GRUEN, Farbe.GELB, Farbe.BLAU], anzahl_positionen=4
+        )
         bewertung = Bewertung([Farbe.SCHWARZ, Farbe.WEISS], anzahl_positionen=4)
         versuch = Rateversuch(rate_code=rate_code, bewertung=bewertung)
 
@@ -39,11 +41,13 @@ class TestBrett(unittest.TestCase):
         """Prueft ob Geheimcode auf dem Brett gesetzt werden kann."""
         brett = Brett(anzahl_positionen=4, anzahl_farben=6, anzahl_versuche=10)
 
-        geheimcode = Geheimcode([Farbe.ROT, Farbe.ROT, Farbe.BLAU, Farbe.BLAU], anzahl_positionen=4)
+        geheimcode = Geheimcode(
+            [Farbe.ROT, Farbe.ROT, Farbe.BLAU, Farbe.BLAU], anzahl_positionen=4
+        )
 
         brett.geheimcode = geheimcode
 
         self.assertEqual(brett.geheimcode, geheimcode)
 
-    if __name__ == '__main__':
+    if __name__ == "__main__":
         unittest.main()

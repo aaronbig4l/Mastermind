@@ -39,5 +39,5 @@ class TestCode(unittest.TestCase):
         self.assertEqual(code.get_farbcode(), erwartete_farben)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

@@ -1,8 +1,6 @@
 import unittest
 from unittest.mock import MagicMock
 
-from domain.spielbrett.Bewertung import Bewertung
-from domain.spielbrett.Farbe import Farbe
 from domain.spielmodus.VerzoegertesFeedbackSpiel import VerzoegertesFeedbackSpiel
 from domain.SpielZustand import SpielZustand
 
@@ -35,7 +33,6 @@ def make_vorheriger_versuch(anzahl_schwarz):
 
 
 class TestVerzoegertesFeedbackSpiel(unittest.TestCase):
-
     def test_erster_zug_nur_weiss(self):
         brett, codierer, rater = make_mocks(
             anzahl_schwarz_aktuell=0, anzahl_weiss_aktuell=2, anzahl_versuche=10

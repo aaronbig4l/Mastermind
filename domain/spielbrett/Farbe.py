@@ -21,7 +21,7 @@ class Farbe(Enum):
             "#f97316": Farbe.ORANGE,
             "#78350f": Farbe.BRAUN,
             "#ffffff": Farbe.WEISS,
-            "#000000": Farbe.SCHWARZ
+            "#000000": Farbe.SCHWARZ,
         }
         return [hex_to_enum_map[hex_code] for hex_code in hex_codes]
 
@@ -35,6 +35,6 @@ class Farbe(Enum):
             Farbe.ORANGE: "#f97316",
             Farbe.BRAUN: "#78350f",
             Farbe.WEISS: "#ffffff",
-            Farbe.SCHWARZ: "#000000"
+            Farbe.SCHWARZ: "#000000",
         }
         return [enum_to_hex_map[f] for f in farben]

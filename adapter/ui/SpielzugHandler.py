@@ -188,7 +188,9 @@ class SpielzugHandler:
             zustand = self._service.spielzug()
             letzter = self._service.get_letzter_versuch()
             if letzter is not None:
-                ratecode_hex = Farbe.enum_to_hex_farben(letzter.rate_code.get_farbcode())
+                ratecode_hex = Farbe.enum_to_hex_farben(
+                    letzter.rate_code.get_farbcode()
+                )
 
                 def _zeige_und_weiter(z=zustand, b=letzter.bewertung, r=ratecode_hex):
                     if not self._aktiv:
@@ -200,9 +202,13 @@ class SpielzugHandler:
                     if self._on_zug_erfolgreich:
                         self._view.root.after(0, self._on_zug_erfolgreich)
                     if z == SpielZustand.IMSPIEL:
-                        self._after_id = self._view.root.after(1500, self._zuschauer_spielzug_schleife)
+                        self._after_id = self._view.root.after(
+                            1500, self._zuschauer_spielzug_schleife
+                        )
                     else:
-                        self._after_id = self._view.root.after(1500, lambda: self._verarbeite_spielzustand(z))
+                        self._after_id = self._view.root.after(
+                            1500, lambda: self._verarbeite_spielzustand(z)
+                        )
 
                 self._view.root.after(0, _zeige_und_weiter)
             else:
@@ -216,7 +222,8 @@ class SpielzugHandler:
         print(f"_ist_verzoegert={self._ist_verzoegert}")
         if self._ist_verzoegert:
             print(
-                f"current_feedback_row={self._view.current_feedback_row}, vorherige={self._view.current_feedback_row - 1}")
+                f"current_feedback_row={self._view.current_feedback_row}, vorherige={self._view.current_feedback_row - 1}"
+            )
             print(f"schwarz={bewertung.anzahl_schwarz}, weiss={bewertung.anzahl_weiss}")
             if bewertung.anzahl_schwarz > 0:
                 vorherige_row = self._view.current_feedback_row - 1

@@ -33,7 +33,6 @@ class RaterPort(ABC):
         """Setzt den aktuellen Rateversuch zurück."""
         pass
 
-
     def verlauf_einspeisen(self, ratecode, bewertung) -> None:
-        """KI-Zustand aus gespeichertem Zug wiederherstellen.""" # noch nicht implementiert
+        """KI-Zustand aus gespeichertem Zug wiederherstellen."""  # noch nicht implementiert
         pass

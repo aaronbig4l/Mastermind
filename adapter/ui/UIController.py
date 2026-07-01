@@ -340,7 +340,7 @@ class UIController:
         self._timer.pause()
         self._spielzug_handler.pausieren()
         self.view.render_confirm_screen(
-            on_nein_click_callback= self._nach_confirm_zurueck,
+            on_nein_click_callback=self._nach_confirm_zurueck,
             on_ja_click_callback=self._nicht_speichern_und_zurueck,
             on_speichern_click_callback=self._speichern_und_zurueck,
         )

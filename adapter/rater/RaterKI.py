@@ -53,35 +53,28 @@ class RaterKI(RaterPort):
 
         self._noch_moegliche_codes = gefiltert
 
-    def verzoegerte_bewertung_setzen(self, bewertung: Bewertung) -> None:
-        """Filtert mit verzögerter Bewertung über zwei Züge."""
+    def verzoegerte_bewertung_setzen(self, bewertung: Bewertung, echte_treffer: int = -1,
+                                     schwarze_vorheriger_zug: int = -1) -> None:
         if self._aktueller_rat is None:
             return
 
-        # schwarze Pins = echte schwarze vom VORHERIGEN Zug (jetzt confirmed)
-        # weiße Pins = alle Treffer (schwarz+weiß) vom AKTUELLEN Zug
-        schwarze_confirmed = bewertung.anzahl_schwarz
-        treffer_aktuell = bewertung.anzahl_weiss
+        schwarze_confirmed = schwarze_vorheriger_zug if schwarze_vorheriger_zug >= 0 else bewertung.anzahl_schwarz
+        treffer_aktuell = echte_treffer if echte_treffer >= 0 else bewertung.anzahl_weiss
 
         gefiltert = []
         for code in self._noch_moegliche_codes:
-            # Prüfe aktuellen Zug: gesamt_treffer muss stimmen
             s_aktuell, w_aktuell = self._bewerten(self._aktueller_rat, code)
             gesamt_aktuell = s_aktuell + w_aktuell
             if gesamt_aktuell != treffer_aktuell:
                 continue
-
-            # Prüfe vorherigen Zug: schwarze müssen stimmen
             if self._vorheriger_rat is not None:
                 s_vorgaenger, _ = self._bewerten(self._vorheriger_rat, code)
                 if s_vorgaenger != schwarze_confirmed:
                     continue
-
             gefiltert.append(code)
 
         if gefiltert:
             self._noch_moegliche_codes = gefiltert
-
         self._vorheriger_rat = self._aktueller_rat
 
     def verlauf_einspeisen(self, ratecode, bewertung, ist_verzoegert: bool = False) -> None:

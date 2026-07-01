@@ -9,7 +9,9 @@ class RaterPort(ABC):
         """Speichert die Bewertung des letzten Zugs."""
         pass
 
-    def verzoegerte_bewertung_setzen(self, bewertung) -> None:
+    def verzoegerte_bewertung_setzen(
+        self, bewertung, echte_treffer: int = -1, schwarze_vorheriger_zug: int = -1
+    ) -> None:
         """Setzt eine verzögerte Bewertung. Standard: identisch zu bewertung_setzen."""
         self.bewertung_setzen(bewertung)
 
@@ -33,6 +35,8 @@ class RaterPort(ABC):
         """Setzt den aktuellen Rateversuch zurück."""
         pass
 
-    def verlauf_einspeisen(self, ratecode, bewertung) -> None:
+    def verlauf_einspeisen(
+        self, ratecode, bewertung, ist_verzoegert: bool = False
+    ) -> None:
         """KI-Zustand aus gespeichertem Zug wiederherstellen."""  # noch nicht implementiert
         pass

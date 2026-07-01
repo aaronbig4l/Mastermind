@@ -30,7 +30,7 @@ class SpielRepository(SpielRepositoryPort):
             json.dump(spielstand, datei, indent=4)
 
     def laden(self) -> dict:
-        """Lädt den gespeicherten Spielstand. Gibt leeres Dict zurück wenn keiner existiert."""
+        """Lädt den gespeicherten Spielstand. Gibt leeres Dict zurück, wenn keiner existiert."""
         try:
             with open(self.DATEINAME, "r", encoding="utf-8") as datei:
                 spielstand = json.load(datei)

@@ -289,24 +289,11 @@ class UIController:
         )
 
     def _zeige_confirm_screen(self) -> None:
-        """Zeigt den Bestätigungsdialog zum Spiel verlassen."""
-        print(f"_zeige_confirm_screen: timer.remaining={self._timer.remaining_time}")
-
-        self._timer.pause()
-        self._spielzug_handler.pausieren()
         self.view.render_confirm_screen(
-            on_nein_click_callback= self._nach_confirm_zurueck,
+            on_nein_click_callback=lambda: None,
             on_ja_click_callback=self._nicht_speichern_und_zurueck,
             on_speichern_click_callback=self._speichern_und_zurueck,
         )
-
-    def _nach_confirm_zurueck(self) -> None:
-        """Kehrt zum Spiel zurück und setzt Timer + Schleife fort."""
-        self._timer.resume()
-        if self._aktuelle_rolle == "Zuschauer":
-            self._spielzug_handler.zuschauer_spielzug_schleife_starten()
-        elif self._aktuelle_rolle == "Codierer":
-            self._spielzug_handler.ki_spielzug_schleife_starten()
 
     def _nicht_speichern_und_zurueck(self) -> None:
         """Bricht das laufende Spiel ohne Speichern ab."""
@@ -344,6 +331,8 @@ class UIController:
             self._fortsetzen_als_rater(modus, brett, zeitlimit)
         elif rolle == "Codierer":
             self._fortsetzen_als_codierer(modus, brett, zeitlimit)
+        elif rolle == "Zuschauer":
+            self._fortsetzen_als_zuschauer(modus, brett, zeitlimit)
 
     def _fortsetzen_als_rater(self, modus: str, brett, zeitlimit: float) -> None:
         """Stellt Rater-Spielfeld wieder her."""
@@ -357,8 +346,26 @@ class UIController:
         self._geheimcode = Farbe.enum_to_hex_farben(brett.geheimcode.get_farbcode())
         self._zeige_spielfeld_codierer(modus)
         self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
-        ##self._service.rater_verlauf_wiederherstellen(brett.rate_versuche)
+        self._service.rater_verlauf_wiederherstellen(
+            brett.rate_versuche,
+            ist_verzoegert=(modus == "Feedback")
+        )
+        self._service.spiel.codierer.set_on_ratecode_erhalten(
+            self._spielzug_handler.on_ratecode_erhalten
+        )
         self._spielzug_handler.ki_spielzug_schleife_starten()
+        if zeitlimit > 0:
+            self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
+
+    def _fortsetzen_als_zuschauer(self, modus: str, brett, zeitlimit: float) -> None:
+        """Stellt Zuschauer-Spielfeld wieder her."""
+        self._zeige_spielfeld_zuschauer(modus)
+        self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
+        self._service.rater_verlauf_wiederherstellen(
+            brett.rate_versuche,
+            ist_verzoegert=(modus == "Feedback")
+        )
+        self._spielzug_handler.zuschauer_spielzug_schleife_starten()
         if zeitlimit > 0:
             self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
 

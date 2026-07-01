@@ -7,7 +7,6 @@ from domain.Spiel import Spiel
 from domain.SpielZustand import SpielZustand
 from domain.Zuschauer import Zuschauer
 from domain.spielbrett.Bewertung import Bewertung
-from domain.spielbrett.Brett import Brett
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Geheimcode import Geheimcode
 from domain.spielmodus.Spielmodus import Spielmodus
@@ -201,4 +200,18 @@ class SpielService:
                 RaterFactory.erstellen(config, ist_mensch=False),
                 CodiererFactory.erstellen(config, ist_mensch=True, geheimcode=brett.geheimcode),
             )
+        if rolle =="Zuschauer":
+            return (
+                RaterFactory.erstellen(config, ist_mensch=False),
+                CodiererFactory.erstellen(config, ist_mensch=False),
+            )
         raise ValueError(f"Fortsetzen für Rolle '{rolle}' nicht unterstützt.")
+
+    def rater_verlauf_wiederherstellen(self, rate_versuche, ist_verzoegert: bool = False) -> None:
+        """Bringt die KI auf den Stand vor dem Speichern."""
+        if self.spiel is None:
+            return
+        for versuch in rate_versuche:
+            self.spiel.rater.verlauf_einspeisen(
+                versuch.rate_code, versuch.bewertung, ist_verzoegert
+            )

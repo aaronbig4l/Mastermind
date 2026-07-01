@@ -1,6 +1,5 @@
 import ctypes
 import os
-import textwrap
 import tkinter as tk
 from pathlib import Path
 

@@ -25,7 +25,6 @@ def make_mocks(anzahl_schwarz, anzahl_versuche, aktuelle_versuche):
 
 
 class TestZeitlimitSpiel(unittest.TestCase):
-
     def test_gewonnen(self):
         brett, codierer, rater = make_mocks(
             anzahl_schwarz=5, anzahl_versuche=10, aktuelle_versuche=3

@@ -58,7 +58,9 @@ class TimerHandler:
         """Interner Timer-Tick: aktualisiert UI alle 100ms und prüft Limit."""
         if self._current_time < self._max_time:
             if hasattr(self._view, "lbl_timer") and self._view.lbl_timer is not None:
-                self._view.lbl_timer.config(text=f"{self._current_time:.1f}s / {self._max_time:.1f}s")
+                self._view.lbl_timer.config(
+                    text=f"{self._current_time:.1f}s / {self._max_time:.1f}s"
+                )
 
             if hasattr(self._view, "update_timer"):
                 self._view.update_timer(self.remaining_time)
@@ -71,7 +73,9 @@ class TimerHandler:
         else:
             self._after_id = None
             if hasattr(self._view, "lbl_timer") and self._view.lbl_timer is not None:
-                self._view.lbl_timer.config(text=f"{self._current_time:.1f}s / {self._max_time:.1f}s")
+                self._view.lbl_timer.config(
+                    text=f"{self._current_time:.1f}s / {self._max_time:.1f}s"
+                )
 
             if self._on_abgelaufen and callable(self._on_abgelaufen):
                 self._on_abgelaufen()

@@ -5,7 +5,6 @@ from domain.spielbrett.Ratecode import Ratecode
 
 
 class CodiererPort(ABC):
-
     @abstractmethod
     def geheim_erstellen(self) -> Geheimcode:
         pass

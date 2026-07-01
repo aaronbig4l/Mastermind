@@ -1,4 +1,6 @@
-from application.exceptions.inkonsistente_bewertung_fehler import InkonsistenteBewertungFehler
+from application.exceptions.inkonsistente_bewertung_fehler import (
+    InkonsistenteBewertungFehler,
+)
 from domain.spielbrett.Bewertung import Bewertung
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Rateversuch import Rateversuch
@@ -7,7 +9,6 @@ from domain.SpielZustand import SpielZustand
 
 
 class VerzoegertesFeedbackSpiel(Spielmodus):
-
     def __init__(self):
         self._letzte_schwarze: int = 0
 

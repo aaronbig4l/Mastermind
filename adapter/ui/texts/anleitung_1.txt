@@ -1,0 +1,63 @@
+════════════════════
+SPIELZIEL: Als Rater
+════════════════════
+
+Im Standard-Modus hast du insgesamt 10 Versuche zur Verfügung,
+um das richtige Wort zu erraten.
+
+Spielablauf STANDARD:
+
+    • Wähle im Hauptmenü „Start Spiel – Rater“.
+
+    • Wähle anschließend den Modus „Standard“.
+
+    • Dir stehen genau 10 Rateversuche zur Verfügung.
+
+    • Nach jedem Versuch siehst du anhand der Hinweise, wie nah
+    du dem gesuchten Wort bist.
+
+    • Wenn du das Wort innerhalb der 10 Versuche errätst, hast
+    du das Spiel gewonnen.
+
+    • Werden alle 10 Versuche aufgebraucht, ohne das Wort zu finden,
+    ist das Spiel verloren.
+
+══════════════════════════════════════════════════════════════════
+Im Zeitlimit-Modus muss jeder Rateversuch abgeschlossen werden,
+bevor die eingestellte Zeit abläuft.
+
+Spielablauf ZEITLIMIT:
+
+    • Wähle im Hauptmenü „Start Spiel – Rater“.
+
+    • Wähle anschließend den Modus „Zeitlimit“.
+
+    • Lege das gewünschte Zeitlimit in Sekunden/Millisekunden fest.
+
+    • Bestätige jeden Rateversuch, bevor der Countdown endet.
+
+    • Nach jedem bestätigten Versuch wird der Timer automatisch
+    zurückgesetzt.
+
+    • Läuft die Zeit ab, bevor ein Versuch bestätigt wurde,
+    ist das Spiel verloren.
+
+══════════════════════════════════════════════════════════════════
+Im Modus „Verzögertes Feedback“ wird die Bewertung deiner Versuche
+erst mit einem Zug Verzögerung vollständig aufgedeckt.
+
+Spielablauf VERZÖGERTES FEEDBACK:
+
+    • Wähle im Hauptmenü „Start Spiel – Rater“.
+
+    • Wähle anschließend den Modus „Verzögertes Feedback“.
+
+    • Direkt nach einem getätigten Zug erhältst du für diesen
+    zunächst nur weiße Bewertungsstifte.
+
+    • Erst, wenn du den nachfolgenden Zug bewertest, aktualisiert sich
+    die vorherige Bewertung: Eventuelle weiße Stifte werden nun
+    ordnungsgemäß schwarz gefärbt.
+
+    • Nutze diese zeitversetzten Hinweise strategisch, um Schritt
+    für Schritt die richtige Kombination zu entschlüsseln.

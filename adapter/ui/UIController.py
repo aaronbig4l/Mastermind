@@ -48,6 +48,8 @@ class UIController:
         self._aktuelle_rolle: str = "Rater"
         self._aktuelle_modus: str = "Standard"
 
+        self._anleitung_page = 0
+
     # --- Konfiguration ---
 
     def _get_config(self) -> SpielConfig:
@@ -73,7 +75,8 @@ class UIController:
     def zeige_hauptmenue(self) -> None:
         """Zeigt das Hauptmenü an."""
         print(
-            f"Spielzustand beim Hauptmenü: {self._service.spiel.spielzustand if self._service.hat_aktives_spiel() else 'kein Spiel'}")
+            f"Spielzustand beim Hauptmenü: {self._service.spiel.spielzustand if self._service.hat_aktives_spiel() else 'kein Spiel'}"
+        )
         hat_speicherstand = bool(SpielRepository().laden())
         self.view.render_hauptmenue(
             on_rater_click_callback=self._zeige_modus_auswahl_rater,
@@ -102,14 +105,18 @@ class UIController:
             on_join_click_callback=self._join_game_als_zuschauer,
         )
 
-    def _join_game_als_rater(self, name: str, ip: str, port: str, positionen: int, farben: int) -> None:
+    def _join_game_als_rater(
+        self, name: str, ip: str, port: str, positionen: int, farben: int
+    ) -> None:
         self._spielername = name
         self._anzahl_positionen = positionen
         self._anzahl_farben = farben
         self._netzwerk_konfiguration(ip, int(port))
         self._zeige_modus_auswahl_rater()
 
-    def _join_game_als_zuschauer(self, name: str, ip: str, port: str, positionen: int, farben: int) -> None:
+    def _join_game_als_zuschauer(
+        self, name: str, ip: str, port: str, positionen: int, farben: int
+    ) -> None:
         self._spielername = name
         self._anzahl_positionen = positionen
         self._anzahl_farben = farben
@@ -175,13 +182,19 @@ class UIController:
 
     def _zeige_spielfeld_rater(self, modus: str) -> None:
         """Zeigt das Spielfeld für den Rater-Modus."""
-        print(f"Geheimcode: {Farbe.hex_to_enum_farben(self._service.get_geheimcode_hex())}")  # ← hier
+        print(
+            f"Geheimcode: {Farbe.hex_to_enum_farben(self._service.get_geheimcode_hex())}"
+        )  # ← hier
         self._spielzug_handler.reset()
         self.view.render_spielfeld_rater(
             modus=modus,
             on_back_zum_menu_click_callback=self._zeige_confirm_screen,
-            on_color_click_callback=lambda c: self._spielzug_handler.farbe_gewaehlt(c, self._anzahl_positionen),
-            on_confirm_click_callback=lambda: self._spielzug_handler.spielzug_bestaetigen(self._anzahl_positionen),
+            on_color_click_callback=lambda c: self._spielzug_handler.farbe_gewaehlt(
+                c, self._anzahl_positionen
+            ),
+            on_confirm_click_callback=lambda: (
+                self._spielzug_handler.spielzug_bestaetigen(self._anzahl_positionen)
+            ),
             on_delete_click_callback=self._spielzug_handler.letzte_farbe_loeschen,
             initial_time=self._zeitlimit if modus == "Zeitlimit" else None,
         )
@@ -194,8 +207,12 @@ class UIController:
             on_back_zum_menu_click_callback=self._zeige_confirm_screen,
             on_confirm_click_callback=self._bewertung_bestaetigen,
             on_delete_click_callback=self._spielzug_handler.letzten_feedback_pin_loeschen,
-            on_black_click=lambda: self._spielzug_handler.on_feedback_pin_klick("#000000"),
-            on_white_click=lambda: self._spielzug_handler.on_feedback_pin_klick("#ffffff"),
+            on_black_click=lambda: self._spielzug_handler.on_feedback_pin_klick(
+                "#000000"
+            ),
+            on_white_click=lambda: self._spielzug_handler.on_feedback_pin_klick(
+                "#ffffff"
+            ),
             initial_time=self._zeitlimit if modus == "Zeitlimit" else None,
         )
         if self.view.btn_feedback_confirm:
@@ -243,14 +260,29 @@ class UIController:
             return
 
         if self._aktuelle_rolle == "Zuschauer":
-            title, subtitle, color = "SPIEL BEENDET", "Der Rater (KI)\nhat den Code geknackt!", "#3b82f6"
+            title, subtitle, color = (
+                "SPIEL BEENDET",
+                "Der Rater (KI)\nhat den Code geknackt!",
+                "#3b82f6",
+            )
         elif self._aktuelle_rolle == "Codierer":
-            title, subtitle, color = "YOU LOSE!", "Die KI hat\ndeinen Code geknackt!\nVersuch es nochmal.", "#b91c1c"
+            title, subtitle, color = (
+                "YOU LOSE!",
+                "Die KI hat\ndeinen Code geknackt!\nVersuch es nochmal.",
+                "#b91c1c",
+            )
         else:
-            title, subtitle, color = "YOU WIN!", "Gut gemacht!\nDu hast den Code geknackt.", "#2dbf13"
+            title, subtitle, color = (
+                "YOU WIN!",
+                "Gut gemacht!\nDu hast den Code geknackt.",
+                "#2dbf13",
+            )
 
         self.view.render_result_screen(
-            title=title, subtitle=subtitle, color=color, geheimcode=geheimcode,
+            title=title,
+            subtitle=subtitle,
+            color=color,
+            geheimcode=geheimcode,
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
         )
@@ -262,14 +294,29 @@ class UIController:
             return
 
         if self._aktuelle_rolle == "Zuschauer":
-            title, subtitle, color = "SPIEL BEENDET", "Der Codierer (KI)\nhat gewonnen!\nDer Rater hat\nes nicht geschafft.", "#3b82f6"
+            title, subtitle, color = (
+                "SPIEL BEENDET",
+                "Der Codierer (KI)\nhat gewonnen!\nDer Rater hat\nes nicht geschafft.",
+                "#3b82f6",
+            )
         elif self._aktuelle_rolle == "Codierer":
-            title, subtitle, color = "YOU WIN!", "Großartig!\nDie KI konnte deinen\nCode nicht knacken.", "#2dbf13"
+            title, subtitle, color = (
+                "YOU WIN!",
+                "Großartig!\nDie KI konnte deinen\nCode nicht knacken.",
+                "#2dbf13",
+            )
         else:
-            title, subtitle, color = "YOU LOSE!", "Verloren!\nWillst du nochmal spielen?", "#b91c1c"
+            title, subtitle, color = (
+                "YOU LOSE!",
+                "Verloren!\nWillst du nochmal spielen?",
+                "#b91c1c",
+            )
 
         self.view.render_result_screen(
-            title=title, subtitle=subtitle, color=color, geheimcode=geheimcode,
+            title=title,
+            subtitle=subtitle,
+            color=color,
+            geheimcode=geheimcode,
             on_back_click_callback=self.zeige_hauptmenue,
             on_restart_click_callback=self._restart,
         )
@@ -373,9 +420,27 @@ class UIController:
 
     def _zeige_anleitung_screen(self) -> None:
         """Zeigt den Anleitungs-Screen."""
+        self._anleitung_page = 0
+        self._render_anleitung()
+
+    def _render_anleitung(self) -> None:
         self.view.render_anleitung_screen(
+            page=self._anleitung_page,
+            total_pages=5,
+            on_prev_click_callback=self._prev_anleitung,
+            on_next_click_callback=self._next_anleitung,
             on_back_click_callback=self.zeige_hauptmenue,
         )
+
+    def _next_anleitung(self) -> None:
+        if self._anleitung_page < 5:
+            self._anleitung_page += 1
+        self._render_anleitung()
+
+    def _prev_anleitung(self) -> None:
+        if self._anleitung_page > 0:
+            self._anleitung_page -= 1
+        self._render_anleitung()
 
     # --- Spielstart Rater ---
 
@@ -435,13 +500,18 @@ class UIController:
         """Verarbeitet den gewählten Geheimcode und startet das Spiel."""
         self._geheimcode = code.copy()
         self._start_handler.starte_codierer(
-            modus, self._get_config(), self._geheimcode, self._zeitlimit,
+            modus,
+            self._get_config(),
+            self._geheimcode,
+            self._zeitlimit,
             self._spielzug_handler.on_ratecode_erhalten,
         )
         self._zeige_spielfeld_codierer(modus)
         self._spielzug_handler.ki_spielzug_schleife_starten()
         if self._zeitlimit > 0:
-            self._timer.starten(int(self._zeitlimit), on_abgelaufen=self._zeige_lose_screen)
+            self._timer.starten(
+                int(self._zeitlimit), on_abgelaufen=self._zeige_lose_screen
+            )
 
     # --- Spielstart Zuschauer ---
 

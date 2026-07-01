@@ -1,0 +1,31 @@
+═══════════════════════════════════════
+ANLEITUNG: Spiel fortsetzen & speichern
+═══════════════════════════════════════
+
+Du kannst ein laufendes Spiel jederzeit speichern und
+später genau an derselben Stelle weiterspielen.
+
+Ablauf zum Speichern:
+
+1. SPIEL PAUSIEREN:
+   Klicke während des Spiels unten rechts auf den roten Button
+   „ZUM HAUPTMENÜ ZURÜCKKEHREN“.
+
+2. OPTION WÄHLEN:
+   Es öffnet sich ein Bestätigungsfenster mit drei Optionen:
+     • [ SPEICHERN! ] (Grün): Sichert deinen aktuellen Spielstand
+       und bringt dich zurück ins Hauptmenü.
+     • [ NICHT SPEICHERN! ] (Rot): Verwirft den aktuellen Fortschritt
+       und kehrt ohne Speichern zum Hauptmenü zurück.
+     • [ ZURÜCK! ] (Grau): Schließt das Fenster und du spielst
+       direkt weiter.
+
+⚠️ ACHTUNG: Es kann immer nur ein einziger Spielstand gespeichert
+werden! Wenn du ein neues Spiel speicherst, wird der alte Spielstand
+automatisch überschrieben.
+
+Ablauf zum Weiterspielen:
+
+    • Möchtest du ein gespeichertes Spiel fortsetzen, klicke einfach
+        im Hauptmenü auf „SPIEL FORTSETZEN“
+

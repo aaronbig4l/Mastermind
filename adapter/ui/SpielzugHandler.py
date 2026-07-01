@@ -213,18 +213,21 @@ class SpielzugHandler:
     # --- Hilfsmethoden ---
 
     def _zeige_feedback(self, bewertung) -> None:
-        print(f"_ist_verzoegert={self._ist_verzoegert}")
         if self._ist_verzoegert:
-            print(
-                f"current_feedback_row={self._view.current_feedback_row}, vorherige={self._view.current_feedback_row - 1}")
-            print(f"schwarz={bewertung.anzahl_schwarz}, weiss={bewertung.anzahl_weiss}")
-            if bewertung.anzahl_schwarz > 0:
-                vorherige_row = self._view.current_feedback_row - 1
-                if vorherige_row >= 0:
-                    self._view.feedback_pins_aktualisieren(
-                        vorherige_row,
-                        ["#000000"] * bewertung.anzahl_schwarz,
-                    )
+            # Vorherige Reihe aktualisieren mit schwarzen Pins aus dem aktualisierten Rateversuch
+            versuche = self._service.spiel.brett.rate_versuche
+            if len(versuche) >= 2:
+                vorheriger_versuch = versuche[-2]
+                schwarze = vorheriger_versuch.bewertung.anzahl_schwarz
+                if schwarze > 0:
+                    vorherige_row = self._view.current_feedback_row - 1
+                    if vorherige_row >= 0:
+                        self._view.feedback_pins_aktualisieren(
+                            vorherige_row,
+                            ["#000000"] * schwarze,
+                        )
+
+            # Aktuelle Reihe: nur weiße Pins
             for _ in range(bewertung.anzahl_weiss):
                 self._view.add_feedback_pin("#ffffff")
         else:

@@ -132,6 +132,8 @@ class SpielService:
         self.spiel.starten()
 
     def get_geheimcode_hex(self) -> list[str]:
+        if self.spiel is None or self.spiel.brett.geheimcode is None:
+            return []
         geheimcode = self.spiel.brett.geheimcode.get_farbcode()
         return Farbe.enum_to_hex_farben(geheimcode)
 

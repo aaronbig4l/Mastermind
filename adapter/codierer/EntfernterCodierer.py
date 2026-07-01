@@ -36,6 +36,7 @@ class EntfernterCodierer(CodiererPort):
                 "value": ratecode.to_string(),
             }
             response = requests.post(url=self.url, json=daten, timeout=10)
+            print("SERVER ANTWORT:", response.json())
             return Bewertung.from_string(response.json()["value"])
         except Exception as e:
             raise NetzwerkVerbindungsFehler(
@@ -51,7 +52,7 @@ class EntfernterCodierer(CodiererPort):
                 "colors": self.anzahl_farben,
                 "value": "",
             }
-            response = requests.post(url=self.url, json=daten)
+            response = requests.post(url=self.url, json=daten, timeout=10)
             self.game_id = response.json()["gameid"]
         except Exception as e:
             raise NetzwerkVerbindungsFehler(

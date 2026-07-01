@@ -135,11 +135,6 @@ class SpielService:
         geheimcode = self.spiel.brett.geheimcode.get_farbcode()
         return Farbe.enum_to_hex_farben(geheimcode)
 
-    def feedback_setzen(self, bewertung: Bewertung) -> None:
-        """Gibt die manuelle Bewertung an den Codierer weiter."""
-        if self.spiel is not None:
-            self.spiel.codierer.feedback_setzen(bewertung)
-
     def spiel_fortsetzen(self) -> dict | None:
         """Lädt einen gespeicherten Spielstand und stellt das Spiel wieder her.
 

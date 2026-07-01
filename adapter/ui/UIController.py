@@ -48,6 +48,8 @@ class UIController:
         self._aktuelle_rolle: str = "Rater"
         self._aktuelle_modus: str = "Standard"
 
+        self._anleitung_page = 0
+
     # --- Konfiguration ---
 
     def _get_config(self) -> SpielConfig:
@@ -416,9 +418,27 @@ class UIController:
 
     def _zeige_anleitung_screen(self) -> None:
         """Zeigt den Anleitungs-Screen."""
+        self._anleitung_page = 0
+        self._render_anleitung()
+
+    def _render_anleitung(self) -> None:
         self.view.render_anleitung_screen(
+            page=self._anleitung_page,
+            total_pages=5,
+            on_prev_click_callback=self._prev_anleitung,
+            on_next_click_callback=self._next_anleitung,
             on_back_click_callback=self.zeige_hauptmenue,
         )
+
+    def _next_anleitung(self) -> None:
+        if self._anleitung_page < 5:
+            self._anleitung_page += 1
+        self._render_anleitung()
+
+    def _prev_anleitung(self) -> None:
+        if self._anleitung_page > 0:
+            self._anleitung_page -= 1
+        self._render_anleitung()
 
     # --- Spielstart Rater ---
 

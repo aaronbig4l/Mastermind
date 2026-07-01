@@ -1,0 +1,26 @@
+═══════════════════════════
+ANLEITUNG: Multiplayer Mode
+═══════════════════════════
+
+Im Multiplayer-Modus kannst du online mit anderen Spielern
+antreten oder einem Spiel als Zuschauer beitreten.
+
+1. MODUS WÄHLEN:
+   Klicke ganz oben rechts auf den GRÜN Button [ SINGLEPLAYER ],
+   um in den Online-Modus zu wechseln. Der Button wird
+   daraufhin rot und zeigt [ MULTIPLAYER ] an. Möchtest du
+   doch nicht online spielen, klicke einfach erneut darauf.
+
+2. ROLLE WÄHLEN:
+   Entscheide dich, ob du dem Spiel „Als Zuschauer beitreten“
+   oder aktiv „Als Rater beitreten“ möchtest.
+
+3. VERBINDUNGSDATEN EINGEBEN:
+   Trage im nächsten Bildschirm deine Daten ein:
+     • Spielername: Dein gewünschter Nickname.
+     • Server IP & Port: Die Netzwerkadresse des Host-Servers.
+     • Spielregeln: Lege die Anzahl der Positionen und Farben fest.
+
+4. SPIEL STARTEN:
+   Klicke auf den grünen Button „VERBINDEN“, um dem Server
+   beizutreten. Falls du zurückgehen möchtest, klicke auf „ZURÜCK“.

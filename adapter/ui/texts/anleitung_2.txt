@@ -1,0 +1,65 @@
+═══════════════════════
+SPIELZIEL: Als Codierer
+═══════════════════════
+
+Im Standard-Modus legst du den geheimen Code fest und bewertest die
+Rateversuche des RaterKIs, der maximal 10 Versuche hat.
+
+Spielablauf STANDARD:
+
+    • Wähle im Hauptmenü „Start Spiel – Codierer“.
+
+    • Wähle anschließend den Modus „Standard“.
+
+    • Erstelle einen geheimen Code aus den verfügbaren Farben/Farbstiften.
+
+    • Der Rater hat nun insgesamt 10 Versuche, um deinen Code zu knacken.
+
+    • Nach jedem Versuch des Raters musst du diesen wahrheitsgemäß bewerten
+    (mit schwarzen und weißen Stiften).
+
+    • Errät der Rater den Code innerhalb von 10 Versuchen nicht, hast du
+    als Codierer das Spiel gewonnen.
+
+══════════════════════════════════════════════════════════════════
+Im Zeitlimit-Modus steht der Rater unter Zeitdruck. Du musst deine
+Bewertungen achtsam abgeben, um das Spiel flüssig zu halten.
+
+Spielablauf ZEITLIMIT:
+
+    • Wähle im Hauptmenü „Start Spiel – Codierer“.
+
+    • Wähle anschließend den Modus „Zeitlimit“ und lege die Zeit fest.
+
+    • Erstelle deinen geheimen Code.
+
+    • Der RaterKI muss jeden seiner Versuche innerhalb des festgelegten
+    Zeitlimits bestätigen.
+
+    • Sobald der Rater einen Zug macht, musst du diesen bewerten. Der Timer
+    setzt sich erst für den nächsten Zug des Raters wieder zurück.
+
+    • Läuft die Zeit des Raters ab, bevor er einen Versuch bestätigt,
+    hast du das Spiel gewonnen.
+
+══════════════════════════════════════════════════════════════════
+Im Modus „Verzögertes Feedback“ gibst du die korrekten Bewertungen absichtlich mit
+einer Runde Verzögerung an den Rater weiter.
+
+Spielablauf VERZÖGERTES FEEDBACK:
+
+    • Wähle im Hauptmenü „Start Spiel – Codierer“.
+
+    • Wähle anschließend den Modus „Verzögertes Feedback“.
+
+    • Erstelle deinen geheimen Code.
+
+    • Wenn der Rater seinen ersten Zug macht, gibst du ihm direkt danach
+    NUR weiße Bewertungsstifte als Rückmeldung.
+
+    • Erst, wenn der Rater seinen *nachfolgenden* Zug macht, aktualisierst du
+    die *vorherige* Bewertung: Wandle die ursprünglichen weißen Stifte des
+    letzten Zugs bei Bedarf in schwarze Stifte um.
+
+    • Durch diese verzögerte Rückmeldung erschwerst du dem Rater das
+    sofortige Kombinieren.

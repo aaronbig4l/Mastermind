@@ -77,6 +77,10 @@ class UIView:
         self.btn_black = None
         self.btn_white = None
 
+        self.lbl_feedback_phase = None
+        self._lock_black = None
+        self._lock_white = None
+
     def _load_pixel_font(self):
         current_file_path = Path(__file__).resolve()
         font_path = current_file_path.parent / "fonts" / "PressStart2P-Regular.ttf"
@@ -107,6 +111,9 @@ class UIView:
             self.main_frame.destroy()
         self.lbl_timer = None
         self.btn_feedback_confirm = None
+        self.lbl_feedback_phase = None
+        self._lock_black = None
+        self._lock_white = None
 
     def _create_main_frame(self, bg="#64748b", bd=2, relief="groove", padx=20, pady=20):
         self._clear_main_frame()
@@ -500,13 +507,19 @@ class UIView:
         )
 
     def render_zeitlimit_screen(
-        self, rolle_text, on_spielen_click_callback, on_back_click_callback
+        self,
+        rolle_text,
+        on_spielen_click_callback,
+        on_back_click_callback,
+        title="ZEITLIMIT",
+        initial_value=15.0,
+        max_value=None,
     ):
         frame = self._create_main_frame()
         self.root.geometry("450x500")
 
-        self._create_title(frame, f"ZEITLIMIT\n({rolle_text.upper()})")
-        self.zeit_var = tk.DoubleVar(value=15.0)
+        self._create_title(frame, f"{title}\n({rolle_text.upper()})")
+        self.zeit_var = tk.DoubleVar(value=initial_value)
 
         counter_container = tk.Frame(frame, bg="#64748b")
         counter_container.pack(pady=30)
@@ -528,10 +541,12 @@ class UIView:
         arrow_container = tk.Frame(counter_container, bg="#64748b")
         arrow_container.pack(side="left")
 
+        obere_grenze = max_value if max_value is not None else 60.0
+
         def _increase_time():
             current = self.zeit_var.get()
-            if current < 60.0:
-                self.zeit_var.set(round(current + 0.1, 1))
+            if current < obere_grenze:
+                self.zeit_var.set(round(min(current + 0.1, obere_grenze), 1))
 
         def _decrease_time():
             current = self.zeit_var.get()
@@ -669,12 +684,26 @@ class UIView:
         self._create_empty_rows(left_board)
         self._create_feedback_rows(right_board)
         self._create_mode_info_panel(right_board, modus, initial_time)
+        self.root.geometry("600x600")
 
         feedback_controls = tk.Frame(left_board, bg="#64748b", pady=6)
         feedback_controls.pack(fill="x", pady=(12, 0))
 
-        self.btn_black = tk.Button(
+        self.lbl_feedback_phase = tk.Label(
             feedback_controls,
+            text="",
+            font=(self.pixel_font_btn[0], 7, "bold"),
+            bg="#64748b",
+            fg="#f59e0b",
+            justify="center",
+        )
+        self.lbl_feedback_phase.pack(fill="x", pady=(0, 8))
+
+        pin_row = tk.Frame(feedback_controls, bg="#64748b")
+        pin_row.pack(fill="x")
+
+        self.btn_black = tk.Button(
+            pin_row,
             bg="#000000",
             width=4,
             height=2,
@@ -685,9 +714,17 @@ class UIView:
             command=on_black_click,
         )
         self.btn_black.pack(side="left", padx=8, expand=True)
+        self._lock_black = tk.Label(
+            self.btn_black,
+            text=" X ",
+            font=("Courier New", 18, "bold"),
+            bg="#dc2626",
+            fg="#ffffff",
+        )
+        self._lock_black.place(relx=0.5, rely=0.5, anchor="center")
 
         self.btn_white = tk.Button(
-            feedback_controls,
+            pin_row,
             bg="#ffffff",
             width=4,
             height=2,
@@ -697,10 +734,19 @@ class UIView:
             state="disabled",
             command=on_white_click,
         )
+
         self.btn_white.pack(side="left", padx=8, expand=True)
+        self._lock_white = tk.Label(
+            self.btn_white,
+            text=" X ",
+            font=("Courier New", 18, "bold"),
+            bg="#dc2626",
+            fg="#ffffff",
+        )
+        self._lock_white.place(relx=0.5, rely=0.5, anchor="center")
 
         self.btn_feedback_delete = tk.Button(
-            feedback_controls,
+            pin_row,
             text="DEL",
             command=on_delete_click_callback,
             font=("Courier New", 8, "bold"),
@@ -716,7 +762,7 @@ class UIView:
         self.btn_feedback_delete.pack(side="left", padx=5, expand=True)
 
         self.btn_feedback_confirm = tk.Button(
-            feedback_controls,
+            pin_row,
             text="OK",
             command=on_confirm_click_callback,
             state="normal",
@@ -1282,17 +1328,51 @@ class UIView:
         if hasattr(self, "btn_feedback_confirm") and self.btn_feedback_confirm:
             self.btn_feedback_confirm.config(state="disabled")
 
-    def set_feedback_eingabe_aktiv(self, aktiv: bool) -> None:
-        """Aktiviert/deaktiviert alle Feedback-Buttons."""
-        print(f"set_feedback_eingabe_aktiv({aktiv})")
+    def _set_pin_button_state(self, button, lock_label, enabled: bool) -> None:
+        """Aktiviert/deaktiviert einen Pin-Button und zeigt bei Sperre ein rotes Schloss."""
+        button.config(state="normal" if enabled else "disabled")
+        if lock_label is None:
+            return
+        if enabled:
+            lock_label.place_forget()
+        else:
+            lock_label.place(relx=0.5, rely=0.5, anchor="center")
+
+    def set_feedback_eingabe_aktiv(
+        self, aktiv: bool, nur_schwarz: bool = False, nur_weiss: bool = False
+    ) -> None:
+        """Aktiviert/deaktiviert die Feedback-Buttons, optional nur eine Farbe."""
+        print(
+            f"set_feedback_eingabe_aktiv({aktiv}, nur_schwarz={nur_schwarz}, nur_weiss={nur_weiss})"
+        )
+
+        schwarz_erlaubt = aktiv and not nur_weiss
+        weiss_erlaubt = aktiv and not nur_schwarz
+
+        if self.btn_black:
+            self._set_pin_button_state(
+                self.btn_black, self._lock_black, schwarz_erlaubt
+            )
+        if self.btn_white:
+            self._set_pin_button_state(self.btn_white, self._lock_white, weiss_erlaubt)
 
         state = "normal" if aktiv else "disabled"
-        if hasattr(self, "btn_black") and self.btn_black:
-            self.btn_black.config(state=state)
-        if hasattr(self, "btn_white") and self.btn_white:
-            self.btn_white.config(state=state)
-        if hasattr(self, "btn_feedback_confirm") and self.btn_feedback_confirm:
+        if self.btn_feedback_confirm:
             self.btn_feedback_confirm.config(state=state)
+
+    def set_feedback_phase_hinweis(self, text: str) -> None:
+        """Zeigt einen Hinweistext an, welche Runde/Phase gerade bestätigt wird."""
+        if self.lbl_feedback_phase:
+            self.lbl_feedback_phase.config(text=text)
+
+    def feedback_pin_an_index_setzen(self, row: int, index: int, color: str) -> None:
+        """Überschreibt genau einen Feedback-Pin an einem bestimmten Index einer Reihe."""
+        if row < 0 or row >= len(self.feedback_rows):
+            return
+        row_index = len(self.feedback_rows) - 1 - row
+        row_dots = self.feedback_rows[row_index]
+        if 0 <= index < len(row_dots):
+            row_dots[index].config(fg=color)
 
     def remove_last_feedback_pin(self, row: int) -> None:
         """Löscht den zuletzt gesetzten Feedback-Pin und korrigiert den Index."""

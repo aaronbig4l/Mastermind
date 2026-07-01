@@ -15,6 +15,7 @@ FARBEN = 8
 GAME_ID = 42
 MOCK_PORT = 19999
 
+
 def _bewerten(ratecode: str, geheimcode: str) -> str:
     schwarz = 0
     rest_rat = []
@@ -45,7 +46,7 @@ class MockServerHandler(BaseHTTPRequestHandler):
                 "gamerid": daten["gamerid"],
                 "positions": POSITIONEN,
                 "colors": FARBEN,
-                "value": ""
+                "value": "",
             }
         else:
             bewertung = _bewerten(value, GEHEIMCODE)
@@ -54,7 +55,7 @@ class MockServerHandler(BaseHTTPRequestHandler):
                 "gamerid": daten["gamerid"],
                 "positions": POSITIONEN,
                 "colors": FARBEN,
-                "value": bewertung
+                "value": bewertung,
             }
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -96,7 +97,9 @@ class TestEntfernterCodiererVergleichen(unittest.TestCase):
         cls.server.shutdown()
 
     def _make_codierer(self):
-        codierer = EntfernterCodierer("localhost", MOCK_PORT, FARBEN, "TestSpieler", POSITIONEN)
+        codierer = EntfernterCodierer(
+            "localhost", MOCK_PORT, FARBEN, "TestSpieler", POSITIONEN
+        )
         codierer.geheim_erstellen()
         return codierer
 
@@ -129,6 +132,47 @@ class TestEntfernterCodiererVergleichen(unittest.TestCase):
         self.assertEqual(bewertung.anzahl_schwarz, 1)
         self.assertEqual(bewertung.anzahl_weiss, 0)
 
+    def test_vergleichen_unbekannter_server_wert_wirft_fehler(self):
+        """Testet ob ein unbekannter Server-Wert korrekt als Fehler behandelt wird."""
+        server = starte_mock_server()
+
+        # Mock-Server schickt ungültigen Wert
+        class UngueltigerHandler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                response = json.dumps(
+                    {
+                        "gameid": 1,
+                        "gamerid": "test",
+                        "positions": 5,
+                        "colors": 8,
+                        "value": "GEWONNEN",  # ungültiger Wert statt "88888"
+                    }
+                ).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(response)
+
+            def log_message(self, format, *args):
+                pass
+
+        server2 = HTTPServer(("localhost", 19997), UngueltigerHandler)
+        thread = threading.Thread(target=server2.serve_forever, daemon=True)
+        thread.start()
+
+        codierer = EntfernterCodierer("localhost", 19997, FARBEN, "Test", POSITIONEN)
+        codierer.geheim_erstellen()
+        code = Ratecode([Farbe(1)] * POSITIONEN, POSITIONEN)
+
+        from application.exceptions.netzwerk_verbindungs_fehler import (
+            NetzwerkVerbindungsFehler,
+        )
+
+        with self.assertRaises(NetzwerkVerbindungsFehler):
+            codierer.vergleichen(code, None)
+
+        server2.shutdown()
+
 
 class TestEntfernterCodiererWinLose(unittest.TestCase):
     """Testet ob GEWONNEN/VERLOREN korrekt erkannt werden."""
@@ -142,7 +186,9 @@ class TestEntfernterCodiererWinLose(unittest.TestCase):
         cls.server.shutdown()
 
     def _make_spiel(self, anzahl_versuche=10):
-        codierer = EntfernterCodierer("localhost", MOCK_PORT, FARBEN, "TestSpieler", POSITIONEN)
+        codierer = EntfernterCodierer(
+            "localhost", MOCK_PORT, FARBEN, "TestSpieler", POSITIONEN
+        )
         rater = RaterMensch()
         brett = Brett(POSITIONEN, FARBEN, anzahl_versuche)
         spiel = Spiel(NormalesSpiel(), rater, codierer, brett)

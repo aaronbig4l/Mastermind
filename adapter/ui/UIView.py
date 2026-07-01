@@ -1121,12 +1121,12 @@ class UIView:
     # Anleitung Screen
 
     def render_anleitung_screen(
-            self,
-            page,
-            total_pages,
-            on_prev_click_callback,
-            on_next_click_callback,
-            on_back_click_callback,
+        self,
+        page,
+        total_pages,
+        on_prev_click_callback,
+        on_next_click_callback,
+        on_back_click_callback,
     ):
         frame = self._create_main_frame()
         self.root.geometry("800x750")
@@ -1144,9 +1144,7 @@ class UIView:
         # ---------- Anleitung laden ----------
 
         text_path = (
-                Path(__file__).resolve().parent
-                / "texts"
-                / f"anleitung_{page + 1}.txt"
+            Path(__file__).resolve().parent / "texts" / f"anleitung_{page + 1}.txt"
         )
 
         with open(text_path, "r", encoding="utf-8") as file:

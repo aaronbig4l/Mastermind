@@ -993,26 +993,35 @@ class UIView:
             bg=frame["bg"],
         ).pack(pady=(40, 10))
 
-        tk.Label(
-            frame,
-            text="Der Geheimcode war:",
-            font=self.pixel_font_btn,
-            fg="#0f172a",
-            bg=frame["bg"],
-        ).pack(pady=(10, 5))
-
-        code_frame = tk.Frame(frame, bg=frame["bg"])
-        code_frame.pack(pady=(0, 20))
-
-        for color in geheimcode:
+        if geheimcode:
             tk.Label(
-                code_frame,
-                width=2,
-                height=1,
-                bg=color,
-                relief="solid",
-                bd=1,
-            ).pack(side="left", padx=4)
+                frame,
+                text="Der Geheimcode war:",
+                font=self.pixel_font_btn,
+                fg="#0f172a",
+                bg=frame["bg"],
+            ).pack(pady=(10, 5))
+
+            code_frame = tk.Frame(frame, bg=frame["bg"])
+            code_frame.pack(pady=(0, 20))
+
+            for color in geheimcode:
+                tk.Label(
+                    code_frame,
+                    width=2,
+                    height=1,
+                    bg=color,
+                    relief="solid",
+                    bd=1,
+                ).pack(side="left", padx=4)
+        else:
+            tk.Label(
+                frame,
+                text="Der Geheimcode \nlag beim Server.",
+                font=self.pixel_font_btn,
+                fg="#0f172a",
+                bg=frame["bg"],
+            ).pack(pady=(10, 25))
 
         tk.Label(
             frame,

@@ -1,5 +1,6 @@
 import ctypes
 import os
+import textwrap
 import tkinter as tk
 from pathlib import Path
 
@@ -1119,34 +1120,105 @@ class UIView:
 
     # Anleitung Screen
 
-    def render_anleitung_screen(self, on_back_click_callback):
+    def render_anleitung_screen(
+            self,
+            page,
+            total_pages,
+            on_prev_click_callback,
+            on_next_click_callback,
+            on_back_click_callback,
+    ):
         frame = self._create_main_frame()
-        self.root.geometry("500x550")
+        self.root.geometry("800x750")
 
-        self._create_title(frame, "ANLEITUNG")
+        titles = [
+            "ANLEITUNG: ALS RATER SPIELEN",
+            "ANLEITUNG: ALS CODIERER SPIELEN",
+            "ANLEITUNG: ALS ZUSCHAUER SPIELEN",
+            "ANLEITUNG: MULTIPLAYER",
+            "ANLEITUNG: SPEICHERN UND FORTSETZEN",
+        ]
 
-        text = (
-            "Hier kommt später die komplette\n"
-            "Spielanleitung.\n\n"
-            "• Spielziel\n"
-            "• Spielregeln\n"
-            "• Modi\n"
-            "• Multiplayer\n"
-            "• Bewertung\n\n"
-            "<<< PLACEHOLDER >>>"
+        self._create_title(frame, titles[page])
+
+        # ---------- Anleitung laden ----------
+
+        text_path = (
+                Path(__file__).resolve().parent
+                / "texts"
+                / f"anleitung_{page + 1}.txt"
         )
 
-        tk.Label(
-            frame,
-            text=text,
-            justify="left",
-            bg=frame["bg"],
-            fg="#0f172a",
+        with open(text_path, "r", encoding="utf-8") as file:
+            text = file.read()
+
+        # ---------- Textfeld ----------
+
+        text_frame = tk.Frame(frame, bg=frame["bg"])
+        text_frame.pack(fill="both", expand=True, padx=25, pady=(20, 10))
+
+        scrollbar = tk.Scrollbar(text_frame)
+
+        text_widget = tk.Text(
+            text_frame,
             font=("Courier New", 10),
-        ).pack(fill="both", expand=True, padx=30, pady=20)
+            wrap="word",
+            bg="#cbd5e1",
+            fg="#0f172a",
+            relief="sunken",
+            bd=2,
+            padx=12,
+            pady=12,
+            yscrollcommand=scrollbar.set,
+        )
+
+        scrollbar.config(command=text_widget.yview)
+
+        text_widget.insert("1.0", text)
+        text_widget.config(state="disabled")
+
+        scrollbar.pack(side="right", fill="y")
+        text_widget.pack(side="left", fill="both", expand=True)
+
+        # ---------- Navigation ----------
+
+        navigation = tk.Frame(frame, bg=frame["bg"])
+        navigation.pack(fill="x", padx=20, pady=(10, 0))
+
+        btn_prev = tk.Button(
+            navigation,
+            text="◀",
+            command=on_prev_click_callback,
+            **self.btn_style,
+        )
+        btn_prev.pack(side="left")
+
+        tk.Label(
+            navigation,
+            text=f"{page + 1} / {total_pages}",
+            bg=frame["bg"],
+            font=self.pixel_font_btn,
+        ).pack(side="left", expand=True)
+
+        btn_next = tk.Button(
+            navigation,
+            text="▶",
+            command=on_next_click_callback,
+            **self.btn_style,
+        )
+        btn_next.pack(side="right")
+
+        if page == 0:
+            btn_prev.config(state="disabled")
+
+        if page == total_pages - 1:
+            btn_next.config(state="disabled")
 
         tk.Button(
-            frame, text="ZURÜCK", command=on_back_click_callback, **self.back_btn_style
+            frame,
+            text="ZURÜCK",
+            command=on_back_click_callback,
+            **self.back_btn_style,
         ).pack(fill="x", padx=30, pady=20)
 
     # HELPER FUNCTIONS

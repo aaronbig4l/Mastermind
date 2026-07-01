@@ -1,0 +1,26 @@
+════════════════════════
+SPIELZIEL: Als Zuschauer
+════════════════════════
+
+Als Zuschauer nimmst du nicht aktiv am Raten oder Codieren teil,
+sondern verfolgest das Spielgeschehen zwischen den anderen Spielern/KIs.
+
+Spielablauf je nach Modus:
+
+    • Wähle im Hauptmenü „Start Spiel – Zuschauer“.
+
+    • STANDARD-MODUS:
+    Du schaust gemütlich zu, wie der Rater versucht, den geheimen
+    Code innerhalb von maximal 10 Versuchen zu knacken. Du siehst
+    alle gesetzten Steine und deren Bewertungen in Echtzeit.
+
+    • ZEITLIMIT-MODUS:
+    In diesem Modus greifst du aktiv als Spielleiter ein! Du legst
+    das gewünschte Zeitlimit in Sekunden fest, unter dem der Rater
+    seine Züge ausführen muss. Danach schaust du dem spannenden
+    Kampf gegen die Uhr zu.
+
+    • VERZÖGERTES FEEDBACK:
+    Du beobachtest das Spiel mit der besonderen Punkte-Verzögerung.
+    Du siehst live auf dem Bildschirm, wie der Rater versucht, aus
+    den zeitversetzten weißen und schwarzen Stiften schlau zu werden.

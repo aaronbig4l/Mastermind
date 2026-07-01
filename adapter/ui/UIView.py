@@ -732,6 +732,7 @@ class UIView:
             state="disabled",
             command=on_white_click,
         )
+
         self.btn_white.pack(side="left", padx=8, expand=True)
         self._lock_white = tk.Label(
             self.btn_white, text=" X ", font=("Courier New", 18, "bold"),

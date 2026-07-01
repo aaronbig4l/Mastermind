@@ -13,7 +13,10 @@ class CodiererKI(CodiererPort):
 
     def geheim_erstellen(self) -> Geheimcode:
         alle_farben = list(Farbe)
-        return Geheimcode(random.choices(alle_farben, k=self.anzahl_positionen), self.anzahl_positionen)
+        return Geheimcode(
+            random.choices(alle_farben, k=self.anzahl_positionen),
+            self.anzahl_positionen,
+        )
 
     def vergleichen(self, ratecode: Ratecode, geheimcode: Geheimcode) -> Bewertung:
         bewertung = []

@@ -1,4 +1,6 @@
-from application.exceptions.inkonsistente_bewertung_fehler import InkonsistenteBewertungFehler
+from application.exceptions.inkonsistente_bewertung_fehler import (
+    InkonsistenteBewertungFehler,
+)
 from domain.spielbrett.Bewertung import Bewertung
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Rateversuch import Rateversuch
@@ -7,7 +9,6 @@ from domain.SpielZustand import SpielZustand
 
 
 class VerzoegertesFeedbackSpiel(Spielmodus):
-
     def __init__(self):
         self._letzte_schwarze = 0
 
@@ -28,7 +29,9 @@ class VerzoegertesFeedbackSpiel(Spielmodus):
             return SpielZustand.GEWONNEN
 
         schwarze_vom_vorherigen = self._letzte_schwarze
-        weisse_vom_aktuellen = echte_bewertung.anzahl_schwarz + echte_bewertung.anzahl_weiss
+        weisse_vom_aktuellen = (
+            echte_bewertung.anzahl_schwarz + echte_bewertung.anzahl_weiss
+        )
 
         verzoegerte_bewertung = Bewertung(
             [Farbe.SCHWARZ] * schwarze_vom_vorherigen

@@ -5,7 +5,6 @@ from domain.spielmodus.NormalesSpiel import NormalesSpiel
 
 
 class TestNormalesSpiel(unittest.TestCase):
-
     def setUp(self):
         self.spielmodus = NormalesSpiel()
         self.brett = MagicMock()
@@ -24,7 +23,9 @@ class TestNormalesSpiel(unittest.TestCase):
 
         self.rater.raten.return_value = ratecode
         self.codierer.vergleichen.return_value = bewertung
-        self.brett.versuch_hinzufuegen.side_effect = lambda v: self.brett.rate_versuche.append(v)
+        self.brett.versuch_hinzufuegen.side_effect = lambda v: (
+            self.brett.rate_versuche.append(v)
+        )
 
         ergebnis = self.spielmodus.spielzug(self.brett, self.codierer, self.rater)
         self.assertEqual(ergebnis, SpielZustand.IMSPIEL)
@@ -36,7 +37,9 @@ class TestNormalesSpiel(unittest.TestCase):
 
         self.rater.raten.return_value = ratecode
         self.codierer.vergleichen.return_value = bewertung
-        self.brett.versuch_hinzufuegen.side_effect = lambda v: self.brett.rate_versuche.append(v)
+        self.brett.versuch_hinzufuegen.side_effect = lambda v: (
+            self.brett.rate_versuche.append(v)
+        )
 
         ergebnis = self.spielmodus.spielzug(self.brett, self.codierer, self.rater)
         self.assertEqual(ergebnis, SpielZustand.GEWONNEN)
@@ -49,7 +52,9 @@ class TestNormalesSpiel(unittest.TestCase):
         self.rater.raten.return_value = ratecode
         self.codierer.vergleichen.return_value = bewertung
         self.brett.rate_versuche = [MagicMock()] * 9  # 9 schon drin
-        self.brett.versuch_hinzufuegen.side_effect = lambda v: self.brett.rate_versuche.append(v)
+        self.brett.versuch_hinzufuegen.side_effect = lambda v: (
+            self.brett.rate_versuche.append(v)
+        )
 
         ergebnis = self.spielmodus.spielzug(self.brett, self.codierer, self.rater)
         self.assertEqual(ergebnis, SpielZustand.VERLOREN)
@@ -61,5 +66,5 @@ class TestNormalesSpiel(unittest.TestCase):
         self.assertEqual(ergebnis, SpielZustand.VERLOREN)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 from domain.spielbrett.Farbe import Farbe
 
-class Code():
 
+class Code:
     def __init__(self, liste_von_farbe: list[Farbe], anzahl_positionen: int):
         if not (len(liste_von_farbe) == anzahl_positionen):
             raise ValueError("Der Code muss genauso lang wie die Positionen sein")

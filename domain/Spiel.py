@@ -60,7 +60,9 @@ class Spiel(SpielSteuerungPort):
         if self.spielzustand != SpielZustand.IMSPIEL:
             raise RuntimeError("Spielzüge nur im Zustand IMSPIEL möglich.")
         self.spielzustand = self.spielmodus.spielzug(
-            self.brett, self.codierer, self.rater,
+            self.brett,
+            self.codierer,
+            self.rater,
         )
         return self.spielzustand
 

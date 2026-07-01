@@ -4,6 +4,7 @@ from application.services.SpielService import SpielService
 from domain.spielbrett.Farbe import Farbe
 from domain.spielbrett.Geheimcode import Geheimcode
 
+
 class SpielStartHandler:
     """Koordiniert die Spielerstellung für alle Rollen und Modi.
 
@@ -12,11 +13,12 @@ class SpielStartHandler:
     zurück für Screen-Routing.
     """
 
-
     def __init__(self, service: SpielService):
         self._service = service
 
-    def starte_rater(self, modus_name: str, config: SpielConfig, zeitlimit: float = 0) -> None:
+    def starte_rater(
+        self, modus_name: str, config: SpielConfig, zeitlimit: float = 0
+    ) -> None:
         """Startet ein Spiel als Rater (Mensch rät, KI/Remote codiert).
 
         Args:
@@ -28,12 +30,12 @@ class SpielStartHandler:
         self._service.neues_spiel_rater(spielmodus, config)
 
     def starte_codierer(
-            self,
-            modus_name: str,
-            config: SpielConfig,
-            geheimcode_hex: list[str],
-            zeitlimit: float = 0,
-            on_ratecode_callback=None
+        self,
+        modus_name: str,
+        config: SpielConfig,
+        geheimcode_hex: list[str],
+        zeitlimit: float = 0,
+        on_ratecode_callback=None,
     ) -> None:
         """Startet ein Spiel als Codierer (KI rät, Mensch codiert).
 
@@ -46,9 +48,13 @@ class SpielStartHandler:
         farben = Farbe.hex_to_enum_farben(geheimcode_hex)
         geheimcode = Geheimcode(farben, config.anzahl_positionen)
         spielmodus = SpielmodusFactory.erstellen(modus_name, zeitlimit)
-        self._service.neues_spiel_codierer(spielmodus, config, geheimcode, on_ratecode_callback)
+        self._service.neues_spiel_codierer(
+            spielmodus, config, geheimcode, on_ratecode_callback
+        )
 
-    def starte_zuschauer(self, modus_name: str, config: SpielConfig, zeitlimit: float = 0) -> None:
+    def starte_zuschauer(
+        self, modus_name: str, config: SpielConfig, zeitlimit: float = 0
+    ) -> None:
         """Startet ein Zuschauer-Spiel (KI vs KI).
 
         Args:
@@ -58,4 +64,3 @@ class SpielStartHandler:
         """
         spielmodus = SpielmodusFactory.erstellen(modus_name, zeitlimit)
         self._service.neues_spiel_zuschauer(spielmodus, config)
-

@@ -7,8 +7,14 @@ from ports.CodiererPort import CodiererPort
 
 
 class EntfernterCodierer(CodiererPort):
-
-    def __init__(self, ip: str, port: int, anzahl_farben: int, spieler_id: str, anzahl_positionen: int):
+    def __init__(
+        self,
+        ip: str,
+        port: int,
+        anzahl_farben: int,
+        spieler_id: str,
+        anzahl_positionen: int,
+    ):
         self.url = f"http://{ip}:{port}"
         self.game_id = 0
         self.spieler_id = spieler_id
@@ -26,12 +32,14 @@ class EntfernterCodierer(CodiererPort):
                 "gamerid": self.spieler_id,
                 "positions": self.anzahl_positionen,
                 "colors": self.anzahl_farben,
-                "value": ratecode.to_string()
+                "value": ratecode.to_string(),
             }
             response = requests.post(url=self.url, json=daten)
             return Bewertung.from_string(response.json()["value"])
         except Exception as e:
-            raise NetzwerkVerbindungsFehler(f"Kommunikation mit Server fehlgeschlagen: {e}") from e
+            raise NetzwerkVerbindungsFehler(
+                f"Kommunikation mit Server fehlgeschlagen: {e}"
+            ) from e
 
     def _spiel_init(self, positions: int):
         try:
@@ -40,9 +48,11 @@ class EntfernterCodierer(CodiererPort):
                 "gamerid": self.spieler_id,
                 "positions": positions,
                 "colors": self.anzahl_farben,
-                "value": ""
+                "value": "",
             }
             response = requests.post(url=self.url, json=daten)
             self.game_id = response.json()["gameid"]
         except Exception as e:
-            raise NetzwerkVerbindungsFehler(f"Spiel-Initialisierung fehlgeschlagen: {e}") from e
+            raise NetzwerkVerbindungsFehler(
+                f"Spiel-Initialisierung fehlgeschlagen: {e}"
+            ) from e

@@ -2,7 +2,8 @@ import requests
 
 from application.exceptions.netzwerk_verbindungs_fehler import NetzwerkVerbindungsFehler
 from domain.spielbrett.Bewertung import Bewertung
-from domain.spielbrett.Code import Code
+from domain.spielbrett.Ratecode import Ratecode
+from domain.spielbrett.Geheimcode import Geheimcode
 from ports.CodiererPort import CodiererPort
 
 
@@ -25,7 +26,7 @@ class EntfernterCodierer(CodiererPort):
         self._spiel_init(self.anzahl_positionen)
         return None
 
-    def vergleichen(self, ratecode: Code, geheimcode: Code) -> Bewertung:
+    def vergleichen(self, ratecode: Ratecode, geheimcode: Geheimcode) -> Bewertung:
         try:
             daten = {
                 "gameid": self.game_id,
@@ -34,7 +35,8 @@ class EntfernterCodierer(CodiererPort):
                 "colors": self.anzahl_farben,
                 "value": ratecode.to_string(),
             }
-            response = requests.post(url=self.url, json=daten)
+            response = requests.post(url=self.url, json=daten, timeout=10)
+            print("SERVER ANTWORT:", response.json())
             return Bewertung.from_string(response.json()["value"])
         except Exception as e:
             raise NetzwerkVerbindungsFehler(
@@ -50,7 +52,7 @@ class EntfernterCodierer(CodiererPort):
                 "colors": self.anzahl_farben,
                 "value": "",
             }
-            response = requests.post(url=self.url, json=daten)
+            response = requests.post(url=self.url, json=daten, timeout=10)
             self.game_id = response.json()["gameid"]
         except Exception as e:
             raise NetzwerkVerbindungsFehler(

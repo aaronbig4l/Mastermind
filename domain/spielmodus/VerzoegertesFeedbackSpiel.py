@@ -10,9 +10,13 @@ from domain.SpielZustand import SpielZustand
 
 class VerzoegertesFeedbackSpiel(Spielmodus):
     def __init__(self):
-        self._letzte_schwarze = 0
+        self._letzte_schwarze: int = 0
 
     def spielzug(self, brett, codierer, rater) -> SpielZustand:
+        """
+
+        :rtype: SpielZustand
+        """
         if len(brett.rate_versuche) >= brett.anzahl_versuche:
             return SpielZustand.VERLOREN
 
@@ -29,20 +33,31 @@ class VerzoegertesFeedbackSpiel(Spielmodus):
             return SpielZustand.GEWONNEN
 
         schwarze_vom_vorherigen = self._letzte_schwarze
-        weisse_vom_aktuellen = (
-            echte_bewertung.anzahl_schwarz + echte_bewertung.anzahl_weiss
-        )
+        echte_treffer = echte_bewertung.anzahl_schwarz + echte_bewertung.anzahl_weiss
 
-        verzoegerte_bewertung = Bewertung(
-            [Farbe.SCHWARZ] * schwarze_vom_vorherigen
-            + [Farbe.WEISS] * weisse_vom_aktuellen
-        )
+        # Vorherigen Rateversuch mit finaler Bewertung aktualisieren
+        if len(brett.rate_versuche) > 0:
+            letzter_versuch = brett.rate_versuche[-1]
+            alte_weisse = letzter_versuch.bewertung.anzahl_weiss
+            # Finale Bewertung: schwarze_vom_vorherigen + weiße die noch übrig bleiben
+            finale_weisse = max(0, alte_weisse - schwarze_vom_vorherigen)
+            letzter_versuch.bewertung = Bewertung(
+                [Farbe.SCHWARZ] * schwarze_vom_vorherigen
+                + [Farbe.WEISS] * finale_weisse
+            )
+
+        # Aktuelle Bewertung: nur weiße (noch keine schwarzen bekannt)
+        verzoegerte_bewertung = Bewertung([Farbe.WEISS] * echte_treffer)
+
         self._letzte_schwarze = echte_bewertung.anzahl_schwarz
-
         brett.versuch_hinzufuegen(Rateversuch(ratecode, verzoegerte_bewertung))
 
         try:
-            rater.verzoegerte_bewertung_setzen(verzoegerte_bewertung)  # ← geändert
+            rater.verzoegerte_bewertung_setzen(
+                verzoegerte_bewertung,
+                echte_treffer=echte_treffer,
+                schwarze_vorheriger_zug=schwarze_vom_vorherigen,
+            )
         except InkonsistenteBewertungFehler:
             return SpielZustand.GESCHUMMELT
 
@@ -50,9 +65,3 @@ class VerzoegertesFeedbackSpiel(Spielmodus):
             return SpielZustand.VERLOREN
 
         return SpielZustand.IMSPIEL
-
-    def _schwarze_vom_vorherigen_versuch(self, brett) -> int:
-        if len(brett.rate_versuche) == 0:
-            return 0
-        vorheriger_versuch = brett.rate_versuche[-1]
-        return vorheriger_versuch.bewertung.anzahl_schwarz

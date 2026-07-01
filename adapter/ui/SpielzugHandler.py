@@ -282,25 +282,28 @@ class SpielzugHandler:
     # --- Hilfsmethoden ---
 
     def _zeige_feedback(self, bewertung) -> None:
-        print(f"_ist_verzoegert={self._ist_verzoegert}")
         if self._ist_verzoegert:
-            print(
-                f"current_feedback_row={self._view.current_feedback_row}, vorherige={self._view.current_feedback_row - 1}"
-            )
-            print(f"schwarz={bewertung.anzahl_schwarz}, weiss={bewertung.anzahl_weiss}")
-            if bewertung.anzahl_schwarz > 0:
-                vorherige_row = self._view.current_feedback_row - 1
-                if vorherige_row >= 0:
-                    self._view.feedback_pins_aktualisieren(
-                        vorherige_row,
-                        ["#000000"] * bewertung.anzahl_schwarz,
-                    )
+            # Vorherige Reihe mit schwarzen Pins aktualisieren
+            versuche = self._service.spiel.brett.rate_versuche
+            if len(versuche) >= 2:
+                vorheriger_versuch = versuche[-2]
+                schwarze = vorheriger_versuch.bewertung.anzahl_schwarz
+                if schwarze > 0:
+                    vorherige_row = self._view.current_feedback_row - 1
+                    if vorherige_row >= 0:
+                        self._view.feedback_pins_aktualisieren(
+                            vorherige_row,
+                            ["#000000"] * schwarze,
+                        )
+
+            # Aktuelle Reihe: weiße Pins
             for _ in range(bewertung.anzahl_weiss):
                 self._view.add_feedback_pin("#ffffff")
         else:
             hex_farben = Farbe.enum_to_hex_farben(bewertung.farbcode)
             for farbe in hex_farben:
                 self._view.add_feedback_pin(farbe)
+
         self._view.feedback_zuruecksetzen()
 
     def _verarbeite_spielzustand(self, zustand: SpielZustand) -> None:

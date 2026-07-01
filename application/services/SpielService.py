@@ -132,6 +132,8 @@ class SpielService:
         self.spiel.starten()
 
     def get_geheimcode_hex(self) -> list[str]:
+        if self.spiel is None or self.spiel.brett.geheimcode is None:
+            return []
         geheimcode = self.spiel.brett.geheimcode.get_farbcode()
         return Farbe.enum_to_hex_farben(geheimcode)
 
@@ -202,4 +204,20 @@ class SpielService:
                     config, ist_mensch=True, geheimcode=brett.geheimcode
                 ),
             )
+        if rolle == "Zuschauer":
+            return (
+                RaterFactory.erstellen(config, ist_mensch=False),
+                CodiererFactory.erstellen(config, ist_mensch=False),
+            )
         raise ValueError(f"Fortsetzen für Rolle '{rolle}' nicht unterstützt.")
+
+    def rater_verlauf_wiederherstellen(
+        self, rate_versuche, ist_verzoegert: bool = False
+    ) -> None:
+        """Bringt die KI auf den Stand vor dem Speichern."""
+        if self.spiel is None:
+            return
+        for versuch in rate_versuche:
+            self.spiel.rater.verlauf_einspeisen(
+                versuch.rate_code, versuch.bewertung, ist_verzoegert
+            )

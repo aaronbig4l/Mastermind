@@ -86,11 +86,11 @@ from domain.SpielZustand import SpielZustand
 
 
 class TestEntfernterCodiererVergleichen(unittest.TestCase):
-    """Testet vergleichen() gegen Mock-Server."""
+    PORT = 19998
 
     @classmethod
     def setUpClass(cls):
-        cls.server = starte_mock_server()
+        cls.server = starte_mock_server(cls.PORT)
 
     @classmethod
     def tearDownClass(cls):
@@ -98,7 +98,7 @@ class TestEntfernterCodiererVergleichen(unittest.TestCase):
 
     def _make_codierer(self):
         codierer = EntfernterCodierer(
-            "localhost", MOCK_PORT, FARBEN, "TestSpieler", POSITIONEN
+            "localhost", self.PORT, FARBEN, "TestSpieler", POSITIONEN
         )
         codierer.geheim_erstellen()
         return codierer
@@ -175,11 +175,11 @@ class TestEntfernterCodiererVergleichen(unittest.TestCase):
 
 
 class TestEntfernterCodiererWinLose(unittest.TestCase):
-    """Testet ob GEWONNEN/VERLOREN korrekt erkannt werden."""
+    PORT = 19999
 
     @classmethod
     def setUpClass(cls):
-        cls.server = starte_mock_server()
+        cls.server = starte_mock_server(cls.PORT)
 
     @classmethod
     def tearDownClass(cls):
@@ -187,7 +187,7 @@ class TestEntfernterCodiererWinLose(unittest.TestCase):
 
     def _make_spiel(self, anzahl_versuche=10):
         codierer = EntfernterCodierer(
-            "localhost", MOCK_PORT, FARBEN, "TestSpieler", POSITIONEN
+            "localhost", self.PORT, FARBEN, "TestSpieler", POSITIONEN
         )
         rater = RaterMensch()
         brett = Brett(POSITIONEN, FARBEN, anzahl_versuche)

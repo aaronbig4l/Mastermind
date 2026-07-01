@@ -4,17 +4,28 @@ Tests für EntfernterCodierer – Mock-Server basiert, keine echte Netzwerkverbi
 
 import json
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
-# --- Mock Server Setup ---
+from adapter.codierer.EntfernterCodierer import EntfernterCodierer
+from adapter.rater.RaterMensch import RaterMensch
+from application.exceptions.netzwerk_verbindungs_fehler import NetzwerkVerbindungsFehler
+from domain.spielbrett.Brett import Brett
+from domain.spielbrett.Farbe import Farbe
+from domain.spielbrett.Ratecode import Ratecode
+from domain.spielmodus.NormalesSpiel import NormalesSpiel
+from domain.Spiel import Spiel
+from domain.SpielZustand import SpielZustand
+
+# --- Konstanten ---
 
 GEHEIMCODE = "12345"
 POSITIONEN = 5
 FARBEN = 8
 GAME_ID = 42
-MOCK_PORT = 19999
 
+
+# --- Mock Server ---
 
 def _bewerten(ratecode: str, geheimcode: str) -> str:
     schwarz = 0
@@ -66,7 +77,7 @@ class MockServerHandler(BaseHTTPRequestHandler):
         pass
 
 
-def starte_mock_server(port=MOCK_PORT):
+def starte_mock_server(port: int) -> HTTPServer:
     server = HTTPServer(("localhost", port), MockServerHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -74,16 +85,6 @@ def starte_mock_server(port=MOCK_PORT):
 
 
 # --- Tests ---
-
-from adapter.codierer.EntfernterCodierer import EntfernterCodierer
-from adapter.rater.RaterMensch import RaterMensch
-from domain.spielbrett.Brett import Brett
-from domain.spielbrett.Ratecode import Ratecode
-from domain.spielbrett.Farbe import Farbe
-from domain.spielmodus.NormalesSpiel import NormalesSpiel
-from domain.Spiel import Spiel
-from domain.SpielZustand import SpielZustand
-
 
 class TestEntfernterCodiererVergleichen(unittest.TestCase):
     PORT = 19998
@@ -111,7 +112,6 @@ class TestEntfernterCodiererVergleichen(unittest.TestCase):
 
     def test_vergleichen_richtiger_code_gibt_5_schwarz(self):
         codierer = self._make_codierer()
-        # Geheimcode ist "12345"
         code = Ratecode([Farbe(1), Farbe(2), Farbe(3), Farbe(4), Farbe(5)], POSITIONEN)
         bewertung = codierer.vergleichen(code, None)
         self.assertEqual(bewertung.anzahl_schwarz, 5)
@@ -126,7 +126,6 @@ class TestEntfernterCodiererVergleichen(unittest.TestCase):
 
     def test_vergleichen_teilweise_richtig(self):
         codierer = self._make_codierer()
-        # Pos 1 richtig (1), Rest falsch
         code = Ratecode([Farbe(1), Farbe(6), Farbe(6), Farbe(6), Farbe(6)], POSITIONEN)
         bewertung = codierer.vergleichen(code, None)
         self.assertEqual(bewertung.anzahl_schwarz, 1)
@@ -134,20 +133,16 @@ class TestEntfernterCodiererVergleichen(unittest.TestCase):
 
     def test_vergleichen_unbekannter_server_wert_wirft_fehler(self):
         """Testet ob ein unbekannter Server-Wert korrekt als Fehler behandelt wird."""
-        server = starte_mock_server()
 
-        # Mock-Server schickt ungültigen Wert
         class UngueltigerHandler(BaseHTTPRequestHandler):
             def do_POST(self):
-                response = json.dumps(
-                    {
-                        "gameid": 1,
-                        "gamerid": "test",
-                        "positions": 5,
-                        "colors": 8,
-                        "value": "GEWONNEN",  # ungültiger Wert statt "88888"
-                    }
-                ).encode()
+                response = json.dumps({
+                    "gameid": 1,
+                    "gamerid": "test",
+                    "positions": 5,
+                    "colors": 8,
+                    "value": "GEWONNEN",
+                }).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.end_headers()
@@ -163,10 +158,6 @@ class TestEntfernterCodiererVergleichen(unittest.TestCase):
         codierer = EntfernterCodierer("localhost", 19997, FARBEN, "Test", POSITIONEN)
         codierer.geheim_erstellen()
         code = Ratecode([Farbe(1)] * POSITIONEN, POSITIONEN)
-
-        from application.exceptions.netzwerk_verbindungs_fehler import (
-            NetzwerkVerbindungsFehler,
-        )
 
         with self.assertRaises(NetzwerkVerbindungsFehler):
             codierer.vergleichen(code, None)
@@ -185,7 +176,7 @@ class TestEntfernterCodiererWinLose(unittest.TestCase):
     def tearDownClass(cls):
         cls.server.shutdown()
 
-    def _make_spiel(self, anzahl_versuche=10):
+    def _make_spiel(self, anzahl_versuche: int = 10):
         codierer = EntfernterCodierer(
             "localhost", self.PORT, FARBEN, "TestSpieler", POSITIONEN
         )

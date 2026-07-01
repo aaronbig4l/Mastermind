@@ -38,13 +38,18 @@ class SpielzugHandler:
         self.current_guess: list[str] = []
         self._warte_auf_feedback: bool = False
         self._ist_verzoegert: bool = False
+        self._verzoegerung_rundenzahl: int = 0
+        self._anzahl_bestaetigter_schwarz: int = 0
+        self._feedback_phase: str = "WEISS"
         self._zugverzoegerung_ms = 1500
 
     # --- Modus ---
 
     def modus_setzen(self, ist_verzoegert: bool) -> None:
-        """Setzt den Spielmodus-Kontext für die Feedback-Anzeige."""
         self._ist_verzoegert = ist_verzoegert
+        self._verzoegerung_rundenzahl = 0
+        self._feedback_phase = "WEISS"
+        self._anzahl_bestaetigter_schwarz = 0
 
     # --- Mensch-Spielzug (Rater-Modus) ---
 
@@ -124,8 +129,26 @@ class SpielzugHandler:
         self._view.add_guess_to_board(ratecode_hex)
         self._aktuelle_feedback_row = self._view.current_feedback_row
         self._warte_auf_feedback = True
-        self._view.set_feedback_eingabe_aktiv(True)
-        if self._on_feedback_abgegeben:  # Timer reset + stop wenn KI fertig
+
+        if self._ist_verzoegert and self._verzoegerung_rundenzahl > 0:
+            self._feedback_phase = "SCHWARZ"
+            self._anzahl_bestaetigter_schwarz = 0
+            self._view.set_feedback_eingabe_aktiv(True, nur_schwarz=True)
+            self._view.set_feedback_phase_hinweis(
+                f"1/2 — SCHWARZ DER VORHERIGEN\nRUNDE ({self._verzoegerung_rundenzahl}) BESTÄTIGEN"
+            )
+        else:
+            self._feedback_phase = "WEISS"
+            self._view.set_feedback_eingabe_aktiv(True, nur_weiss=self._ist_verzoegert)
+            if self._ist_verzoegert:
+                self._view.set_feedback_phase_hinweis(
+                    f"{'1/1' if self._verzoegerung_rundenzahl == 0 else '2/2'} — WEISS DER JETZIGEN\n"
+                    f"RUNDE ({self._verzoegerung_rundenzahl + 1}) SETZEN"
+                )
+            else:
+                self._view.set_feedback_phase_hinweis("")
+
+        if self._on_feedback_abgegeben:
             self._view.root.after(0, self._on_feedback_abgegeben)
 
     def _nach_ki_spielzug(self, zustand: SpielZustand) -> None:
@@ -143,22 +166,47 @@ class SpielzugHandler:
         """Setzt einen Feedback-Pin. Nur möglich wenn auf Feedback gewartet wird."""
         if not self._warte_auf_feedback:
             return
+
+        if self._ist_verzoegert and self._feedback_phase == "SCHWARZ":
+            vorherige_row = self._aktuelle_feedback_row - 1
+            if vorherige_row < 0:
+                return
+            maximal_moeglich = len(self._view.get_feedback_farben(vorherige_row))
+            if self._anzahl_bestaetigter_schwarz >= maximal_moeglich:
+                return
+            self._anzahl_bestaetigter_schwarz += 1
+            self._view.feedback_pins_aktualisieren(
+                vorherige_row, ["#000000"] * self._anzahl_bestaetigter_schwarz
+            )
+            return
+
         self._view.add_feedback_pin(color)
 
     def feedback_bestaetigen(self) -> None:
-        """OK-Klick: Bewertung auslesen und an Service weitergeben."""
         if not self._warte_auf_feedback:
+            return
+
+        if self._ist_verzoegert and self._feedback_phase == "SCHWARZ":
+            self._feedback_phase = "WEISS"
+            self._view.set_feedback_eingabe_aktiv(True, nur_weiss=True)
+            self._view.set_feedback_phase_hinweis(
+                f"2/2 — WEISS DER JETZIGEN\nRUNDE ({self._verzoegerung_rundenzahl + 1}) SETZEN"
+            )
             return
 
         self._warte_auf_feedback = False
         self._view.set_feedback_eingabe_aktiv(False)
+        self._view.set_feedback_phase_hinweis("")
 
         hex_farben = self._view.get_feedback_farben(self._aktuelle_feedback_row)
         farben = Farbe.hex_to_enum_farben(hex_farben)
         bewertung = Bewertung(farben)
 
         self._view.feedback_zuruecksetzen()
-        if self._on_zug_erfolgreich:  # Timer startet wenn Mensch bewertet hat
+        if self._ist_verzoegert:
+            self._verzoegerung_rundenzahl += 1
+
+        if self._on_zug_erfolgreich:
             self._view.root.after(0, self._on_zug_erfolgreich)
         self._service.feedback_setzen(bewertung)
 
@@ -166,6 +214,19 @@ class SpielzugHandler:
         """Löscht den zuletzt gesetzten Feedback-Pin im Codierer-Modus."""
         if not self._warte_auf_feedback:
             return
+
+        if self._ist_verzoegert and self._feedback_phase == "SCHWARZ":
+            if self._anzahl_bestaetigter_schwarz <= 0:
+                return
+            vorherige_row = self._aktuelle_feedback_row - 1
+            if vorherige_row < 0:
+                return
+            self._anzahl_bestaetigter_schwarz -= 1
+            self._view.feedback_pin_an_index_setzen(
+                vorherige_row, self._anzahl_bestaetigter_schwarz, "#cbd5e1"
+            )
+            return
+
         self._view.remove_last_feedback_pin(self._aktuelle_feedback_row)
 
     # --- Zuschauer-Modus (KI vs KI, automatisch) ---
@@ -258,11 +319,13 @@ class SpielzugHandler:
             self._zeige_feedback(versuch.bewertung)
 
     def reset(self) -> None:
-        """Setzt den Handler-State für ein neues Spiel zurück."""
         self.current_guess = []
         self._warte_auf_feedback = False
         self._aktiv = False
         self._ist_verzoegert = False
+        self._verzoegerung_rundenzahl = 0
+        self._feedback_phase = "WEISS"
+        self._anzahl_bestaetigter_schwarz = 0
         if self._after_id is not None:
             self._view.root.after_cancel(self._after_id)
             self._after_id = None

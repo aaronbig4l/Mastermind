@@ -17,6 +17,11 @@ class SpielService:
     """Application Service: Orchestriert Spielerstellung und Spielzüge."""
 
     def __init__(self, repository: SpielRepositoryPort | None = None):
+        """Intialisiert den SpielService
+
+        Args:
+            repository: Der zu benutzende RepositoryPort um zu laden, oder speichern
+        """
         self._repository = repository
         self.spiel: Spiel | None = None
         self.zuschauer: Zuschauer | None = None
@@ -116,7 +121,11 @@ class SpielService:
         return 1.0
 
     def feedback_setzen(self, bewertung: Bewertung) -> None:
-        """Gibt die manuelle Bewertung an den Codierer weiter."""
+        """Gibt die manuelle Bewertung an den Codierer weiter.
+
+        Args:
+            bewertung: Die manuelle Bewertung die weitergegeben wird
+        """
         if self.spiel is not None:
             self.spiel.codierer.feedback_setzen(bewertung)
 
@@ -127,11 +136,23 @@ class SpielService:
         codierer,
         config: SpielConfig,
     ) -> None:
-        """Interne Hilfsmethode: Erstellt ein Spiel über die Factory und startet es."""
+        """Interne Hilfsmethode: Erstellt ein Spiel über die Factory und startet es.
+
+        Args:
+            spielmodus: Der Spielmodus mit dem gestartet werden soll
+            rater: Der Rater der spielen soll
+            codierer: Der Codierer der spielen soll
+            config: Die Configuration die für das Spiel benutzt werden soll
+        """
         self.spiel = SpielFactory.erstellen(spielmodus, rater, codierer, config)
         self.spiel.starten()
 
     def get_geheimcode_hex(self) -> list[str]:
+        """Wandelt den Geheimcode von eine liste an Farbe zu Farbcode (String)
+
+        Returns:
+            Den umgewandelten Geheimcode in Farbcode (String)
+        """
         if self.spiel is None or self.spiel.brett.geheimcode is None:
             return []
         geheimcode = self.spiel.brett.geheimcode.get_farbcode()
@@ -191,7 +212,13 @@ class SpielService:
         return True
 
     def _rollen_fuer_fortsetzen(self, rolle, config, brett):
-        """Erstellt Rater und Codierer passend zur gespeicherten Rolle."""
+        """Erstellt Rater und Codierer passend zur gespeicherten Rolle.
+
+        Args:
+            rolle: Die Rolle die der User haben soll
+            config: Die Konfiguration des Spiels
+            brett: Das Brett auf dem gespielt werden soll
+        """
         if rolle == "Rater":
             return (
                 RaterFactory.erstellen(config, ist_mensch=True),
@@ -214,7 +241,15 @@ class SpielService:
     def rater_verlauf_wiederherstellen(
         self, rate_versuche, ist_verzoegert: bool = False
     ) -> None:
-        """Bringt die KI auf den Stand vor dem Speichern."""
+        """Bringt die KI auf den Stand vor dem Speichern.
+        
+        Args:
+            rate_versuche: Eine Liste an Rateversuche
+            ist_verzoegert: True or False falls der verzoegert Modus aktiv ist oder nicht
+
+        Returns:
+
+        """
         if self.spiel is None:
             return
         for versuch in rate_versuche:

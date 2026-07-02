@@ -21,6 +21,14 @@ class Spiel(SpielSteuerungPort):
         codierer: CodiererPort,
         brett: Brett,
     ):
+        """Initalisiert das Spiel
+
+        Args:
+            spielmodus: In welchem Modus das Spiel gespielt werden soll
+            rater: Der Rater der diese Spiel spielen soll
+            codierer: Der Codierer der dieses Spiel spielen soll
+            brett: Das Brett auf dem gespielt werden soll
+        """
         self.spielmodus = spielmodus
         self.rater = rater
         self.codierer = codierer
@@ -56,6 +64,9 @@ class Spiel(SpielSteuerungPort):
 
         Die Spielmodus-Klassen: NormalesSpiel, ZeitlimitSpiel und VerzoegertesFeedback enthalten
         die konkrete Spielzug-Logik (raten, vergleichen, Versuch speichern).
+
+        Returns:
+            Gibt den SpielZustand zurück der durch den Spielzug entsteht
         """
         if self.spielzustand != SpielZustand.IMSPIEL:
             raise RuntimeError("Spielzüge nur im Zustand IMSPIEL möglich.")
@@ -67,6 +78,13 @@ class Spiel(SpielSteuerungPort):
         return self.spielzustand
 
     def zuschauer_anmelden(self, zuschauer: Zuschauer) -> Zuschauer:
-        """Meldet einen Zuschauer für den KI-gegen-KI-Modus an."""
+        """Meldet einen Zuschauer für den KI-gegen-KI-Modus an.
+
+        Args:
+            zuschauer: Der Zuschauer der angemeldet werden soll
+
+        Returns:
+            Der angemeldete Zuschauer
+        """
         self.zuschauer = zuschauer
         return self.zuschauer

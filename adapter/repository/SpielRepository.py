@@ -21,7 +21,18 @@ class SpielRepository(SpielRepositoryPort):
         verzoegerung: float | None = None,
         zeitlimit: int | None = None,
     ) -> None:
-        """Speichert den aktuellen Spielstand als JSON-Datei."""
+        """Speichert den aktuellen Spielstand als JSON-Datei an dem Ort wo das Programm gestartet wird.
+
+        Args:
+            brett: Das aktuelle Spielbrett mit allen Versuchen und Konfigurationen.
+            rolle: Die Rolle des Spielers (z. B. "Rater", "Codierer").
+            modus: Der gewählte Spielmodus (z. B. "Normal", "Zeitlimit").
+            verzoegerung: Optionale Verzögerungszeit für den Verögerungs Modus.
+            zeitlimit: Optionales Zeitlimit für den Zeitlimit Modus.
+
+        Raises:
+            ValueError: Wenn das Spielbrett noch keinen Geheimcode besitzt.
+        """
         if brett.geheimcode is None:
             raise ValueError("Spiel hat keinen Geheimcode.")
 
@@ -30,7 +41,12 @@ class SpielRepository(SpielRepositoryPort):
             json.dump(spielstand, datei, indent=4)
 
     def laden(self) -> dict:
-        """Lädt den gespeicherten Spielstand. Gibt leeres Dict zurück, wenn keiner existiert."""
+        """Laedt den gespeicherten Spielstand.
+
+        Returns:
+            Ein Dictionary mit den rekonstruierten Spieldaten (Rolle, Modus, Brett, Einstellungen)
+            oder ein leeres Dictionary {}, falls ein Fehler auftritt oder keine Datei existiert.
+        """
         try:
             with open(self.DATEINAME, "r", encoding="utf-8") as datei:
                 spielstand = json.load(datei)
@@ -41,7 +57,18 @@ class SpielRepository(SpielRepositoryPort):
     # --- Serialisierung ---
 
     def _zu_dict(self, brett, rolle, modus, verzoegerung, zeitlimit) -> dict:
-        """Wandelt den Spielstand in ein serialisierbares Dict um."""
+        """Wandelt den Spielstand in ein serialisierbares Dict um.
+
+        Args:
+            brett: Das Spielbrett.
+            rolle: Die Rolle des Spielers.
+            modus: Der Spielmodus.
+            verzoegerung: Die eingestellte Verzögerung.
+            zeitlimit: Das eingestellte Zeitlimit.
+
+        Returns:
+            Ein Dictionary, das direkt in eine JSON-Datei geschrieben werden kann.
+        """
         einstellungen = {}
         if verzoegerung is not None:
             einstellungen["verzoegerung_sekunden"] = verzoegerung
@@ -73,7 +100,14 @@ class SpielRepository(SpielRepositoryPort):
         }
 
     def _aus_dict(self, spielstand: dict) -> dict:
-        """Rekonstruiert Brett und Metadaten aus dem geladenen Dict."""
+        """Rekonstruiert Brett und Metadaten aus dem geladenen Dict.
+
+        Args:
+            spielstand: Das aus der JSON-Datei eingelesene Dictionary.
+
+        Returns:
+            Ein strukturiertes Dictionary fuer das Spiel.
+        """
         konfig = spielstand["brett_konfiguration"]
         brett = Brett(
             anzahl_positionen=konfig["anzahl_positionen"],

@@ -1,8 +1,9 @@
 from enum import Enum
 
 
-# Definiert alle moeglichen Spielzustaende in denen sich das Spiel befinden kann
+
 class SpielZustand(Enum):
+    """Definiert alle moeglichen Spielzustaende in denen sich das Spiel befinden kann"""
     HAUPTMENU = "HAUTPMENU"
     IMSPIEL = "IMSPIEL"
     PAUSE = "PAUSE"

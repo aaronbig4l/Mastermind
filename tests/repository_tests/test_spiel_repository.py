@@ -14,6 +14,7 @@ class TestSpielRepository(unittest.TestCase):
     """Testet die Klasse SpielRepository"""
 
     def setUp(self):
+        """Kreiert Mockups"""
         self.repository = SpielRepository()
         self.test_datei = "savegame.json"
 

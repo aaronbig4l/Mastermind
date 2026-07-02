@@ -1,6 +1,6 @@
 from domain.spielbrett.Code import Code
 
 
-# Ratecode - Spieler versucht Geheimcode zu erraten
 class Ratecode(Code):
+    """Der Code mit dem der Rater ratet um den Geheimcode zu erraten"""
     pass

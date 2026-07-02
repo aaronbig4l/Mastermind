@@ -8,10 +8,21 @@ import random
 
 
 class CodiererKI(CodiererPort):
+    """Künstliche Intelligenz für die Rolle des Codierers."""
     def __init__(self, anzahl_positionen: int):
+        """Inizialisiert CodiererKI mit der Anzahl der Positionen
+
+        Args:
+            anzahl_positionen: Die Anzahl Positionen, die die Bewertung haben kann
+        """
         self.anzahl_positionen = anzahl_positionen
 
     def geheim_erstellen(self) -> Geheimcode:
+        """Erstellt einen zufaelligne Geheimcode der zu erraten ist.
+
+        Returns:
+            Den zufaelligen Geheimcode
+        """
         alle_farben = list(Farbe)
         return Geheimcode(
             random.choices(alle_farben, k=self.anzahl_positionen),
@@ -19,6 +30,15 @@ class CodiererKI(CodiererPort):
         )
 
     def vergleichen(self, ratecode: Ratecode, geheimcode: Geheimcode) -> Bewertung:
+        """Vergleicht den Ratecode mit dem Geheimcode, um eine Bewertung zu erstellen
+
+        Args:
+            ratecode: Der Ratecode vom Rater der zu bewerten
+            geheimcode: Der Geheimcode, der vom Rater zu erraten ist
+
+        Returns:
+            Die Bewertung des Ratecodes
+        """
         bewertung = []
         geheim_temp = list(geheimcode.get_farbcode())
         rate_temp = list(ratecode.get_farbcode())
@@ -38,7 +58,6 @@ class CodiererKI(CodiererPort):
             if farbe in geheim_temp:
                 bewertung.append(Farbe.WEISS)
 
-                # Deine innere Schleife sucht das Gegenstück...
                 for idx2, farbe2 in enumerate(geheim_temp):
                     if farbe2 == farbe:
                         geheim_temp[idx2] = None

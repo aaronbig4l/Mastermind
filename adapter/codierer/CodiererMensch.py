@@ -16,6 +16,12 @@ class CodiererMensch(CodiererPort):
     """
 
     def __init__(self, anzahl_positionen: int, geheimcode: Geheimcode):
+        """Inizialisiert den Codierer Mensch mit dem Geheimcode und der Anzahl der Positionen.
+
+        Args:
+            anzahl_positionen: Die Anzahl Positionen, die die Bewertung haben kann
+            geheimcode: Der Geheimcode der zu erraten ist
+        """
         self._geheimcode = geheimcode
         self._anzahl_positionen = anzahl_positionen
         self._feedback_event = threading.Event()
@@ -23,7 +29,11 @@ class CodiererMensch(CodiererPort):
         self._on_ratecode_erhalten: Callable | None = None
 
     def geheim_erstellen(self) -> Geheimcode:
-        """Gibt den manuell gesetzten Geheimcode zurück."""
+        """Gibt den manuell gesetzten Geheimcode zurück.
+
+        Returns:
+            Den manuell gesetzten Geheimcode.
+        """
         return self._geheimcode
 
     def set_on_ratecode_erhalten(self, callback: Callable) -> None:
@@ -40,6 +50,13 @@ class CodiererMensch(CodiererPort):
         1. Benachrichtigt die UI über den neuen Ratecode (Callback).
         2. Blockiert den Thread bis feedback_setzen() aufgerufen wird.
         3. Gibt die vom Mensch gesetzte Bewertung zurück.
+
+        Args:
+            rat: Der Ratecode vom Rater der zu bewerten
+            geheim: Der Geheimcode, der vom Rater zu erraten ist
+
+        Returns:
+            Die Bewertung des Ratecodes
         """
         if self._on_ratecode_erhalten is not None:
             self._on_ratecode_erhalten(rat)
@@ -51,6 +68,10 @@ class CodiererMensch(CodiererPort):
         """Wird vom UI-Handler aufgerufen wenn der Mensch OK klickt.
 
         Entblockt vergleichen() und übergibt die Bewertung.
+
+        Args:
+            bewertung: Die Bewertung vom Codierer
+
         """
         self._bewertung = bewertung
         self._feedback_event.set()

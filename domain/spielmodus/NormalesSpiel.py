@@ -6,12 +6,23 @@ from domain.spielmodus.Spielmodus import Spielmodus
 from domain.spielbrett.Rateversuch import Rateversuch
 
 
-# Spielmodus - Normales Spiel → Ohne Zeitlimit und ohne Verzoegertes Feedback
 class NormalesSpiel(Spielmodus):
-    # ueberprueft die Spielzuege auf Korrektheit, der Spieler hat maximal 10 Rateversuche, wenn er die 5 Farben korrekt
-    # erraet hat er gewonnen. Gewinnen bedeutet, dass der Spielzug mit 5 schwarzen Pins bewertet wurde. Wenn er innerhalb
-    # von 10 Spielzuegen den Farbcode nicht erraet hat er verloren.
+    """Stellt den Modus Normal von Superhirn da ohne extra Modifakationen"""
+
     def spielzug(self, brett, codierer, rater) -> SpielZustand:
+        """Überprueft die Spielzuege auf Korrektheit.
+
+            Überschreitet der Rater die maximalen Rateversuche hat dieser verloren.
+            Bekommt der Rater auf sein Rateversuch maximale Anzahl an schwarzen Pins gewinnt er
+
+        Args:
+            brett: Das Brett auf dem gespielt wird
+            codierer: Der Codierer der spielen soll
+            rater: Der Rater der raten soll
+
+        Returns:
+            Gibt den Spielzustand aus der nach dem spielzug entsteht
+        """
         if len(brett.rate_versuche) >= brett.anzahl_versuche:
             return SpielZustand.VERLOREN
 

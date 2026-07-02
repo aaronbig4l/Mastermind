@@ -5,6 +5,11 @@ class TimerHandler:
     """Verwaltet den Countdown-Timer für Zeitlimit-Spiele."""
 
     def __init__(self, view: UIView):
+        """Initalisiert den Time Handler
+
+        Args:
+            view: Die View des Spiels
+        """
         self._remaining: float = 0.0
         self._view = view
         self._after_id = None

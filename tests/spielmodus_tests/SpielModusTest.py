@@ -5,7 +5,10 @@ from domain.spielmodus.NormalesSpiel import NormalesSpiel
 
 
 class TestNormalesSpiel(unittest.TestCase):
+    """Testet das Normale Spiel"""
+
     def setUp(self):
+        """Set UP"""
         self.spielmodus = NormalesSpiel()
         self.brett = MagicMock()
         self.brett.anzahl_versuche = 10
@@ -17,6 +20,7 @@ class TestNormalesSpiel(unittest.TestCase):
         self.codierer = MagicMock()
 
     def test_spielzug_im_spiel(self):
+        """Prüft ob das Spiel weiterläuft, wenn Versuche noch offen sind."""
         ratecode = MagicMock()
         bewertung = MagicMock()
         bewertung.anzahl_schwarz = 2
@@ -31,6 +35,7 @@ class TestNormalesSpiel(unittest.TestCase):
         self.assertEqual(ergebnis, SpielZustand.IMSPIEL)
 
     def test_spielzug_gewonnen(self):
+        """Prüft ob GEWONNEN zurückgegeben wird, wenn alle Positionen korrekt sind."""
         ratecode = MagicMock()
         bewertung = MagicMock()
         bewertung.anzahl_schwarz = 5
@@ -45,6 +50,7 @@ class TestNormalesSpiel(unittest.TestCase):
         self.assertEqual(ergebnis, SpielZustand.GEWONNEN)
 
     def test_spielzug_verloren_letzter_versuch(self):
+        """Prüft ob nach dem Verbrauch des allerletzten Versuchs VERLOREN zurückgegeben wird."""
         ratecode = MagicMock()
         bewertung = MagicMock()
         bewertung.anzahl_schwarz = 2
@@ -60,6 +66,7 @@ class TestNormalesSpiel(unittest.TestCase):
         self.assertEqual(ergebnis, SpielZustand.VERLOREN)
 
     def test_spielzug_verloren_max_versuche(self):
+        """Prüft den direkten Abbruch mit VERLOREN, wenn das Limit bereits voll ist."""
         self.brett.rate_versuche = [MagicMock()] * 10
 
         ergebnis = self.spielmodus.spielzug(self.brett, self.codierer, self.rater)

@@ -12,6 +12,12 @@ MAX_VERSUCHE = 10
 
 
 def test_ki_vs_ki_normales_spiel():
+    """Führt einen vollständigen Integrationstest über ein gesamtes KI-vs-KI-Spiel durch.
+
+    Überprüft, ob Rater-KI und Codierer-KI im Zusammenspiel über das Spielbrett
+    ordnungsgemäß interagieren und das Spiel deterministisch in einem gültigen
+    Endzustand abschließt.
+    """
     rater = RaterKI(FARBEN, CODE_LAENGE)
     codierer = CodiererKI(CODE_LAENGE)
     brett = Brett(CODE_LAENGE, len(FARBEN), MAX_VERSUCHE)

@@ -26,6 +26,9 @@ class SpielSteuerungPort(ABC):
 
         Die Spielmodus-Klassen: NormalesSpiel, ZeitlimitSpiel und VerzoegertesFeedback enthalten
         die konkrete Spielzug-Logik (raten, vergleichen, Versuch speichern).
+
+        Returns:
+            Der Spielzustand der durch den Spielzug entsteht
         """
         pass
 

@@ -6,6 +6,16 @@ from domain.SpielZustand import SpielZustand
 
 
 def make_mocks(anzahl_schwarz, anzahl_versuche, aktuelle_versuche):
+    """Hilfsfunktion zur Erzeugung von Test-Mocks.
+
+    Args:
+        anzahl_schwarz: Zu simulierende schwarze Pins für den aktuellen Zug.
+        anzahl_versuche: Maximale Versuchsanzahl für das Brett.
+        aktuelle_versuche: Anzahl der bereits getätigten Züge im Verlauf.
+
+    Returns:
+        Ein Tuple bestehend aus (Brett-Mock, Codierer-Mock, Rater-Mock).
+    """
     brett = MagicMock()
     brett.anzahl_versuche = anzahl_versuche
     brett.anzahl_positionen = 5
@@ -24,7 +34,10 @@ def make_mocks(anzahl_schwarz, anzahl_versuche, aktuelle_versuche):
 
 
 class TestZeitlimitSpiel(unittest.TestCase):
+    """Testet die Ablaufsteuerung und das Zustandsverhalten im Zeitlimit-Spielmodus."""
+
     def test_gewonnen(self):
+        """Prüft ob GEWONNEN zurückgegeben wird, wenn alle Positionen korrekt sind."""
         brett, codierer, rater = make_mocks(
             anzahl_schwarz=5, anzahl_versuche=10, aktuelle_versuche=3
         )
@@ -40,6 +53,7 @@ class TestZeitlimitSpiel(unittest.TestCase):
         self.assertEqual(zustand, SpielZustand.GEWONNEN)
 
     def test_verloren_keine_versuche_mehr(self):
+        """Prüft ob das Erreichen des Versuchslimits während des Zuges zu VERLOREN führt."""
         brett, codierer, rater = make_mocks(
             anzahl_schwarz=2, anzahl_versuche=10, aktuelle_versuche=9
         )
@@ -54,6 +68,7 @@ class TestZeitlimitSpiel(unittest.TestCase):
         self.assertEqual(zustand, SpielZustand.VERLOREN)
 
     def test_imspiel(self):
+        """Prüft ob IMSPIEL zurückgegeben wird, wenn noch Zeit und Versuche verbleiben."""
         brett, codierer, rater = make_mocks(
             anzahl_schwarz=2, anzahl_versuche=10, aktuelle_versuche=3
         )
@@ -68,6 +83,7 @@ class TestZeitlimitSpiel(unittest.TestCase):
         self.assertEqual(zustand, SpielZustand.IMSPIEL)
 
     def test_verloren_keine_versuche_mehr_sofort(self):
+        """Prüft direkten Abbruch mit VERLOREN, wenn Brett vor dem Zug bereits voll ist."""
         brett, codierer, rater = make_mocks(
             anzahl_schwarz=0, anzahl_versuche=10, aktuelle_versuche=10
         )

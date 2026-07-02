@@ -2,6 +2,8 @@ from enum import Enum
 
 
 class Farbe(Enum):
+    """Alle möglichen Farben mit den gespielt werden kann"""
+
     ROT = 1
     GRUEN = 2
     GELB = 3
@@ -13,6 +15,14 @@ class Farbe(Enum):
 
     @staticmethod
     def hex_to_enum_farben(hex_codes: list[str]) -> list["Farbe"]:
+        """Wandelt eine liste hexcodes in eine Liste von Enum Farben
+
+        Args:
+            hex_codes: Die zu umwandelnde liste an hexcodes
+
+        Returns:
+            Liste an Enum Farben
+        """
         hex_to_enum_map = {
             "#ef4444": Farbe.ROT,
             "#22c55e": Farbe.GRUEN,
@@ -27,6 +37,15 @@ class Farbe(Enum):
 
     @staticmethod
     def enum_to_hex_farben(farben: list["Farbe"]) -> list[str]:
+        """Wandelt eine liste von Enum Farben in eine Liste an hexcodes
+
+        Args:
+            farben: Liste an Enum Farben die in hexcodes umgewandelt werden soll
+
+        Returns:
+            Liste an hexcodes
+        """
+
         enum_to_hex_map = {
             Farbe.ROT: "#ef4444",
             Farbe.GRUEN: "#22c55e",

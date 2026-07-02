@@ -9,13 +9,29 @@ from domain.SpielZustand import SpielZustand
 
 
 class VerzoegertesFeedbackSpiel(Spielmodus):
+    """Stellt den Modus Verzögertes Feedback von Superhirn da.
+
+    In diesem Modus können die neusten Rateversuche nur mit weißen Pins bewertet werden
+    Und nur die zweitneusten Rateversuche können mit eventuellen schwarzen Pins bewertet weden
+    """
+
     def __init__(self):
+        """Initialisierung"""
         self._letzte_schwarze: int = 0
 
     def spielzug(self, brett, codierer, rater) -> SpielZustand:
-        """
+        """Überprueft die Spielzuege auf Korrektheit.
 
-        :rtype: SpielZustand
+            Überschreitet der Rater die maximalen Rateversuche hat dieser verloren.
+            Bekommt der Rater auf sein Rateversuch maximale Anzahl an schwarzen Pins gewinnt er
+
+        Args:
+            brett: Das Brett auf dem gespielt wird
+            codierer: Der Codierer der spielen soll
+            rater: Der Rater der raten soll
+
+        Returns:
+            Gibt den Spielzustand aus der nach dem spielzug entsteht
         """
         if len(brett.rate_versuche) >= brett.anzahl_versuche:
             return SpielZustand.VERLOREN

@@ -12,6 +12,7 @@ class UIController:
     """Adapter: Reines Screen-Routing und Event-Binding."""
 
     def __init__(self):
+        """Initialisiert die UIView des Spiels"""
         self.view = UIView()
 
         # Application Layer
@@ -55,7 +56,11 @@ class UIController:
     # --- Konfiguration ---
 
     def _get_config(self) -> SpielConfig:
-        """Erstellt eine SpielConfig aus den aktuellen UI-Einstellungen."""
+        """Erstellt eine SpielConfig aus den aktuellen UI-Einstellungen.
+
+        Returns:
+            Die Spielconfiguration
+        """
         return SpielConfig(
             anzahl_positionen=self._anzahl_positionen,
             anzahl_farben=self._anzahl_farben,
@@ -67,7 +72,13 @@ class UIController:
         )
 
     def _netzwerk_konfiguration(self, ip: str, port: int) -> None:
-        """Setzt die Netzwerkkonfiguration für Remote-Spiele."""
+        """Setzt die Netzwerkkonfiguration für Remote-Spiele.
+
+        Args:
+            ip: IP zum verbinden
+            port: Dazugehoerigen Port
+
+        """
         self._ip = ip
         self._port = port
         self._ist_entfernt = True
@@ -110,6 +121,16 @@ class UIController:
     def _join_game_als_rater(
         self, name: str, ip: str, port: str, positionen: int, farben: int
     ) -> None:
+        """Betretet ein Spiel als Rater
+
+        Args:
+            name: der Name des Spielers
+            ip: IP zum verbinden
+            port: Port zum verbinden
+            positionen: Wie viele positionen die Bewertungen und Ratcodes gibt
+            farben: Wie viele Farben es gibt
+
+        """
         self._spielername = name
         self._anzahl_positionen = positionen
         self._anzahl_farben = farben
@@ -119,6 +140,15 @@ class UIController:
     def _join_game_als_zuschauer(
         self, name: str, ip: str, port: str, positionen: int, farben: int
     ) -> None:
+        """Betretet ein Spiel als Zuschauer
+
+        Args:
+            name: der Name des Spielers
+            ip: IP zum verbinden
+            port: Port zum verbinden
+            positionen: Wie viele positionen die Bewertungen und Ratcodes gibt
+            farben: Wie viele Farben es gibt
+        """
         self._spielername = name
         self._anzahl_positionen = positionen
         self._anzahl_farben = farben
@@ -185,14 +215,22 @@ class UIController:
         )
 
     def _zeitlimit_gewaehlt_zuschauer(self, zeitlimit: float) -> None:
-        """Speichert das gewählte Zeitlimit und fragt danach die Zugverzögerung ab."""
+        """Speichert das gewählte Zeitlimit und fragt danach die Zugverzögerung ab.
+
+        Args:
+            zeitlimit: Das Zeitlimit in float
+        """
         self._zeitlimit = zeitlimit
         self._zeige_verzoegerung_screen_zuschauer("Zeitlimit")
 
     # --- Screen-Routing: Spielfeld ---
 
     def _zeige_spielfeld_rater(self, modus: str) -> None:
-        """Zeigt das Spielfeld für den Rater-Modus."""
+        """Zeigt das Spielfeld für die Rater Rolle.
+
+        Args:
+            modus: Der ausgewaehlte Modus
+        """
         print(
             f"Geheimcode: {Farbe.hex_to_enum_farben(self._service.get_geheimcode_hex())}"
         )  # ← hier
@@ -211,7 +249,11 @@ class UIController:
         )
 
     def _zeige_spielfeld_codierer(self, modus: str) -> None:
-        """Zeigt das Spielfeld für den Codierer-Modus."""
+        """Zeigt das Spielfeld für die Codierer Rolle.
+
+        Args:
+            modus: Der ausgewaehlte Modus
+        """
         self.view.render_spielfeld_codierer(
             modus=modus,
             geheimcode=self._geheimcode,
@@ -230,7 +272,11 @@ class UIController:
             self.view.btn_feedback_confirm.config(state="normal")
 
     def _zeige_spielfeld_zuschauer(self, modus: str) -> None:
-        """Zeigt das Spielfeld für den Zuschauer-Modus."""
+        """Zeigt das Spielfeld für die Zuschauer Rolle.
+
+        Args:
+            modus: Der ausgewaehlte Modus
+        """
         self.view.render_spielfeld_zuschauer(
             modus=modus,
             geheimcode=self._service.get_geheimcode_hex(),
@@ -245,7 +291,11 @@ class UIController:
             self.view.btn_feedback_confirm.config(state="normal")
 
     def _zeige_geheimcode_setting_screen(self, modus: str) -> None:
-        """Zeigt den Screen zur Geheimcode-Eingabe."""
+        """Zeigt den Screen zur Geheimcode-Eingabe.
+
+        Args:
+            modus: Der ausgewaehlte Modus
+        """
         self.view.render_set_geheimcode_screen(
             modus=modus,
             on_back_click_callback=self._zeige_modus_auswahl_codierer,
@@ -255,7 +305,11 @@ class UIController:
     # --- Screen-Routing: Ergebnis ---
 
     def _spiel_beenden(self) -> list[str] | None:
-        """Stoppt Timer und Handler, gibt Geheimcode zurück, bricht Spiel ab."""
+        """Stoppt Timer und Handler, gibt Geheimcode zurück, bricht Spiel ab.
+
+        Returns:
+            None, wenn es kein aktives Spiel gibt ansonsten Geheimcode in form einer Liste mit farbcodes
+        """
         if not self._service.hat_aktives_spiel():
             return None
         self._timer.stop()
@@ -393,14 +447,26 @@ class UIController:
             self._fortsetzen_als_zuschauer(modus, brett, zeitlimit)
 
     def _fortsetzen_als_rater(self, modus: str, brett, zeitlimit: float) -> None:
-        """Stellt Rater-Spielfeld wieder her."""
+        """Stellt Rater-Spielfeld wieder her.
+
+        Args:
+            modus: Der Modus in dem fortgesetzt wird
+            brett: Das Brett mit dem fortgesetzt wird
+            zeitlimit: Das Zeitlimit
+        """
         self._zeige_spielfeld_rater(modus)
         self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
         if zeitlimit > 0:
             self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
 
     def _fortsetzen_als_codierer(self, modus: str, brett, zeitlimit: float) -> None:
-        """Stellt Codierer-Spielfeld wieder her."""
+        """Stellt Codierer-Spielfeld wieder her.
+
+        Args:
+            modus: Der Modus in dem fortgesetzt wird
+            brett: Das Brett mit dem fortgesetzt wird
+            zeitlimit: Das Zeitlimit
+        """
         self._geheimcode = Farbe.enum_to_hex_farben(brett.geheimcode.get_farbcode())
         self._zeige_spielfeld_codierer(modus)
         self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
@@ -415,7 +481,13 @@ class UIController:
             self._timer.starten(zeitlimit, on_abgelaufen=self._zeige_lose_screen)
 
     def _fortsetzen_als_zuschauer(self, modus: str, brett, zeitlimit: float) -> None:
-        """Stellt Zuschauer-Spielfeld wieder her."""
+        """Stellt Zuschauer-Spielfeld wieder her.
+
+        Args:
+            modus: Der Modus in dem fortgesetzt wird
+            brett: Das Brett mit dem fortgesetzt wird
+            zeitlimit: Das Zeitlimit
+        """
         self._zeige_spielfeld_zuschauer(modus)
         self._spielzug_handler.board_wiederherstellen(brett.rate_versuche)
         self._service.rater_verlauf_wiederherstellen(
@@ -471,7 +543,11 @@ class UIController:
         self._spielzug_handler.modus_setzen(ist_verzoegert=True)
 
     def _starte_rater_zeitlimit(self, zeitlimit: float) -> None:
-        """Startet ein Zeitlimitspiel als Rater."""
+        """Startet ein Zeitlimitspiel als Rater.
+
+        Args:
+            zeitlimit: Das Zeitlimit mit dem gestartet werden soll
+        """
         self._aktuelle_rolle = "Rater"
         self._aktuelle_modus = "Zeitlimit"
         self._cleanup()
@@ -498,7 +574,11 @@ class UIController:
         self._zeige_geheimcode_setting_screen(modus="Feedback")
 
     def _starte_codierer_zeitlimit(self, zeitlimit: float) -> None:
-        """Öffnet den Geheimcode-Screen für Zeitlimitspiel als Codierer."""
+        """Öffnet den Geheimcode-Screen für Zeitlimitspiel als Codierer.
+
+        Args:
+            zeitlimit: Das Zeitlimit mit dem gestartet werden soll
+        """
         self._aktuelle_rolle = "Codierer"
         self._aktuelle_modus = "Zeitlimit"
         self._cleanup()
@@ -506,7 +586,12 @@ class UIController:
         self._zeige_geheimcode_setting_screen(modus="Zeitlimit")
 
     def _geheimcode_bestaetigen(self, code: list[str], modus: str) -> None:
-        """Verarbeitet den gewählten Geheimcode und startet das Spiel."""
+        """Verarbeitet den gewählten Geheimcode und startet das Spiel.
+
+        Args:
+            code: Der zu verarbeitende Geheimcode
+            modus: Der Modus der gestartet werden soll
+        """
         self._geheimcode = code.copy()
         self._start_handler.starte_codierer(
             modus,
@@ -546,7 +631,11 @@ class UIController:
         self._spielzug_handler.zuschauer_spielzug_schleife_starten()
 
     def _starte_zuschauer_zeitlimit(self, zeitlimit: float) -> None:
-        """Startet ein Zeitlimitspiel als Zuschauer."""
+        """Startet ein Zeitlimitspiel als Zuschauer.
+
+        Args:
+            zeitlimit: Das Zeitlimit mit dem gestartet werden soll
+        """
         self._aktuelle_rolle = "Zuschauer"
         self._aktuelle_modus = "Zeitlimit"
         self._cleanup()
@@ -560,7 +649,11 @@ class UIController:
     # --- Screen-Routing: Verzögerung ---
 
     def _zeige_verzoegerung_screen_zuschauer(self, modus: str) -> None:
-        """Zeigt den Zugverzögerung-Screen für den gewählten Zuschauer-Modus."""
+        """Zeigt den Zugverzögerung-Screen für den gewählten Zuschauer-Modus.
+
+        Args:
+            modus: Der Modus in dem gespielt werden soll
+        """
         MIN_PUFFER = 3.0
         initial_value = self._zugverzoegerung
         max_value = None
@@ -583,7 +676,12 @@ class UIController:
         )
 
     def _verzoegerung_gewaehlt_zuschauer(self, delay: float, modus: str) -> None:
-        """Speichert die gewählte Zugverzögerung und startet den passenden Zuschauer-Modus."""
+        """Speichert die gewählte Zugverzögerung und startet den passenden Zuschauer-Modus.
+
+        Args:
+            delay: Der delay zwischen den KI Zügen
+            modus: Der Modus in dem gestartet werden soll
+        """
         self._zugverzoegerung = delay
 
         if modus == "Standard":

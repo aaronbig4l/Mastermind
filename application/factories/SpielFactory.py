@@ -41,5 +41,15 @@ class SpielFactory:
         codierer: CodiererPort,
         brett: Brett,
     ) -> Spiel:
-        """Erstellt ein Spiel aus einem gespeicherten Spielstand."""
+        """Erstellt ein Spiel aus einem gespeicherten Spielstand.
+
+        Args:
+            spielmodus: Der gewählte Spielmodus (Normal, Zeitlimit, Verzögert).
+            rater: Der Rater-Adapter (Mensch oder KI).
+            codierer: Der Codierer-Adapter (Mensch, KI oder Entfernt).
+            brett: Das zu benutzende Brett
+
+        Returns:
+            Ein konfiguriertes, aber noch nicht gestartetes Spiel.
+        """
         return Spiel(spielmodus, rater, codierer, brett)

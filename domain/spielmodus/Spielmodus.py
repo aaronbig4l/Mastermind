@@ -7,6 +7,7 @@ from ports.RaterPort import RaterPort
 
 class Spielmodus(ABC):
     """Stellt die Schnittstelle für die Spielmodis da"""
+
     @abstractmethod
     def spielzug(self, brett: Brett, codierer: CodiererPort, rater: RaterPort):
         """Führt einen Spielzug für den jeweligen Spielmodus aus.

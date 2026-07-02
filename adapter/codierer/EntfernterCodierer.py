@@ -9,6 +9,7 @@ from ports.CodiererPort import CodiererPort
 
 class EntfernterCodierer(CodiererPort):
     """Stellt einen entfernten Codierer da der übers Netz spielt."""
+
     def __init__(
         self,
         ip: str,

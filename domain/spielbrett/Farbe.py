@@ -3,6 +3,7 @@ from enum import Enum
 
 class Farbe(Enum):
     """Alle möglichen Farben mit den gespielt werden kann"""
+
     ROT = 1
     GRUEN = 2
     GELB = 3

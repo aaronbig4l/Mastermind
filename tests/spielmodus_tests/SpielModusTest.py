@@ -6,6 +6,7 @@ from domain.spielmodus.NormalesSpiel import NormalesSpiel
 
 class TestNormalesSpiel(unittest.TestCase):
     """Testet das Normale Spiel"""
+
     def setUp(self):
         """Set UP"""
         self.spielmodus = NormalesSpiel()

@@ -5,6 +5,7 @@ from domain.spielbrett.Brett import Brett
 
 class SpielRepositoryPort(ABC):
     """Abstract Class des Spiel Repository Ports"""
+
     @abstractmethod
     def speichern(
         self,

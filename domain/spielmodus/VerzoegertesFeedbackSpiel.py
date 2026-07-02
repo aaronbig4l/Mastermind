@@ -11,9 +11,10 @@ from domain.SpielZustand import SpielZustand
 class VerzoegertesFeedbackSpiel(Spielmodus):
     """Stellt den Modus Verzögertes Feedback von Superhirn da.
 
-        In diesem Modus können die neusten Rateversuche nur mit weißen Pins bewertet werden
-        Und nur die zweitneusten Rateversuche können mit eventuellen schwarzen Pins bewertet weden
+    In diesem Modus können die neusten Rateversuche nur mit weißen Pins bewertet werden
+    Und nur die zweitneusten Rateversuche können mit eventuellen schwarzen Pins bewertet weden
     """
+
     def __init__(self):
         """Initialisierung"""
         self._letzte_schwarze: int = 0

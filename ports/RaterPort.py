@@ -5,6 +5,7 @@ from domain.spielbrett.Farbe import Farbe
 
 class RaterPort(ABC):
     """Abstract Class des Rater Port die den Rater für Superhirn darstellt"""
+
     @abstractmethod
     def bewertung_setzen(self, bewertung):
         """Speichert die Bewertung des letzten Zugs.

@@ -41,7 +41,7 @@ class RaterMensch(RaterPort):
         self._letzte_bewertung = bewertung
 
     def raten(self) -> Code:
-        """"Gibt den aktuellen Rateversuch als Code zurück und setzt ihn danach zurück.
+        """ "Gibt den aktuellen Rateversuch als Code zurück und setzt ihn danach zurück.
 
         Returns:
             Ein code, das die ausgewählten Farben enthält.

@@ -9,6 +9,7 @@ import random
 
 class CodiererKI(CodiererPort):
     """Künstliche Intelligenz für die Rolle des Codierers."""
+
     def __init__(self, anzahl_positionen: int):
         """Inizialisiert CodiererKI mit der Anzahl der Positionen
 

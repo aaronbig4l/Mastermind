@@ -3,6 +3,7 @@ from domain.spielbrett.Farbe import Farbe
 
 class Code:
     """Stellt ein Farbcode dar"""
+
     def __init__(self, liste_von_farbe: list[Farbe], anzahl_positionen: int):
         """Initialsiert den Code
 

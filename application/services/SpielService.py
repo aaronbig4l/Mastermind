@@ -242,7 +242,7 @@ class SpielService:
         self, rate_versuche, ist_verzoegert: bool = False
     ) -> None:
         """Bringt die KI auf den Stand vor dem Speichern.
-        
+
         Args:
             rate_versuche: Eine Liste an Rateversuche
             ist_verzoegert: True or False falls der verzoegert Modus aktiv ist oder nicht

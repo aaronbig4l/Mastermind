@@ -8,6 +8,7 @@ CODE_LAENGE = 5
 
 class TestBewertungBerechnen:
     """Testet das Bewertung berechnen von RaterKI"""
+
     def test_alle_richtig_gibt_5_schwarz(self):
         """Test ob richtig bewertet wird bei 5 richtigen Farben auf der richtigen Stelle"""
         rat = tuple([Farbe.ROT, Farbe.GRUEN, Farbe.GELB, Farbe.BLAU, Farbe.ORANGE])
@@ -43,7 +44,7 @@ class TestBewertungBerechnen:
     def test_duplikate_im_rat_zaehlt_nicht_doppelt(self):
         """Test ob nur ein schwarzer Pin gesetzt wird wenn nur eine Farbe in der richtigen Stelle ist
 
-            Test ob Farben nicht doppelt gezählt werden
+        Test ob Farben nicht doppelt gezählt werden
         """
         rat = tuple([Farbe.ROT, Farbe.ROT, Farbe.ROT, Farbe.ROT, Farbe.ROT])
         code = tuple([Farbe.ROT, Farbe.BLAU, Farbe.BLAU, Farbe.BLAU, Farbe.BLAU])
@@ -54,6 +55,7 @@ class TestBewertungBerechnen:
 
 class TestEntropieBerechnen:
     """Testet das berechnen der Entropie"""
+
     def test_entropie_ist_nicht_negativ(self):
         """Testet ob die Entropie nicht negative wird"""
         ki = RaterKI(FARBEN, CODE_LAENGE)
@@ -70,6 +72,7 @@ class TestEntropieBerechnen:
 
 class TestPasstZurBewertung:
     """Testet den Filter-Abgleich von hypothetischen Codes gegen echte Bewertungen."""
+
     def test_passender_code_gibt_true(self):
         """Prüft dass ein konsistenter Code als True erkannt wird."""
         ki = RaterKI(FARBEN, CODE_LAENGE)
@@ -91,6 +94,7 @@ class TestPasstZurBewertung:
 
 class TestRatenIntegration:
     """Integrationstests für den gesamten Runden- und Raten-Workflow der KI."""
+
     def test_ki_filtert_nach_bewertung_und_ratet_erneut(self):
         """Prüft ob die Anzahl möglicher Codes nach einer Bewertung erfolgreich schrumpft."""
         ki = RaterKI(FARBEN, CODE_LAENGE)

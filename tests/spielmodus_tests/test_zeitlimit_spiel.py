@@ -35,6 +35,7 @@ def make_mocks(anzahl_schwarz, anzahl_versuche, aktuelle_versuche):
 
 class TestZeitlimitSpiel(unittest.TestCase):
     """Testet die Ablaufsteuerung und das Zustandsverhalten im Zeitlimit-Spielmodus."""
+
     def test_gewonnen(self):
         """Prüft ob GEWONNEN zurückgegeben wird, wenn alle Positionen korrekt sind."""
         brett, codierer, rater = make_mocks(

@@ -4,8 +4,9 @@ from domain.spielbrett.Bewertung import Bewertung
 
 class Rateversuch:
     """Stellt einen gesammten Rateversuch da.
-        Dieser besteht aus einem Ratecode und einer Bewertung
+    Dieser besteht aus einem Ratecode und einer Bewertung
     """
+
     def __init__(
         self,
         rate_code: Ratecode,

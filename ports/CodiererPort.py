@@ -6,6 +6,7 @@ from domain.spielbrett.Ratecode import Ratecode
 
 class CodiererPort(ABC):
     """Abstract Class des Codierer Port die den Codierer für Superhirn darstellt"""
+
     @abstractmethod
     def geheim_erstellen(self) -> Geheimcode:
         """Erstellt den Geheimcode der vom Rater erraten werden muss

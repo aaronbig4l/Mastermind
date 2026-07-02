@@ -10,6 +10,7 @@ from domain.spielbrett.Rateversuch import Rateversuch
 
 class FakeBrett:
     """Minimales Test-Double für das Spielbrett."""
+
     def __init__(self, anzahl_versuche, rate_versuche=None):
         """Initialisiert das Fake-Brett mit den Mindestanforderungen für den Modus.
 
@@ -79,6 +80,7 @@ def make_vorheriger_versuch(anzahl_schwarz, anzahl_weiss=0):
 
 class TestVerzoegertesFeedbackSpiel(unittest.TestCase):
     """Testet die Logik von verzögerten Feedback Spielmodus."""
+
     def test_erster_zug_nur_weiss(self):
         """Prüft ob im ersten Zug die Bewertung unverändert bleibt."""
         brett, codierer, rater = make_mocks(

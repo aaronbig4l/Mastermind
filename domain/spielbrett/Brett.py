@@ -4,6 +4,7 @@ from domain.spielbrett.Rateversuch import Rateversuch
 
 class Brett:
     """Stellt ein Brett für das Spiel Superhirn dar"""
+
     def __init__(
         self, anzahl_positionen: int, anzahl_farben: int, anzahl_versuche: int
     ):

@@ -8,6 +8,7 @@ from domain.spielbrett.Rateversuch import Rateversuch
 
 class NormalesSpiel(Spielmodus):
     """Stellt den Modus Normal von Superhirn da ohne extra Modifakationen"""
+
     def spielzug(self, brett, codierer, rater) -> SpielZustand:
         """Überprueft die Spielzuege auf Korrektheit.
 

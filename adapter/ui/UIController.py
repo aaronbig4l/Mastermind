@@ -616,18 +616,37 @@ class UIController:
 
     # --- Cleanup ---
 
-    def _cleanup(self) -> None:
+    def _cleanup(self, behalte_zeitlimit: bool = False) -> None:
         """Räumt den State für ein neues Spiel auf."""
         self._timer.reset()
         self._service.spiel_abbrechen()
         self._spielzug_handler.reset()
         self._geheimcode = []
-        self._zeitlimit = 0.0
+        if not behalte_zeitlimit:
+            self._zeitlimit = 0.0
 
     def _restart(self) -> None:
-        """Startet über das Hauptmenü neu."""
-        self._cleanup()
-        self.zeige_hauptmenue()
+        """Startet das exakt gleiche Spiel neu und reaktiviert das Zeitlimit."""
+        self._cleanup(behalte_zeitlimit=True)
+
+        if self._aktuelle_rolle == "Rater":
+            if self._aktuelle_modus == "Standard":
+                self._starte_rater_standard()
+            elif self._aktuelle_modus == "Feedback":
+                self._starte_rater_feedback()
+            elif self._aktuelle_modus == "Zeitlimit":
+                self._starte_rater_zeitlimit(self._zeitlimit)
+
+        elif self._aktuelle_rolle == "Codierer":
+            self._zeige_geheimcode_setting_screen(self._aktuelle_modus)
+
+        elif self._aktuelle_rolle == "Zuschauer":
+            if self._aktuelle_modus == "Standard":
+                self._starte_zuschauer_standard()
+            elif self._aktuelle_modus == "Feedback":
+                self._starte_zuschauer_feedback()
+            elif self._aktuelle_modus == "Zeitlimit":
+                self._starte_zuschauer_zeitlimit(self._zeitlimit)
 
     # --- App starten ---
 

@@ -92,6 +92,9 @@ class RaterKI(RaterPort):
         treffer_aktuell = (
             echte_treffer if echte_treffer >= 0 else bewertung.anzahl_weiss
         )
+        print(
+            f"KI filtert: schwarze_confirmed={schwarze_confirmed}, treffer_aktuell={treffer_aktuell}, pool={len(self._noch_moegliche_codes)}"
+        )
 
         gefiltert = []
         for code in self._noch_moegliche_codes:

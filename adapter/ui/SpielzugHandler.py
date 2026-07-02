@@ -51,6 +51,7 @@ class SpielzugHandler:
         self._ist_verzoegert: bool = False
         self._verzoegerung_rundenzahl: int = 0
         self._anzahl_bestaetigter_schwarz: int = 0
+        self._weisse_in_vorheriger: int = 0
         self._feedback_phase: str = "WEISS"
         self._zugverzoegerung_ms = 1500
 
@@ -167,16 +168,24 @@ class SpielzugHandler:
         if self._ist_verzoegert and self._verzoegerung_rundenzahl > 0:
             self._feedback_phase = "SCHWARZ"
             self._anzahl_bestaetigter_schwarz = 0
-            self._view.set_feedback_eingabe_aktiv(True, nur_schwarz=True)
+            vorherige_row = self._aktuelle_feedback_row - 1
+            self._weisse_in_vorheriger = (
+                len(self._view.get_feedback_farben(vorherige_row))
+                if vorherige_row >= 0
+                else 0
+            )
+            self._view.set_feedback_eingabe_aktiv(True, nur_schwarz=True)  # beide aktiv
             self._view.set_feedback_phase_hinweis(
-                f"1/2 — SCHWARZ DER VORHERIGEN\nRUNDE ({self._verzoegerung_rundenzahl}) BESTÄTIGEN"
+                f"2/2 — SCHWARZ DER VORHERIGEN\nRUNDE ({self._verzoegerung_rundenzahl}) BESTÄTIGEN"
             )
         else:
             self._feedback_phase = "WEISS"
-            self._view.set_feedback_eingabe_aktiv(True, nur_weiss=self._ist_verzoegert)
             if self._ist_verzoegert:
+                self._view.set_feedback_eingabe_aktiv(
+                    True, nur_weiss=True
+                )  # SCHWARZ mit X
                 self._view.set_feedback_phase_hinweis(
-                    f"{'1/1' if self._verzoegerung_rundenzahl == 0 else '2/2'} — WEISS DER JETZIGEN\n"
+                    f"1/{'1' if self._verzoegerung_rundenzahl == 0 else '2'} — WEISS DER JETZIGEN\n"
                     f"RUNDE ({self._verzoegerung_rundenzahl + 1}) SETZEN"
                 )
             else:
@@ -201,24 +210,24 @@ class SpielzugHandler:
             self._verarbeite_spielzustand(zustand)
 
     def on_feedback_pin_klick(self, color: str) -> None:
-        """Setzt einen Feedback-Pin. Nur möglich wenn auf Feedback gewartet wird.
-
-        Args:
-            color: Hex-Wert der Pin-Farbe (z. B. Weiß oder Schwarz).
-        """
         if not self._warte_auf_feedback:
             return
 
         if self._ist_verzoegert and self._feedback_phase == "SCHWARZ":
+            if color != "#000000":
+                return
             vorherige_row = self._aktuelle_feedback_row - 1
             if vorherige_row < 0:
                 return
-            maximal_moeglich = len(self._view.get_feedback_farben(vorherige_row))
+            _weisse_in_vorheriger = len(self._view.get_feedback_farben(vorherige_row))
+            maximal_moeglich = self._weisse_in_vorheriger
             if self._anzahl_bestaetigter_schwarz >= maximal_moeglich:
                 return
             self._anzahl_bestaetigter_schwarz += 1
-            self._view.feedback_pins_aktualisieren(
-                vorherige_row, ["#000000"] * self._anzahl_bestaetigter_schwarz
+            self._view.feedback_pin_an_index_setzen(
+                vorherige_row,
+                self._anzahl_bestaetigter_schwarz - 1,  # Index 0, 1, 2...
+                "#000000",
             )
             return
 
@@ -231,7 +240,9 @@ class SpielzugHandler:
 
         if self._ist_verzoegert and self._feedback_phase == "SCHWARZ":
             self._feedback_phase = "WEISS"
-            self._view.set_feedback_eingabe_aktiv(True, nur_weiss=True)
+            self._view.set_feedback_eingabe_aktiv(
+                True, nur_weiss=True
+            )  # ← SCHWARZ mit X
             self._view.set_feedback_phase_hinweis(
                 f"2/2 — WEISS DER JETZIGEN\nRUNDE ({self._verzoegerung_rundenzahl + 1}) SETZEN"
             )
@@ -243,7 +254,9 @@ class SpielzugHandler:
 
         hex_farben = self._view.get_feedback_farben(self._aktuelle_feedback_row)
         farben = Farbe.hex_to_enum_farben(hex_farben)
-        bewertung = Bewertung(farben)
+
+        schwarze_farben = [Farbe.SCHWARZ] * self._anzahl_bestaetigter_schwarz
+        bewertung = Bewertung(schwarze_farben + farben)
 
         self._view.feedback_zuruecksetzen()
         if self._ist_verzoegert:
@@ -254,9 +267,11 @@ class SpielzugHandler:
         self._service.feedback_setzen(bewertung)
 
     def letzten_feedback_pin_loeschen(self) -> None:
-        """Löscht den zuletzt gesetzten Feedback-Pin im Codierer-Modus."""
         if not self._warte_auf_feedback:
             return
+        print(
+            f"letzten_feedback_pin_loeschen: phase={self._feedback_phase}, anzahl_schwarz={self._anzahl_bestaetigter_schwarz}, current_feedback_pin={self._view.current_feedback_pin}"
+        )
 
         if self._ist_verzoegert and self._feedback_phase == "SCHWARZ":
             if self._anzahl_bestaetigter_schwarz <= 0:
@@ -264,12 +279,21 @@ class SpielzugHandler:
             vorherige_row = self._aktuelle_feedback_row - 1
             if vorherige_row < 0:
                 return
-            self._anzahl_bestaetigter_schwarz -= 1
-            self._view.feedback_pin_an_index_setzen(
-                vorherige_row, self._anzahl_bestaetigter_schwarz, "#cbd5e1"
+            weisse_in_vorheriger = (
+                len(self._view.get_feedback_farben(vorherige_row))
+                - self._anzahl_bestaetigter_schwarz
             )
+            self._view.feedback_pin_an_index_setzen(
+                vorherige_row,
+                self._anzahl_bestaetigter_schwarz - 1,  # letzten schwarzen löschen
+                "#cbd5e1"
+                if self._anzahl_bestaetigter_schwarz > self._weisse_in_vorheriger
+                else "#ffffff",  # war vorher weiß
+            )
+            self._anzahl_bestaetigter_schwarz -= 1
             return
 
+        # Standard: letzten Pin aus aktueller Reihe löschen
         self._view.remove_last_feedback_pin(self._aktuelle_feedback_row)
 
     # --- Zuschauer-Modus (KI vs KI, automatisch) ---
@@ -387,6 +411,7 @@ class SpielzugHandler:
         self._verzoegerung_rundenzahl = 0
         self._feedback_phase = "WEISS"
         self._anzahl_bestaetigter_schwarz = 0
+        self._weisse_in_vorheriger = 0
         if self._after_id is not None:
             self._view.root.after_cancel(self._after_id)
             self._after_id = None

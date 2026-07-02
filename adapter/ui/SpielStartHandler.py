@@ -47,7 +47,9 @@ class SpielStartHandler:
         """
         farben = Farbe.hex_to_enum_farben(geheimcode_hex)
         geheimcode = Geheimcode(farben, config.anzahl_positionen)
-        spielmodus = SpielmodusFactory.erstellen(modus_name, zeitlimit)
+        spielmodus = SpielmodusFactory.erstellen(
+            modus_name, zeitlimit, codierer_ist_mensch=True
+        )
         self._service.neues_spiel_codierer(
             spielmodus, config, geheimcode, on_ratecode_callback
         )

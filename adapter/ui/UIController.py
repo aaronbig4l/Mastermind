@@ -736,6 +736,8 @@ class UIController:
                 self._starte_rater_zeitlimit(self._zeitlimit)
 
         elif self._aktuelle_rolle == "Codierer":
+            if self._aktuelle_modus == "Feedback":
+                self._spielzug_handler.modus_setzen(ist_verzoegert=True)
             self._zeige_geheimcode_setting_screen(self._aktuelle_modus)
 
         elif self._aktuelle_rolle == "Zuschauer":

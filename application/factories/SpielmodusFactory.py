@@ -13,17 +13,20 @@ class SpielmodusFactory:
 
     SPIELMODI = {
         "Standard": lambda _: NormalesSpiel(),
-        "Feedback": lambda _: VerzoegertesFeedbackSpiel(),
+        "Feedback": lambda _: VerzoegertesFeedbackSpiel(codierer_ist_mensch=False),
         "Zeitlimit": lambda zeitlimit: ZeitlimitSpiel(zeitlimit),
     }
 
     @classmethod
-    def erstellen(cls, modus_name: str, zeitlimit: float = 0) -> Spielmodus:
+    def erstellen(
+        cls, modus_name: str, zeitlimit: float = 0, codierer_ist_mensch: bool = False
+    ) -> Spielmodus:
         """Erstellt den passenden Spielmodus.
 
         Args:
             modus_name: "Standard", "Feedback" oder "Zeitlimit".
             zeitlimit: Zeitlimit in Sekunden (nur für Zeitlimit-Modus relevant).
+            codierer_ist_mensch: True wenn der Mensch als Codierer spielt.
 
         Returns:
             Die passende Spielmodus-Instanz.
@@ -33,4 +36,6 @@ class SpielmodusFactory:
         """
         if modus_name not in cls.SPIELMODI:
             raise ValueError(f"Unbekannter Spielmodus: {modus_name}")
+        if modus_name == "Feedback":
+            return VerzoegertesFeedbackSpiel(codierer_ist_mensch=codierer_ist_mensch)
         return cls.SPIELMODI[modus_name](zeitlimit)

@@ -61,8 +61,14 @@ class EntfernterCodierer(CodiererPort):
                 "value": ratecode.to_string(),
             }
             response = requests.post(url=self.url, json=daten, timeout=10)
-            print("SERVER ANTWORT:", response.json())
+            response.raise_for_status()
             return Bewertung.from_string(response.json()["value"])
+        except requests.exceptions.ConnectionError:
+            raise NetzwerkVerbindungsFehler("Verbindung fehlgeschlagen.")
+        except requests.exceptions.Timeout:
+            raise NetzwerkVerbindungsFehler("Timeout nach 10s.")
+        except requests.exceptions.HTTPError as e:
+            raise NetzwerkVerbindungsFehler(f"HTTP {e.response.status_code}")
         except Exception as e:
             raise NetzwerkVerbindungsFehler(
                 f"Kommunikation mit Server fehlgeschlagen: {e}"
